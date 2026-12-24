@@ -1478,3 +1478,106 @@ body[data-theme="western"] .card.back {
 @media (max-width: 680px) {
   .center { width: calc(100% - 70px); }
 }
+
+/* v0.6.3 Emerald Noir + Royal Velvet */
+body[data-theme="emerald"] {
+  --bg: #02120c; --felt: #065f46; --felt-dark: #022c22; --panel: #06281e;
+  --text: #ecfdf5; --muted: #a7f3d0; --gold: #fbbf24; --primary: #059669;
+  --button: #064e3b; --card-bg: #fffbeb; --card-back: #065f46;
+  --rail: rgba(251,191,36,0.62); --accent: #34d399;
+}
+body[data-theme="emerald"] .table {
+  background:
+    radial-gradient(ellipse at center, rgba(52,211,153,0.28), transparent 58%),
+    linear-gradient(180deg, #047857, #022c22);
+}
+body[data-theme="velvet"] {
+  --bg: #16051f; --felt: #581c87; --felt-dark: #2e1065; --panel: #2a0a3d;
+  --text: #faf5ff; --muted: #d8b4fe; --gold: #f59e0b; --primary: #be123c;
+  --button: #4a044e; --card-bg: #fff7ed; --card-back: #881337;
+  --rail: rgba(245,158,11,0.68); --accent: #e879f9;
+}
+body[data-theme="velvet"] .table {
+  background:
+    radial-gradient(ellipse at center, rgba(232,121,249,0.24), transparent 56%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 3px, transparent 3px 26px),
+    linear-gradient(180deg, #6b21a8, #2e1065);
+}
+
+/* v0.6.3 overlap + iOS/mobile fit */
+html, body { max-width: 100%; overflow-x: hidden; }
+.ai-seat { width: 178px; }
+.player.hero { width: min(420px, 72%); }
+.center { width: min(500px, calc(100% - 390px)); }
+.board .card { width: 46px; height: 64px; }
+@media (max-width: 900px) {
+  .center { width: min(430px, calc(100% - 300px)); }
+  .ai-seat { width: 164px; }
+}
+@media (max-width: 680px) {
+  .app {
+    width: 100%;
+    min-height: 100dvh;
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .topbar { margin-bottom: 2px; }
+  h1 { font-size: 1rem; }
+  .subtitle { display: none; }
+  .turn-status { font-size: 0.82rem; padding: 4px 8px; }
+  .table {
+    min-height: min(58dvh, 500px);
+    height: min(58dvh, 500px);
+    padding: 82px 18px 8px;
+    border-radius: 999px / 150px;
+  }
+  .center {
+    width: calc(100% - 150px);
+    top: 52%;
+  }
+  .board { gap: 3px; min-height: 54px; }
+  .board .card { width: 34px; height: 48px; }
+  .board .card .pip { font-size: 1rem; }
+  .message { font-size: 0.78rem; height: 24px; }
+  .pot { font-size: 0.82rem; }
+  .ai-seat {
+    width: 132px;
+    max-width: 38vw;
+    padding: 3px 5px;
+    border-radius: 12px;
+  }
+  .ai-seat .player-row { min-height: 44px; gap: 4px; }
+  .ai-seat .avatar { width: 24px; height: 24px; flex-basis: 24px; font-size: 0.62rem; }
+  .ai-seat .avatar-column { width: 34px; flex-basis: 34px; }
+  .ai-seat .player-info { min-width: 52px; font-size: 0.68rem; }
+  .ai-seat .hole-cards .card { width: 24px; height: 34px; }
+  .ai-seat .hand-label, .ai-seat .bet-line { display: none; }
+  .action-pill { min-width: 42px; font-size: 0.66rem; padding: 2px 5px; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(2) { top: 72px; left: 2px; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(3) { top: 72px; right: 2px; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(4) { top: 190px; left: 0; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(5) { top: 190px; right: 0; }
+  .player.hero {
+    width: min(360px, 86%);
+    padding: 4px 7px;
+  }
+  .player.hero .player-row { min-height: 50px; }
+  .player.hero .hole-cards .card { width: 32px; height: 45px; }
+  .actions {
+    position: sticky;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    z-index: 60;
+    width: 100%;
+    margin-top: 6px;
+    padding: 5px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .last-action { height: 32px; font-size: 0.8rem; }
+  .action-buttons button { min-height: 42px; }
+  .shortcut-hint { display: none !important; }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  .table { height: min(66dvh, 420px); min-height: min(66dvh, 420px); }
+  .subtitle, .shortcut-hint { display: none; }
+}

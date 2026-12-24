@@ -1,10 +1,10 @@
-const CACHE_NAME = 'poker-game-v14';
+const CACHE_NAME = 'poker-game-v15';
 const ASSETS = [
   '.',
   'index.html',
-  'styles.css?v=0.6.2',
+  'styles.css?v=0.6.3',
   'manifest.webmanifest',
-  'js/main.js?v=0.6.2',
+  'js/main.js?v=0.6.3',
   'js/cards.js',
   'js/evaluator.js',
   'js/engine.js',

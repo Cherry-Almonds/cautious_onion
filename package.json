@@ -7,5 +7,5 @@
     "check": "node --check js/main.js && node --check js/cards.js && node --check js/evaluator.js && node --check js/engine.js && node --check js/ai.js && node --check js/ui-effects.js && node --check service-worker.js && node --test tests/*.test.mjs"
   },
   "type": "module",
-  "version": "0.6.2"
+  "version": "0.6.3"
 }

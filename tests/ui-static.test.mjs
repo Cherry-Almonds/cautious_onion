@@ -107,8 +107,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.6\.2/);
-  assert.match(html, /js\/main\.js\?v=0\.6\.2/);
+  assert.match(html, /styles\.css\?v=0\.6\.3/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.3/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -158,4 +158,15 @@ test('stable in-place rendering and wider table', () => {
 test('AI seats do not rotate and board is centered', () => {
   assert.equal((main.match(/container\.append\(seat\)/g) || []).length, 1);
   assert.match(css, /\.center \{[^}]*left:\s*50%;[^}]*top:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
+});
+
+
+test('mobile fit, timer keys, folded cards do not rethrow at showdown', () => {
+  assert.match(html, /value="emerald"/);
+  assert.match(html, /value="velvet"/);
+  assert.match(main, /aiTimerKey/);
+  assert.match(main, /autoDealTimerKey/);
+  assert.match(main, /state\.street === 'complete' \? ' mucked'/);
+  assert.match(css, /100dvh/);
+  assert.match(css, /safe-area-inset-bottom/);
 });

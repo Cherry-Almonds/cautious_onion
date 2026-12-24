@@ -56,7 +56,7 @@ let settings = loadJson(SETTINGS_KEY, {
   largeText: false,
   highContrast: false,
 });
-if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western'].includes(settings.theme)) {
+if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet'].includes(settings.theme)) {
   settings.theme = 'classic';
 }
 if (!settings.autoDealMigrated) {
@@ -84,6 +84,9 @@ let matchSettingsOpenedHand = 0;
 const cardRenderCache = new WeakMap();
 let historyRenderKey = '';
 let statsRenderKey = '';
+let aiTimerKey = '';
+let runoutTimerKey = '';
+let autoDealTimerKey = '';
 
 settings.aiCount = Math.min(5, Math.max(1, state.players.length - 1));
 settings.mode = state.mode || settings.mode;
@@ -245,13 +248,13 @@ function lockInputBriefly() {
 }
 
 const SPEED_DELAYS = {
-  slow: { ai: 1700, showdown: 6800, fold: 2800, runout: 1250 },
-  normal: { ai: 1150, showdown: 5400, fold: 2200, runout: 1000 },
-  fast: { ai: 550, showdown: 3800, fold: 1400, runout: 650 },
+  slow: { ai: 1700, showdown: 6000, fold: 2600, runout: 1250 },
+  normal: { ai: 1150, showdown: 4600, fold: 2000, runout: 1000 },
+  fast: { ai: 550, showdown: 3400, fold: 1300, runout: 650 },
 };
 
 function speedDelays() {
-  if (state.mode === 'tournament') return { ...SPEED_DELAYS.fast, showdown: 5400, fold: 2200 };
+  if (state.mode === 'tournament') return { ...SPEED_DELAYS.fast, showdown: 4600, fold: 2000 };
   return SPEED_DELAYS[settings.speed] || SPEED_DELAYS.normal;
 }
 
@@ -291,7 +294,7 @@ function render() {
   const winningCards = winningCardSet();
   renderAiSeats(revealAll, folders, winningCards);
   renderCards(els['hero-cards'], hero.hole, false, 2, false, winningCards);
-  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? ' folding mucked' : ''}`;
+  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? (state.street === 'complete' ? ' mucked' : ' folding mucked') : ''}`;
   const nextBoardKey = `${state.handNumber}:${state.board.length}`;
   const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
   boardAnimationKey = nextBoardKey;
@@ -374,7 +377,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
     }
     const cards = seat.querySelector(`[data-cards="${player.id}"]`);
     renderCards(cards, player.hole, !revealAll || player.folded, 2, false, winningCards);
-    cards.className = `cards hole-cards${folders.has(player.id) ? ' folding mucked' : ''}`;
+    cards.className = `cards hole-cards${folders.has(player.id) ? (state.street === 'complete' ? ' mucked' : ' folding mucked') : ''}`;
     renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
   }
 }
@@ -546,8 +549,15 @@ function renderMatchBanner() {
 }
 
 function scheduleRunout() {
+  if (state.street !== 'runout') {
+    if (runoutTimer) clearTimeout(runoutTimer);
+    runoutTimerKey = '';
+    return;
+  }
+  const key = `${state.handNumber}:${state.board.length}:${state.runoutNext}`;
+  if (key === runoutTimerKey) return;
+  runoutTimerKey = key;
   if (runoutTimer) clearTimeout(runoutTimer);
-  if (state.street !== 'runout') return;
   runoutTimer = setTimeout(() => {
     if (state.street !== 'runout') return;
     advanceRunout(state);
@@ -557,14 +567,18 @@ function scheduleRunout() {
 }
 
 function scheduleAutoDeal() {
-  if (autoDealTimer) clearTimeout(autoDealTimer);
-  if (!settings.autoDeal || state.matchWinner !== null || state.gameOver || state.tournamentAdvance) return;
-  if (state.handNumber === 0) {
-    autoDealTimer = setTimeout(startNewHand, 350);
+  if (!settings.autoDeal || state.matchWinner !== null || state.gameOver || state.tournamentAdvance || (state.handNumber > 0 && state.street !== 'complete')) {
+    if (autoDealTimer) clearTimeout(autoDealTimer);
+    autoDealTimerKey = '';
     return;
   }
-  if (state.street !== 'complete') return;
-  const delay = state.result?.type === 'showdown' ? speedDelays().showdown : speedDelays().fold;
+  const key = `${state.handNumber}:${state.result?.type || 'first'}:${settings.speed}:${state.mode}`;
+  if (key === autoDealTimerKey) return;
+  autoDealTimerKey = key;
+  if (autoDealTimer) clearTimeout(autoDealTimer);
+  const delay = state.handNumber === 0
+    ? 350
+    : state.result?.type === 'showdown' ? speedDelays().showdown : speedDelays().fold;
   autoDealTimer = setTimeout(startNewHand, delay);
 }
 
@@ -751,9 +765,16 @@ function afterAction() {
 }
 
 function scheduleAi() {
-  if (aiTimer) clearTimeout(aiTimer);
-  if (!state.actorIndex || state.street === 'complete') return;
+  if (!state.actorIndex || state.street === 'complete') {
+    if (aiTimer) clearTimeout(aiTimer);
+    aiTimerKey = '';
+    return;
+  }
   const actor = state.actorIndex;
+  const key = `${state.handNumber}:${state.history.length}:${actor}:${settings.speed}:${state.mode}`;
+  if (key === aiTimerKey) return;
+  aiTimerKey = key;
+  if (aiTimer) clearTimeout(aiTimer);
   aiTimer = setTimeout(() => {
     if (state.actorIndex !== actor || state.street === 'complete') return;
     const view = viewForPlayer(state, actor); // no other hole cards, no deck
@@ -800,6 +821,7 @@ function restartConfiguredGame(tournamentStage = 1, seed = state.seed) {
   if (aiTimer) clearTimeout(aiTimer);
   if (autoDealTimer) clearTimeout(autoDealTimer);
   if (runoutTimer) clearTimeout(runoutTimer);
+  aiTimerKey = ''; autoDealTimerKey = ''; runoutTimerKey = '';
   profile.countedHand = state.handNumber;
   state = createConfiguredGame(seed, tournamentStage);
   handStartHeroStack = state.players[0].stack;

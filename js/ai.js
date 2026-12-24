@@ -330,6 +330,19 @@ export function chooseAiAction(view, options = {}) {
     }
   }
 
+  // Short-stack push/fold: under ~12bb, prefer shove-or-fold over small raises.
+  const stackBb = (view.stack + view.bet) / Math.max(view.bigBlind, 1);
+  if (stackBb <= 12 && legal.has('raise')) {
+    const shove = candidates.find((c) => c.type === 'raise' && c.amount === legal.get('raise').maxRaiseTo);
+    if (shove && equity >= 0.52) shove.ev += pot * 0.18;
+    if (shove && equity < 0.42) shove.ev -= pot * 0.22;
+  }
+  // Minimum-defense guard: do not over-fold to small bets with decent equity.
+  if (toCall > 0 && toCall <= pot * 0.4 && equity > potOdds + 0.08) {
+    const call = candidates.find((c) => c.type === 'call');
+    if (call) call.ev += pot * 0.05;
+  }
+
   // Guardrails against softmax producing silly folds/calls.
   let pool = candidates;
   if (equity > 0.78) pool = pool.filter((c) => c.type !== 'fold');
