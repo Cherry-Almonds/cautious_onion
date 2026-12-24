@@ -27,7 +27,7 @@ const els = Object.fromEntries(
     'ai-seats',
     'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
-    'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
+    'last-action', 'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
     'raise-cancel', 'shortcut-hint', 'session-stats', 'history',
   ].map((id) => [id, document.getElementById(id)]),
 );
@@ -237,24 +237,18 @@ function render() {
     (state.street === 'complete' && state.result?.type === 'showdown') ||
     state.street === 'runout';
   const folders = new Set(
-    state.street === 'complete'
-      ? state.players.filter((player) => player.folded).map((player) => player.id)
+    state.handNumber > 0
+      ? state.players.filter((player) => player.folded && player.hole.length).map((player) => player.id)
       : [],
   );
-  if (folders.size && foldAnimation.hand !== state.handNumber) {
-    foldAnimation = { hand: state.handNumber, done: false };
-    if (foldTimer) clearTimeout(foldTimer);
-    foldTimer = setTimeout(() => {
-      foldAnimation.done = true;
-      render();
-    }, 850);
-  }
 
   document.body.dataset.theme = settings.theme;
   document.body.classList.toggle('four-color', settings.fourColor);
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
   els['hero-panel'].classList.toggle('active', state.actorIndex === 0 && state.street !== 'complete');
+  els['hero-panel'].classList.toggle('folded-seat', folders.has(0));
+  els['hero-panel'].classList.toggle('last-actor', lastActionEntry()?.player === 0);
   els['hero-panel'].classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(0)));
   els['hero-to-act'].hidden = !(state.actorIndex === 0 && state.street !== 'complete');
   renderActionPill(0, els['hero-action-pill']);
@@ -267,7 +261,7 @@ function render() {
   const winningCards = winningCardSet();
   renderAiSeats(revealAll, folders, winningCards);
   renderCards(els['hero-cards'], hero.hole, false, 2, false, winningCards);
-  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
+  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? ' folding mucked' : ''}`;
   const nextBoardKey = `${state.handNumber}:${state.board.length}`;
   const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
   boardAnimationKey = nextBoardKey;
@@ -281,6 +275,7 @@ function render() {
   renderPotAward();
   renderConfetti();
   renderMatchBanner();
+  renderLastAction();
   els['turn-status'].textContent = turnStatusText();
 
   renderActions();
@@ -305,6 +300,8 @@ function renderAiSeats(revealAll, folders, winningCards) {
     seat.classList.toggle('active', state.actorIndex === player.id && state.street !== 'complete');
     seat.classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(player.id)));
     seat.classList.toggle('eliminated', player.stack <= 0 && state.street === 'complete');
+    seat.classList.toggle('folded-seat', folders.has(player.id));
+    seat.classList.toggle('last-actor', lastActionEntry()?.player === player.id);
     seat.innerHTML = `
       <div class="player-row">
         <div class="avatar-column">
@@ -332,7 +329,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
       </div>`;
     const cards = seat.querySelector(`[data-cards="${player.id}"]`);
     renderCards(cards, player.hole, !revealAll || player.folded, 2, false, winningCards);
-    cards.className = `cards hole-cards${folders.has(player.id) ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
+    cards.className = `cards hole-cards${folders.has(player.id) ? ' folding mucked' : ''}`;
     renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
     container.append(seat);
   }
@@ -356,10 +353,50 @@ function lastActionFor(playerIndex) {
   return actions[actions.length - 1] || null;
 }
 
+function lastActionEntry() {
+  const actions = state.history.filter(
+    (entry) => entry.hand === state.handNumber &&
+      ['fold', 'check', 'call', 'bet', 'raise'].includes(entry.action),
+  );
+  return actions[actions.length - 1] || null;
+}
+
+function actionText(entry) {
+  if (!entry) return '';
+  const name = state.players[entry.player]?.name || 'Player';
+  const labels = {
+    fold: 'folds',
+    check: 'checks',
+    call: `calls ${entry.amount}`,
+    bet: `bets ${entry.amount}`,
+    raise: `raises to ${entry.amount}`,
+  };
+  return `${name} ${labels[entry.action]}`;
+}
+
+function renderLastAction() {
+  const banner = els['last-action'];
+  if (!banner) return;
+  const recent = state.history.filter(
+    (entry) => entry.hand === state.handNumber &&
+      ['fold', 'check', 'call', 'bet', 'raise'].includes(entry.action),
+  ).slice(-4);
+  if (!recent.length) {
+    banner.textContent = state.handNumber ? 'Blinds posted — action starting' : '';
+    banner.className = 'last-action';
+    return;
+  }
+  const latest = recent[recent.length - 1];
+  banner.className = `last-action action-${latest.action}`;
+  banner.innerHTML = recent.map((entry, index) =>
+    `<span class="${index === recent.length - 1 ? 'latest' : 'recent'}">${actionText(entry)}</span>`,
+  ).join('<span class="action-arrow">→</span>');
+}
+
 function renderActionPill(playerIndex, pill) {
   if (!pill) return;
   const entry = lastActionFor(playerIndex);
-  if (!entry || (state.street !== 'complete' && state.street !== 'runout' && entry.street !== state.street)) {
+  if (!entry) {
     pill.hidden = true;
     return;
   }
@@ -682,7 +719,7 @@ function scheduleAi() {
     applyAction(state, actor, decision);
     playTone(decision.type === 'fold' ? 196 : 392);
     afterAction();
-  }, 650);
+  }, 1150);
 }
 
 function startNewHand() {

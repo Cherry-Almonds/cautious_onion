@@ -107,8 +107,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /state\.result\?\.type === 'showdown' \? 4300 : 1900/);
-  assert.match(html, /styles\.css\?v=0\.5\.0/);
-  assert.match(html, /js\/main\.js\?v=0\.5\.0/);
+  assert.match(html, /styles\.css\?v=0\.5\.1/);
+  assert.match(html, /js\/main\.js\?v=0\.5\.1/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -124,4 +124,13 @@ test('actions are below table and tournament settings exist', () => {
   assert.match(html, /Tournament/);
   assert.match(main, /TOURNAMENT_STAGES/);
   assert.match(css, /\.actions \{[^}]*position:\s*static;/s);
+});
+
+
+test('folded cards muck, buttons above raise slider, action banner tracks players', () => {
+  assert.ok(html.indexOf('class="action-buttons"') < html.indexOf('class="raise-controls"'));
+  assert.match(html, /id="last-action"/);
+  assert.match(main, /renderLastAction/);
+  assert.match(css, /\.folded-seat/);
+  assert.match(css, /\.hole-cards\.mucked \.card/);
 });
