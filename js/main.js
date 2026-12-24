@@ -361,7 +361,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
       <div class="player-row">
         <div class="avatar-column">
           <div class="avatar-wrap">
-            <div class="avatar ai-avatar" aria-hidden="true">AI</div>
+            <div class="avatar ai-avatar" aria-hidden="true">${player.name}</div>
             <div class="confetti" data-confetti="${player.id}" aria-hidden="true"></div>
           </div>
           <div class="action-pill" data-action-pill="${player.id}" hidden></div>
