@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.6.7 — outside bets, one menu**
+**v0.6.8 — separate seat box, bets to pot**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,8 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- AI seats restored on table; separate avatar/name/chip box, cards outside
+- Bet/call/raise chips go to pot, not beside players
 - One Menu button contains Settings, Session, and Hand log
 - Bet chips and dealer/blind badge sit outside seat boxes toward table
 - Fold shows once; smaller hero box
