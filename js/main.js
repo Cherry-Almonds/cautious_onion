@@ -777,19 +777,34 @@ function confirmLargeAction(action) {
 }
 
 let emoteState = { id: null, text: '', until: 0 };
-function maybeEmote(playerId, kind) {
-  if (settings.emotes === false || playerId === 0) return;
-  const alive = state.players.filter((p) => p.stack > 0).length;
-  const eliminated = state.players.length - alive;
-  const finalTable = state.mode === 'tournament' && state.tournamentStage === 3;
-  const chance = kind === 'elimination' ? 0.9 : finalTable ? 0.34 : 0.12 + eliminated * 0.07;
-  if (Math.random() > chance) return;
-  const calm = ['😏 Nice try.', '🃏 Interesting.', '👀 I see you.', '😌 Patience.'];
-  const dramatic = ['🔥 One down!', '💀 The table thins...', '⚔️ No mercy now.', '😤 You are next.'];
-  const taunts = ['👑 This final table is mine.', '😈 Fold now, save yourself.', '🏆 Champion energy only.', '🗡️ Your stack looks nervous.'];
-  const pool = finalTable ? taunts : eliminated >= 2 || kind === 'elimination' ? dramatic : calm;
-  emoteState = { id: playerId, text: pool[Math.floor(Math.random() * pool.length)], until: Date.now() + 2600 };
-  setTimeout(render, 2650);
+let lastEmoteHand = 0;
+const ELIMINATOR_TAUNTS = [
+  '🔥 One down. Who is next?',
+  '💀 That seat is mine now.',
+  '😈 Thanks for the chips.',
+  '👑 Elimination looks good on me.',
+  '⚔️ No mercy at this table.',
+  '🗡️ Another stack collected.',
+  '😏 You saw that coming, right?',
+  '🏆 Champion pace. Keep up.',
+  '🧊 Cold. Calculated. Gone.',
+  '🎯 Target eliminated.',
+];
+function maybeEliminationEmote() {
+  if (settings.emotes === false || state.street !== 'complete' || !state.result) return;
+  if (lastEmoteHand === state.handNumber) return;
+  const eliminated = state.players.filter((p) => p.stack === 0 && p.hole.length);
+  if (!eliminated.length) return;
+  const winner = state.result.winners.find((id) => id !== 0 && !eliminated.some((p) => p.id === id));
+  if (winner === undefined) return; // loser stays silent; hero eliminator says nothing
+  lastEmoteHand = state.handNumber;
+  if (Math.random() > 0.75) return; // occasional, mostly elimination showdowns
+  emoteState = {
+    id: winner,
+    text: ELIMINATOR_TAUNTS[Math.floor(Math.random() * ELIMINATOR_TAUNTS.length)],
+    until: Date.now() + 3200,
+  };
+  setTimeout(render, 3250);
 }
 
 function heroAction(action) {
@@ -812,8 +827,7 @@ function heroAction(action) {
 }
 
 function afterAction() {
-  const eliminatedNow = state.players.filter((p) => p.id !== 0 && p.stack === 0 && p.hole.length);
-  if (eliminatedNow.length) maybeEmote(eliminatedNow[0].id, 'elimination');
+  maybeEliminationEmote();
   if (state.street === 'complete' && profile.countedHand !== state.handNumber && state.handNumber > 0) {
     profile.countedHand = state.handNumber;
     profile.hands += 1;
@@ -848,7 +862,6 @@ function scheduleAi() {
     });
     state.aiRngState = rng.state;
     applyAction(state, actor, decision);
-    maybeEmote(actor, decision.type);
     playSound(decision.type === 'fold' ? 'fold' : decision.type === 'check' ? 'check' : 'chip');
     afterAction();
   }, speedDelays().ai);
@@ -902,6 +915,9 @@ function restartConfiguredGame(tournamentStage = 1, seed = randomSeed(), confirm
   if (runoutTimer) clearTimeout(runoutTimer);
   aiTimerKey = ''; autoDealTimerKey = ''; runoutTimerKey = '';
   profile.countedHand = state.handNumber;
+  const themes = ['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet'];
+  settings.theme = themes[(themes.indexOf(settings.theme) + 1) % themes.length];
+  if (els.theme) els.theme.value = settings.theme;
   state = createConfiguredGame(seed, tournamentStage);
   handStartHeroStack = state.players[0].stack;
   currentHandFlags = { vpip: false, pfr: false };
