@@ -71,3 +71,19 @@ test('oval table reserves seats and winner confetti exists', () => {
   assert.match(css, /@keyframes confetti-burst/);
   assert.match(main, /burstConfetti/);
 });
+
+test('themes and sleek flat actions exist', () => {
+  assert.match(html, /id="theme"/);
+  assert.match(html, /Fontainebleau Blue/);
+  assert.match(html, /Cyberpunk Neon/);
+  assert.match(html, /Classic Casino/);
+  assert.match(css, /body\[data-theme="cyberpunk"\]/);
+  assert.match(css, /\.action-buttons button\s*\{[^}]*min-height:\s*40px;/s);
+});
+
+test('raise is one button: first press opens slider, second confirms', () => {
+  assert.doesNotMatch(html, /id="raise-button"/);
+  assert.match(html, /Press Raise again to confirm/);
+  assert.match(main, /if \(!raisePanelOpen\) \{[\s\S]*raisePanelOpen = true;/);
+  assert.match(main, /const amount = clampRaiseAmount\(state, 0, Number\(els\['raise-input'\]\.value\)\);[\s\S]*heroAction\(\{ type: 'raise', amount \}\);/);
+});

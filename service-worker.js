@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poker-game-v5';
+const CACHE_NAME = 'poker-game-v6';
 const ASSETS = [
   '.',
   'index.html',

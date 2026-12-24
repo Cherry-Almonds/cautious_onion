@@ -22,13 +22,13 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-panel', 'ai-name', 'ai-dealer', 'ai-to-act', 'ai-stack', 'ai-cards', 'ai-bet', 'ai-chip-bet', 'ai-hand-label', 'ai-action-pill', 'ai-confetti', 'ai-fold-badge',
     'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
     'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
-    'raise-cancel', 'raise-button', 'shortcut-hint', 'session-stats', 'history',
+    'raise-cancel', 'shortcut-hint', 'session-stats', 'history',
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -44,6 +44,7 @@ let profile = loadJson(PROFILE_KEY, {
 });
 let settings = loadJson(SETTINGS_KEY, {
   difficulty: 'normal',
+  theme: 'classic',
   training: false,
   fourColor: false,
   sound: false,
@@ -76,6 +77,7 @@ let confettiHand = 0;
 let matchSettingsOpenedHand = 0;
 
 els.difficulty.value = settings.difficulty;
+els.theme.value = settings.theme;
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
@@ -203,6 +205,7 @@ function render() {
     }, 850);
   }
 
+  document.body.dataset.theme = settings.theme;
   document.body.classList.toggle('four-color', settings.fourColor);
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
@@ -415,6 +418,8 @@ function renderActions() {
   const betRaise = els['bet-raise-button'];
   betRaise.disabled = !heroTurn || !canBetOrRaise;
   betRaise.textContent = summary.canBet ? 'Bet' : 'Raise';
+  betRaise.classList.toggle('confirming', raisePanelOpen && canBetOrRaise);
+  if (!raisePanelOpen) betRaise.classList.remove('danger');
   betRaise.setAttribute('aria-expanded', String(raisePanelOpen && canBetOrRaise));
 
   if (!canBetOrRaise || !heroTurn) raisePanelOpen = false;
@@ -448,11 +453,12 @@ function updateRaiseControls(amount) {
   const additional = clamped - state.players[0].bet;
   const isAllIn = clamped >= summary.allInAmount;
   const isLarge = additional >= Math.max(250, state.players[0].stack * 0.5);
-  els['raise-button'].textContent = isAllIn
-    ? `Confirm ALL-IN ${clamped}`
-    : `${summary.canBet ? 'Confirm bet' : 'Confirm raise'} ${clamped}`;
-  els['raise-button'].classList.toggle('danger', isAllIn || isLarge);
-  els['raise-button'].classList.toggle('primary', !(isAllIn || isLarge));
+  const betRaise = els['bet-raise-button'];
+  betRaise.textContent = isAllIn
+    ? `ALL-IN ${clamped}`
+    : `${summary.canBet ? 'Bet' : 'Raise'} ${clamped}`;
+  betRaise.classList.toggle('danger', isAllIn || isLarge);
+  betRaise.classList.add('confirming');
 }
 
 function renderTraining() {
@@ -649,6 +655,10 @@ els.difficulty.addEventListener('change', () => {
   settings.difficulty = els.difficulty.value;
   render();
 });
+els.theme.addEventListener('change', () => {
+  settings.theme = els.theme.value;
+  render();
+});
 els.training.addEventListener('change', () => {
   settings.training = els.training.checked;
   render();
@@ -688,8 +698,13 @@ els['check-call-button'].addEventListener('click', () => {
 });
 els['bet-raise-button'].addEventListener('click', () => {
   if (isInputLocked()) return;
-  raisePanelOpen = !raisePanelOpen;
-  render();
+  if (!raisePanelOpen) {
+    raisePanelOpen = true;
+    render();
+    return;
+  }
+  const amount = clampRaiseAmount(state, 0, Number(els['raise-input'].value));
+  if (amount !== null) heroAction({ type: 'raise', amount });
 });
 els['raise-cancel'].addEventListener('click', () => {
   raisePanelOpen = false;
@@ -697,10 +712,6 @@ els['raise-cancel'].addEventListener('click', () => {
 });
 els['raise-slider'].addEventListener('input', () => updateRaiseControls(Number(els['raise-slider'].value)));
 els['raise-input'].addEventListener('change', () => updateRaiseControls(Number(els['raise-input'].value)));
-els['raise-button'].addEventListener('click', () => {
-  const amount = clampRaiseAmount(state, 0, Number(els['raise-input'].value));
-  if (amount !== null) heroAction({ type: 'raise', amount });
-});
 
 document.querySelectorAll('[data-preset]').forEach((button) => {
   button.addEventListener('click', () => {
@@ -733,9 +744,12 @@ document.addEventListener('keydown', (event) => {
     const summary = legalActionSummary(state, 0);
     heroAction({ type: summary.canCheck ? 'check' : 'call' });
   } else if (key === 'r' || key === 'b') {
-    if (!isInputLocked()) {
-      raisePanelOpen = !raisePanelOpen;
+    if (!isInputLocked() && !raisePanelOpen) {
+      raisePanelOpen = true;
       render();
+    } else if (raisePanelOpen) {
+      const amount = clampRaiseAmount(state, 0, Number(els['raise-input'].value));
+      if (amount !== null) heroAction({ type: 'raise', amount });
     }
   } else if (key === 'enter' && raisePanelOpen) {
     const amount = clampRaiseAmount(state, 0, Number(els['raise-input'].value));

@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.3.1 — oval table**
+**v0.4.0 — themes and compact controls**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -35,6 +35,9 @@ Play money only.
 - Oval table with reserved empty seats for future players
 - Hand value listed under each player's hole cards
 - Winner confetti over the winning profile; New match lives in Settings panel
+- Sleeker/smaller player area and flat Fold/Check-Call/Raise buttons under hole cards
+- Raise is one button: first press opens slider/presets, second press confirms
+- Themes: Classic Casino, Fontainebleau Blue, Cyberpunk Neon (table + card backs)
 - Repo/module plan: `docs/ARCHITECTURE.md`
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`

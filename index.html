@@ -16,7 +16,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Bust the AI to win the match · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.3.1</span>
+      <span class="version" id="version">v0.4.0</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -90,17 +90,13 @@
         </div>
 
         <section class="actions" aria-label="Actions">
-          <div class="action-buttons" role="group" aria-label="Fold, check or call, bet or raise">
-            <button type="button" id="fold-button">Fold</button>
-            <button type="button" id="check-call-button" class="primary">Check</button>
-            <button type="button" id="bet-raise-button">Bet</button>
-          </div>
           <div class="raise-controls" id="raise-controls" hidden>
             <div class="preset-row">
               <button type="button" data-preset="min">Min</button>
               <button type="button" data-preset="half-pot">1/2 Pot</button>
               <button type="button" data-preset="pot">Pot</button>
               <button type="button" data-preset="allin" class="danger-outline">All-In</button>
+              <button type="button" id="raise-cancel" class="raise-cancel" aria-label="Cancel raise">×</button>
             </div>
             <label class="slider-label">
               <span><span id="raise-label">Raise to</span> <strong id="raise-amount"></strong></span>
@@ -111,12 +107,16 @@
                 Amount
                 <input id="raise-input" type="number" inputmode="numeric" step="1">
               </label>
-              <button type="button" id="raise-cancel">Cancel</button>
-              <button type="button" id="raise-button" class="primary">Confirm raise</button>
+              <span class="raise-hint">Press Raise again to confirm</span>
             </div>
           </div>
+          <div class="action-buttons" role="group" aria-label="Fold, check or call, bet or raise">
+            <button type="button" id="fold-button">Fold</button>
+            <button type="button" id="check-call-button" class="primary">Check</button>
+            <button type="button" id="bet-raise-button">Raise</button>
+          </div>
           <p class="shortcut-hint" id="shortcut-hint">
-            Keys: F fold · C check/call · R bet/raise · Enter confirm · Esc cancel · N deal now
+            Keys: F fold · C check/call · R raise/confirm · Esc cancel · N deal now
           </p>
         </section>
       </div>
@@ -131,6 +131,14 @@
             <option value="easy">Easy</option>
             <option value="normal" selected>Normal</option>
             <option value="hard">Hard</option>
+          </select>
+        </label>
+        <label>
+          Table &amp; cards theme
+          <select id="theme">
+            <option value="classic" selected>Classic Casino</option>
+            <option value="fontainebleau">Fontainebleau Blue</option>
+            <option value="cyberpunk">Cyberpunk Neon</option>
           </select>
         </label>
         <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
