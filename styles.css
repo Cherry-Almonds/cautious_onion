@@ -1874,3 +1874,20 @@ body:not([data-theme="volcanic"])[data-felt="black"] .table { background: radial
   pointer-events: none;
 }
 .player-row, .ai-seat { overflow: visible; }
+
+/* v0.8.2 original volcanic, fluid radial gradation */
+body[data-theme="volcanic"] .table {
+  background:
+    radial-gradient(ellipse 90% 75% at 22% 78%, rgba(255,87,34,0.72), rgba(255,61,0,0.38) 34%, rgba(255,61,0,0.12) 58%, transparent 78%),
+    radial-gradient(ellipse 85% 70% at 78% 24%, rgba(255,193,7,0.58), rgba(255,143,0,0.32) 36%, rgba(255,143,0,0.10) 60%, transparent 80%),
+    radial-gradient(ellipse 70% 60% at 52% 52%, rgba(255,110,0,0.30), rgba(255,61,0,0.10) 55%, transparent 78%),
+    repeating-linear-gradient(128deg, rgba(255,87,34,0.13) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(38deg, rgba(0,0,0,0.36) 0 8px, transparent 8px 28px),
+    linear-gradient(180deg, #2b160f, #120806);
+  box-shadow:
+    inset 0 0 0 8px #17100d,
+    inset 0 0 0 11px rgba(255,87,34,0.75),
+    inset 0 0 62px rgba(255,61,0,0.42),
+    0 14px 34px rgba(0,0,0,0.5);
+  filter: none;
+}
