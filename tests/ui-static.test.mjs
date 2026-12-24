@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.7\.0/);
-  assert.match(html, /js\/main\.js\?v=0\.7\.0/);
+  assert.match(html, /styles\.css\?v=0\.7\.1/);
+  assert.match(html, /js\/main\.js\?v=0\.7\.1/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -216,4 +216,10 @@ test('clockwise deal toggle in settings', () => {
   assert.match(html, /id="deal-animation"/);
   assert.match(main, /dealDelayFor/);
   assert.match(css, /Clockwise from hero/);
+});
+
+
+test('animate once keys', () => {
+  assert.match(main, /dealAnimationPending/);
+  assert.match(main, /foldAnimatedKeys/);
 });

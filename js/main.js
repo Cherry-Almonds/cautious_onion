@@ -75,12 +75,14 @@ let audioContext = null;
 let foldAnimation = { hand: 0, done: true };
 let foldTimer = null;
 let autoDealTimer = null;
-let boardAnimationKey = '';
+let boardAnimationKey = `${state.handNumber}:${state.board.length}`;
+let dealAnimationPending = false;
+let foldAnimatedKeys = new Set(state.players.filter((p) => p.folded).map((p) => `${state.handNumber}:${p.id}`));
 let runoutTimer = null;
 let lastActionKeys = {};
 let lastBetAmounts = {};
-let awardAnimationHand = 0;
-let confettiHand = 0;
+let awardAnimationHand = state.handNumber;
+let confettiHand = state.handNumber;
 let matchSettingsOpenedHand = 0;
 const cardRenderCache = new WeakMap();
 let historyRenderKey = '';
@@ -305,8 +307,8 @@ function render() {
   const winningCards = winningCardSet();
   renderAiSeats(revealAll, folders, winningCards);
   els['hero-cards'].style.setProperty('--deal-delay', `${dealDelayFor(0)}ms`);
-  renderCards(els['hero-cards'], hero.hole, false, 2, settings.dealAnimation !== 'instant', winningCards);
-  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? (state.street === 'complete' ? ' mucked' : ' folding mucked') : ''}`;
+  renderCards(els['hero-cards'], hero.hole, false, 2, dealAnimationPending && settings.dealAnimation !== 'instant', winningCards);
+  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? (foldAnimatedKeys.has(`${state.handNumber}:0`) ? ' mucked' : ' folding mucked') : ''}`;
   const nextBoardKey = `${state.handNumber}:${state.board.length}`;
   const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
   boardAnimationKey = nextBoardKey;
@@ -327,6 +329,8 @@ function render() {
   renderStats();
   renderHistory();
   save();
+  for (const id of folders) foldAnimatedKeys.add(`${state.handNumber}:${id}`);
+  dealAnimationPending = false;
   scheduleAi();
   scheduleRunout();
   scheduleAutoDeal();
@@ -385,8 +389,8 @@ function renderAiSeats(revealAll, folders, winningCards) {
     }
     const cards = seat.querySelector(`[data-cards="${player.id}"]`);
     cards.style.setProperty('--deal-delay', `${dealDelayFor(player.id)}ms`);
-    renderCards(cards, player.hole, !revealAll || player.folded, 2, settings.dealAnimation !== 'instant', winningCards);
-    cards.className = `cards hole-cards${folders.has(player.id) ? (state.street === 'complete' ? ' mucked' : ' folding mucked') : ''}`;
+    renderCards(cards, player.hole, !revealAll || player.folded, 2, dealAnimationPending && settings.dealAnimation !== 'instant', winningCards);
+    cards.className = `cards hole-cards${folders.has(player.id) ? (foldAnimatedKeys.has(`${state.handNumber}:${player.id}`) ? ' mucked' : ' folding mucked') : ''}`;
     renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
   }
 }
@@ -828,6 +832,8 @@ function startNewHand() {
   boardAnimationKey = '';
   awardAnimationHand = 0;
   confettiHand = 0;
+  foldAnimatedKeys = new Set();
+  dealAnimationPending = true;
   lastActionKeys = {};
   lastBetAmounts = {};
   startHand(state);
