@@ -237,3 +237,10 @@ test('sharp volcanic acting outside', () => {
   assert.match(css, /\.table \{ filter: none; \}/);
   assert.match(main, /restoredRenderDone/);
 });
+
+
+test('ai emotes and ios offline', () => {
+  assert.match(main, /maybeEmote/);
+  assert.match(html, /apple-mobile-web-app-capable/);
+  assert.match(html, /Add to Home Screen/);
+});

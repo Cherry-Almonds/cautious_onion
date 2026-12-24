@@ -22,7 +22,7 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -56,6 +56,7 @@ let settings = loadJson(SETTINGS_KEY, {
   felt: 'theme',
   volume: 70,
   haptics: true,
+  emotes: true,
   shortcuts: true,
   autoDeal: true,
   largeText: false,
@@ -113,6 +114,7 @@ if (els['card-back']) els['card-back'].value = settings.cardBack || 'theme';
 if (els.felt) els.felt.value = settings.felt || 'theme';
 if (els.volume) els.volume.value = settings.volume ?? 70;
 if (els.haptics) els.haptics.checked = settings.haptics !== false;
+if (els.emotes) els.emotes.checked = settings.emotes !== false;
 els.shortcuts.checked = settings.shortcuts;
 els['auto-deal'].checked = settings.autoDeal;
 els['large-text'].checked = settings.largeText;
@@ -383,7 +385,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
             <div class="avatar ai-avatar" aria-hidden="true">${player.name}</div>
             <div class="confetti" data-confetti="${player.id}" aria-hidden="true"></div>
           </div>
-          <div class="action-pill" data-action-pill="${player.id}" hidden></div>
+          <div class="action-pill" data-action-pill="${player.id}" hidden></div><div class="emote-bubble" data-emote="${player.id}" hidden></div>
         </div>
         <div class="player-info">
           <div class="player-head">
@@ -404,6 +406,12 @@ function renderAiSeats(revealAll, folders, winningCards) {
     renderCards(cards, player.hole, !revealAll || player.folded, 2, dealAnimationPending && settings.dealAnimation !== 'instant', winningCards);
     cards.className = `cards hole-cards${folders.has(player.id) ? (foldAnimatedKeys.has(`${state.handNumber}:${player.id}`) ? ' mucked' : ' folding mucked') : ''}`;
     renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
+    const bubble = seat.querySelector(`[data-emote="${player.id}"]`);
+    if (bubble) {
+      const show = emoteState.id === player.id && Date.now() < emoteState.until;
+      bubble.hidden = !show;
+      bubble.textContent = show ? emoteState.text : '';
+    }
   }
 }
 
@@ -768,6 +776,22 @@ function confirmLargeAction(action) {
   return true;
 }
 
+let emoteState = { id: null, text: '', until: 0 };
+function maybeEmote(playerId, kind) {
+  if (settings.emotes === false || playerId === 0) return;
+  const alive = state.players.filter((p) => p.stack > 0).length;
+  const eliminated = state.players.length - alive;
+  const finalTable = state.mode === 'tournament' && state.tournamentStage === 3;
+  const chance = kind === 'elimination' ? 0.9 : finalTable ? 0.34 : 0.12 + eliminated * 0.07;
+  if (Math.random() > chance) return;
+  const calm = ['😏 Nice try.', '🃏 Interesting.', '👀 I see you.', '😌 Patience.'];
+  const dramatic = ['🔥 One down!', '💀 The table thins...', '⚔️ No mercy now.', '😤 You are next.'];
+  const taunts = ['👑 This final table is mine.', '😈 Fold now, save yourself.', '🏆 Champion energy only.', '🗡️ Your stack looks nervous.'];
+  const pool = finalTable ? taunts : eliminated >= 2 || kind === 'elimination' ? dramatic : calm;
+  emoteState = { id: playerId, text: pool[Math.floor(Math.random() * pool.length)], until: Date.now() + 2600 };
+  setTimeout(render, 2650);
+}
+
 function heroAction(action) {
   if (state.actorIndex !== 0 || isInputLocked()) return;
   if (!confirmLargeAction(action)) return;
@@ -788,6 +812,8 @@ function heroAction(action) {
 }
 
 function afterAction() {
+  const eliminatedNow = state.players.filter((p) => p.id !== 0 && p.stack === 0 && p.hole.length);
+  if (eliminatedNow.length) maybeEmote(eliminatedNow[0].id, 'elimination');
   if (state.street === 'complete' && profile.countedHand !== state.handNumber && state.handNumber > 0) {
     profile.countedHand = state.handNumber;
     profile.hands += 1;
@@ -822,6 +848,7 @@ function scheduleAi() {
     });
     state.aiRngState = rng.state;
     applyAction(state, actor, decision);
+    maybeEmote(actor, decision.type);
     playSound(decision.type === 'fold' ? 'fold' : decision.type === 'check' ? 'check' : 'chip');
     afterAction();
   }, speedDelays().ai);
@@ -964,6 +991,7 @@ for (const [id, key] of [['card-back', 'cardBack'], ['felt', 'felt']]) {
   if (els[id]) els[id].addEventListener('change', () => { settings[key] = els[id].value; render(); });
 }
 if (els.volume) els.volume.addEventListener('input', () => { settings.volume = Number(els.volume.value); save(); });
+if (els.emotes) els.emotes.addEventListener('change', () => { settings.emotes = els.emotes.checked; render(); });
 if (els.haptics) els.haptics.addEventListener('change', () => { settings.haptics = els.haptics.checked; buzz(20); render(); });
 els.sound.addEventListener('change', () => {
   settings.sound = els.sound.checked;

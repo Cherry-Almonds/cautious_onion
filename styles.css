@@ -1904,3 +1904,32 @@ body[data-theme="volcanic"] .table {
   font-weight: 900;
   box-shadow: 0 0 18px rgba(255,190,0,.75);
 }
+
+/* v0.8.3 emote chat bubbles */
+.emote-bubble {
+  position: absolute;
+  top: -52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: #fff;
+  color: #111;
+  border-radius: 14px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  pointer-events: none;
+}
+.emote-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+.install-hint { font-size: 12px; opacity: .85; }
