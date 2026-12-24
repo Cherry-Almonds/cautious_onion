@@ -1820,3 +1820,27 @@ body.four-color .suit-clubs:not(.back) { color: #059669; }
   #ai-seats[data-count="5"] .ai-seat:nth-child(4) { top: 72px; right: 2px; }
   #ai-seats[data-count="5"] .ai-seat:nth-child(5) { top: 190px; right: 0; }
 }
+
+/* v0.8.0 color pop, pickers, chips */
+.table { filter: saturate(1.35) contrast(1.06); box-shadow: 0 0 42px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 60px rgba(0,0,0,.35); }
+body[data-theme="volcanic"] .table {
+  background:
+    radial-gradient(circle at 25% 70%, rgba(255,220,0,.85), transparent 18%),
+    radial-gradient(circle at 70% 30%, rgba(255,90,0,.9), transparent 24%),
+    radial-gradient(circle at 55% 80%, rgba(255,30,0,.75), transparent 20%),
+    linear-gradient(135deg, #180604, #3a0d02 45%, #120302);
+  box-shadow: 0 0 55px rgba(255,95,0,.85), inset 0 0 70px rgba(255,60,0,.45);
+}
+body[data-theme="cyberpunk"] .table { box-shadow: 0 0 55px rgba(255,0,170,.75), inset 0 0 60px rgba(0,240,255,.35); }
+body[data-theme="celestial"] .table { box-shadow: 0 0 55px rgba(150,80,255,.8), inset 0 0 60px rgba(0,230,255,.35); }
+body[data-theme="hawaiian"] .table { filter: saturate(1.55) contrast(1.05); }
+body[data-felt="green"] .table { background: radial-gradient(circle, #00a85a, #045c32); }
+body[data-felt="blue"] .table { background: radial-gradient(circle, #0077e6, #003a75); }
+body[data-felt="black"] .table { background: radial-gradient(circle, #2a2f36, #05070a); }
+body[data-card-back="classic"] .card.back { background: repeating-linear-gradient(45deg,#c4001d 0 8px,#7d0012 8px 16px); }
+body[data-card-back="neon"] .card.back { background: repeating-linear-gradient(45deg,#ff00aa 0 8px,#00e5ff 8px 16px); }
+body[data-card-back="gold"] .card.back { background: repeating-linear-gradient(45deg,#ffd700 0 8px,#b8860b 8px 16px); }
+.chip-stacks { display:flex; gap:5px; justify-content:center; margin-top:4px; flex-wrap:wrap; }
+.chip-stack { font-size:11px; font-weight:800; color:#fff; border:2px dashed #fff; border-radius:999px; padding:2px 7px; box-shadow:0 3px 0 rgba(0,0,0,.35); }
+.chip-5 { background:#e8e8e8; color:#111; } .chip-25 { background:#00a85a; }
+.chip-100 { background:#151515; } .chip-500 { background:#8b3dff; }

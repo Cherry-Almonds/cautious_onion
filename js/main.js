@@ -22,10 +22,10 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
-    'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
+    'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
     'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
     'raise-cancel', 'shortcut-hint', 'session-stats', 'history',
@@ -52,6 +52,10 @@ let settings = loadJson(SETTINGS_KEY, {
   training: false,
   fourColor: false,
   sound: false,
+  cardBack: 'theme',
+  felt: 'theme',
+  volume: 70,
+  haptics: true,
   shortcuts: true,
   autoDeal: true,
   largeText: false,
@@ -104,6 +108,10 @@ if (els['deal-animation']) els['deal-animation'].value = settings.dealAnimation 
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
+if (els['card-back']) els['card-back'].value = settings.cardBack || 'theme';
+if (els.felt) els.felt.value = settings.felt || 'theme';
+if (els.volume) els.volume.value = settings.volume ?? 70;
+if (els.haptics) els.haptics.checked = settings.haptics !== false;
 els.shortcuts.checked = settings.shortcuts;
 els['auto-deal'].checked = settings.autoDeal;
 els['large-text'].checked = settings.largeText;
@@ -288,6 +296,8 @@ function render() {
   );
 
   document.body.dataset.theme = settings.theme;
+  document.body.dataset.cardBack = settings.cardBack || 'theme';
+  document.body.dataset.felt = settings.felt || 'theme';
   document.body.classList.toggle('four-color', settings.fourColor);
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
@@ -318,6 +328,7 @@ function render() {
   els.pot.textContent = `Blinds ${state.smallBlind}/${state.bigBlind} · ` + (state.street === 'complete' && state.result
     ? `Last pot ${state.result.pot}${state.result.returned ? ` (+${state.result.returned} returned)` : ''}`
     : `Pot ${potSize(state)}`);
+  renderChipStacks(state.street === 'complete' && state.result ? state.result.pot : potSize(state));
   els.message.textContent = state.message;
   renderPotAward();
   renderConfetti();
@@ -770,7 +781,8 @@ function heroAction(action) {
   }
   raisePanelOpen = false;
   applyAction(state, 0, action);
-  playTone(action.type === 'fold' ? 220 : 440);
+  playSound(action.type === 'fold' ? 'fold' : action.type === 'check' ? 'check' : 'chip');
+  if (action.type === 'raise' && state.players[0].stack === 0) buzz([40, 40, 80]);
   afterAction();
 }
 
@@ -781,9 +793,9 @@ function afterAction() {
     profile.netChips += state.players[0].stack - handStartHeroStack;
     if (currentHandFlags.vpip) profile.vpipHands += 1;
     if (currentHandFlags.pfr) profile.pfrHands += 1;
-    if (state.result?.winners.includes(0)) playTone(660);
+    if (state.result?.winners.includes(0)) { playSound('win'); buzz([60, 40, 120]); }
   }
-  if (state.actorIndex === 0 && state.street !== 'complete') lockInputBriefly();
+  if (state.actorIndex === 0 && state.street !== 'complete') { lockInputBriefly(); buzz(25); }
   render();
 }
 
@@ -809,7 +821,7 @@ function scheduleAi() {
     });
     state.aiRngState = rng.state;
     applyAction(state, actor, decision);
-    playTone(decision.type === 'fold' ? 196 : 392);
+    playSound(decision.type === 'fold' ? 'fold' : decision.type === 'check' ? 'check' : 'chip');
     afterAction();
   }, speedDelays().ai);
 }
@@ -947,6 +959,11 @@ if (els['deal-animation']) els['deal-animation'].addEventListener('change', () =
   settings.dealAnimation = els['deal-animation'].value;
   render();
 });
+for (const [id, key] of [['card-back', 'cardBack'], ['felt', 'felt']]) {
+  if (els[id]) els[id].addEventListener('change', () => { settings[key] = els[id].value; render(); });
+}
+if (els.volume) els.volume.addEventListener('input', () => { settings.volume = Number(els.volume.value); save(); });
+if (els.haptics) els.haptics.addEventListener('change', () => { settings.haptics = els.haptics.checked; buzz(20); render(); });
 els.sound.addEventListener('change', () => {
   settings.sound = els.sound.checked;
   if (settings.sound) playTone(440);
@@ -1041,6 +1058,27 @@ document.addEventListener('keydown', (event) => {
   else return;
   event.preventDefault();
 });
+
+function renderChipStacks(amount) {
+  if (!els['chip-stacks']) return;
+  let rest = amount;
+  const parts = [];
+  for (const value of [500, 100, 25, 5]) {
+    const count = Math.floor(rest / value);
+    rest -= count * value;
+    if (count) parts.push(`<span class="chip-stack chip-${value}">${value}×${count}</span>`);
+  }
+  els['chip-stacks'].innerHTML = parts.join('');
+}
+
+function buzz(pattern) {
+  if (settings.haptics !== false && navigator.vibrate) navigator.vibrate(pattern);
+}
+
+function playSound(kind) {
+  const notes = { chip: [880, 1320], check: [180, 180], fold: [320, 220], win: [660, 880, 1100], turn: [520] };
+  (notes[kind] || []).forEach((freq, i) => setTimeout(() => playTone(freq), i * 90));
+}
 
 function playTone(frequency) {
   if (!settings.sound) return;

@@ -7,7 +7,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.7.1">
+  <link rel="stylesheet" href="styles.css?v=0.8.0">
 </head>
 <body>
   <main class="app">
@@ -16,7 +16,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.7.1</span>
+      <span class="version" id="version">v0.8.0</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -27,7 +27,7 @@
       <div class="center">
         <div class="pot-wrap">
           <div class="pot" id="pot">Pot 0</div>
-          <div class="pot-chip" id="pot-chip" aria-hidden="true"></div>
+          <div class="pot-chip" id="pot-chip" aria-hidden="true"></div><div class="chip-stacks" id="chip-stacks" aria-hidden="true"></div>
         </div>
         <div class="board" id="board"></div>
         <div class="message" id="message" aria-live="polite"></div>
@@ -163,7 +163,11 @@
         </label>
         <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
         <label class="check-label"><input type="checkbox" id="four-color"> Four-color deck</label>
+        <label>Card back <select id="card-back"><option value="theme">Theme</option><option value="classic">Classic red</option><option value="neon">Neon</option><option value="gold">Gold</option></select></label>
+        <label>Felt <select id="felt"><option value="theme">Theme</option><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black</option></select></label>
         <label class="check-label"><input type="checkbox" id="sound"> Sound</label>
+        <label>Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
+        <label class="check-label"><input type="checkbox" id="haptics" checked> Haptics</label>
         <label class="check-label"><input type="checkbox" id="shortcuts" checked> Keys</label>
         <label class="check-label"><input type="checkbox" id="auto-deal" checked> Auto-deal next hand</label>
         <label class="check-label"><input type="checkbox" id="large-text"> Large text</label>
@@ -204,6 +208,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.7.1"></script>
+  <script type="module" src="js/main.js?v=0.8.0"></script>
 </body>
 </html>
