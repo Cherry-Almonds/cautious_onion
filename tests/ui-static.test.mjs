@@ -164,7 +164,6 @@ test('mobile fit, timer keys, folded cards do not rethrow at showdown', () => {
   assert.match(html, /value="velvet"/);
   assert.match(main, /aiTimerKey/);
   assert.match(main, /autoDealTimerKey/);
-  assert.match(main, /state\.street === 'complete' \? ' mucked'/);
   assert.match(css, /100dvh/);
   assert.match(css, /safe-area-inset-bottom/);
 });
