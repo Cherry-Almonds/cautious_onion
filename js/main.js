@@ -11,6 +11,7 @@ import {
   viewForPlayer,
 } from './engine.js';
 import { chooseAiAction, estimateEquity } from './ai.js';
+import { evaluateHand } from './evaluator.js';
 
 const SAVE_KEY = 'heads-up-holdem-v1';
 const PROFILE_KEY = 'heads-up-holdem-profile-v1';
@@ -19,10 +20,10 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'training', 'four-color', 'sound', 'shortcuts', 'seed', 'new-session',
+    'difficulty', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
-    'ai-name', 'ai-dealer', 'ai-stack', 'ai-cards', 'ai-bet',
-    'pot', 'board', 'message', 'training-panel', 'hero-bet', 'hero-cards', 'hero-dealer', 'hero-stack',
+    'ai-panel', 'ai-name', 'ai-dealer', 'ai-stack', 'ai-cards', 'ai-bet', 'ai-fold-badge',
+    'pot', 'board', 'message', 'training-panel', 'hero-panel', 'hero-bet', 'hero-cards', 'hero-dealer', 'hero-stack', 'hero-hand-label', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
     'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
     'raise-cancel', 'raise-button', 'shortcut-hint', 'session-stats', 'history',
@@ -45,6 +46,7 @@ let settings = loadJson(SETTINGS_KEY, {
   fourColor: false,
   sound: false,
   shortcuts: true,
+  autoDeal: false,
 });
 let handStartHeroStack = state.players[0].stack;
 let currentHandFlags = { vpip: false, pfr: false };
@@ -54,12 +56,17 @@ let inputLockedUntil = 0;
 let raisePanelOpen = false;
 let trainingCache = { key: '', html: '' };
 let audioContext = null;
+let foldAnimation = { hand: 0, done: true };
+let foldTimer = null;
+let autoDealTimer = null;
+let boardAnimationKey = '';
 
 els.difficulty.value = settings.difficulty;
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
 els.shortcuts.checked = settings.shortcuts;
+els['auto-deal'].checked = settings.autoDeal;
 els.seed.value = state.seed;
 
 function loadJson(key, fallback) {
@@ -117,10 +124,12 @@ function cardElement(card, faceDown = false) {
   return div;
 }
 
-function renderCards(container, cards, faceDown = false, slots = 2) {
+function renderCards(container, cards, faceDown = false, slots = 2, animate = false) {
   container.replaceChildren();
   for (let i = 0; i < slots; i++) {
-    container.append(cardElement(cards[i] ?? null, faceDown && cards[i] !== undefined));
+    const card = cardElement(cards[i] ?? null, faceDown && cards[i] !== undefined);
+    if (animate && cards[i] !== undefined) card.classList.add('dealt');
+    container.append(card);
   }
 }
 
@@ -162,7 +171,23 @@ function render() {
     (state.street === 'complete' && state.result?.type === 'showdown') ||
     (ai.allIn && hero.allIn && state.street !== 'complete');
 
+  const folderIndex = state.result?.type === 'fold' ? 1 - state.result.winners[0] : null;
+  if (folderIndex !== null && foldAnimation.hand !== state.handNumber) {
+    foldAnimation = { hand: state.handNumber, done: false };
+    if (foldTimer) clearTimeout(foldTimer);
+    foldTimer = setTimeout(() => {
+      foldAnimation.done = true;
+      render();
+    }, 850);
+  }
+
   document.body.classList.toggle('four-color', settings.fourColor);
+  els['ai-panel'].classList.toggle('active', state.actorIndex === 1 && state.street !== 'complete');
+  els['hero-panel'].classList.toggle('active', state.actorIndex === 0 && state.street !== 'complete');
+  els['ai-panel'].classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(1)));
+  els['hero-panel'].classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(0)));
+  els['ai-fold-badge'].hidden = folderIndex !== 1;
+  els['hero-fold-badge'].hidden = folderIndex !== 0;
   els['shortcut-hint'].hidden = !settings.shortcuts;
   els['ai-stack'].textContent = `${ai.stack} chips`;
   els['hero-stack'].textContent = `${hero.stack} chips`;
@@ -170,7 +195,13 @@ function render() {
   els['hero-dealer'].hidden = state.dealerIndex !== 0 || state.handNumber === 0;
   renderCards(els['ai-cards'], ai.hole, !revealAi, 2);
   renderCards(els['hero-cards'], hero.hole, false, 2);
-  renderCards(els.board, state.board, false, 5);
+  els['ai-cards'].className = `cards hole-cards${folderIndex === 1 ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
+  els['hero-cards'].className = `cards hole-cards${folderIndex === 0 ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
+  const nextBoardKey = `${state.handNumber}:${state.board.length}`;
+  const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
+  boardAnimationKey = nextBoardKey;
+  renderCards(els.board, state.board, false, 5, animateBoard);
+  els['hero-hand-label'].textContent = heroHandLabel();
   els['ai-bet'].textContent = betText(ai);
   els['hero-bet'].textContent = betText(hero);
   els.pot.textContent = state.street === 'complete' && state.result
@@ -185,6 +216,22 @@ function render() {
   renderHistory();
   save();
   scheduleAi();
+  scheduleAutoDeal();
+}
+
+function heroHandLabel() {
+  const hero = state.players[0];
+  if (hero.hole.length < 2) return '';
+  if (state.board.length >= 3) return evaluateHand([...hero.hole, ...state.board]).name;
+  const [a, b] = hero.hole;
+  if (rankOf(a) === rankOf(b)) return 'Pocket pair';
+  return suitOf(a) === suitOf(b) ? 'Suited' : '';
+}
+
+function scheduleAutoDeal() {
+  if (autoDealTimer) clearTimeout(autoDealTimer);
+  if (!settings.autoDeal || state.street !== 'complete' || state.handNumber === 0) return;
+  autoDealTimer = setTimeout(startNewHand, 1900);
 }
 
 function turnStatusText() {
@@ -381,6 +428,8 @@ function startNewHand() {
   currentHandFlags = { vpip: false, pfr: false };
   trainingCache = { key: '', html: '' };
   raisePanelOpen = false;
+  foldAnimation = { hand: 0, done: true };
+  boardAnimationKey = '';
   startHand(state);
   handStartHeroStack = state.players[0].stack + state.players[0].totalBet;
   playTone(523);
@@ -401,6 +450,7 @@ els['reset-stacks'].addEventListener('click', () => {
     ? 'Abandon this hand and reset both stacks to 1,000?'
     : 'Reset both stacks to 1,000?')) return;
   if (aiTimer) clearTimeout(aiTimer);
+  if (autoDealTimer) clearTimeout(autoDealTimer);
   profile.countedHand = state.handNumber;
   resetStacks(state);
   raisePanelOpen = false;
@@ -419,6 +469,7 @@ els['new-session'].addEventListener('click', () => {
   handStartHeroStack = state.players[0].stack;
   currentHandFlags = { vpip: false, pfr: false };
   raisePanelOpen = false;
+  if (autoDealTimer) clearTimeout(autoDealTimer);
   render();
 });
 
@@ -441,6 +492,11 @@ els.sound.addEventListener('change', () => {
 });
 els.shortcuts.addEventListener('change', () => {
   settings.shortcuts = els.shortcuts.checked;
+  render();
+});
+
+els['auto-deal'].addEventListener('change', () => {
+  settings.autoDeal = els['auto-deal'].checked;
   render();
 });
 

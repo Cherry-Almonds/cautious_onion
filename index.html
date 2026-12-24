@@ -16,7 +16,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Texas Hold'em vs AI · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.2.0</span>
+      <span class="version" id="version">v0.2.1</span>
     </header>
 
     <section class="controls" aria-label="Game settings">
@@ -44,6 +44,10 @@
         <input type="checkbox" id="shortcuts" checked>
         Keys
       </label>
+      <label class="check-label">
+        <input type="checkbox" id="auto-deal">
+        Auto-deal
+      </label>
       <label class="seed-label">
         Seed
         <input id="seed" type="number" inputmode="numeric" min="1" step="1">
@@ -60,14 +64,20 @@
     <div class="turn-status" id="turn-status" aria-live="polite">Press New hand to start.</div>
 
     <section class="table" aria-label="Poker table">
-      <div class="player opponent">
-        <div class="player-head">
-          <span id="ai-name">AI</span>
-          <span class="badge" id="ai-dealer" hidden>Dealer / SB</span>
-          <span class="stack" id="ai-stack"></span>
+      <div class="player opponent" id="ai-panel">
+        <div class="player-row">
+          <div class="avatar ai-avatar" aria-hidden="true">AI</div>
+          <div class="player-info">
+            <div class="player-head">
+              <span id="ai-name">AI</span>
+              <span class="badge" id="ai-dealer" hidden>Dealer / SB</span>
+            </div>
+            <div class="stack" id="ai-stack"></div>
+            <div class="bet-line" id="ai-bet"></div>
+          </div>
+          <div class="cards hole-cards" id="ai-cards"></div>
+          <span class="fold-badge" id="ai-fold-badge" hidden>Folded</span>
         </div>
-        <div class="cards" id="ai-cards"></div>
-        <div class="bet-line" id="ai-bet"></div>
       </div>
 
       <div class="center">
@@ -77,46 +87,53 @@
         <div class="training" id="training-panel" hidden></div>
       </div>
 
-      <div class="player hero">
-        <div class="bet-line" id="hero-bet"></div>
-        <div class="cards" id="hero-cards"></div>
-        <div class="player-head">
-          <span>You</span>
-          <span class="badge" id="hero-dealer" hidden>Dealer / SB</span>
-          <span class="stack" id="hero-stack"></span>
+      <div class="player hero" id="hero-panel">
+        <div class="player-row">
+          <div class="avatar hero-avatar" aria-hidden="true">YOU</div>
+          <div class="player-info">
+            <div class="player-head">
+              <span>You</span>
+              <span class="badge" id="hero-dealer" hidden>Dealer / SB</span>
+            </div>
+            <div class="stack" id="hero-stack"></div>
+            <div class="bet-line" id="hero-bet"></div>
+            <div class="hand-label" id="hero-hand-label"></div>
+          </div>
+          <div class="cards hole-cards" id="hero-cards"></div>
+          <span class="fold-badge" id="hero-fold-badge" hidden>Folded</span>
         </div>
-      </div>
-    </section>
 
-    <section class="actions" aria-label="Actions">
-      <div class="action-buttons">
-        <button type="button" id="fold-button">Fold</button>
-        <button type="button" id="check-call-button" class="primary">Check</button>
-        <button type="button" id="bet-raise-button">Bet</button>
+        <section class="actions" aria-label="Actions">
+          <div class="action-buttons" role="group" aria-label="Fold, check or call, bet or raise">
+            <button type="button" id="fold-button">Fold</button>
+            <button type="button" id="check-call-button" class="primary">Check</button>
+            <button type="button" id="bet-raise-button">Bet</button>
+          </div>
+          <div class="raise-controls" id="raise-controls" hidden>
+            <div class="preset-row">
+              <button type="button" data-preset="min">Min</button>
+              <button type="button" data-preset="half-pot">1/2 Pot</button>
+              <button type="button" data-preset="pot">Pot</button>
+              <button type="button" data-preset="allin" class="danger-outline">All-In</button>
+            </div>
+            <label class="slider-label">
+              <span><span id="raise-label">Raise to</span> <strong id="raise-amount"></strong></span>
+              <input type="range" id="raise-slider" step="1">
+            </label>
+            <div class="raise-confirm-row">
+              <label>
+                Amount
+                <input id="raise-input" type="number" inputmode="numeric" step="1">
+              </label>
+              <button type="button" id="raise-cancel">Cancel</button>
+              <button type="button" id="raise-button" class="primary">Confirm raise</button>
+            </div>
+          </div>
+          <p class="shortcut-hint" id="shortcut-hint">
+            Keys: F fold · C check/call · R bet/raise · Enter confirm · Esc cancel · N new hand
+          </p>
+        </section>
       </div>
-      <div class="raise-controls" id="raise-controls" hidden>
-        <div class="preset-row">
-          <button type="button" data-preset="min">Min</button>
-          <button type="button" data-preset="half-pot">1/2 Pot</button>
-          <button type="button" data-preset="pot">Pot</button>
-          <button type="button" data-preset="allin" class="danger-outline">All-In</button>
-        </div>
-        <label class="slider-label">
-          <span><span id="raise-label">Raise to</span> <strong id="raise-amount"></strong></span>
-          <input type="range" id="raise-slider" step="1">
-        </label>
-        <div class="raise-confirm-row">
-          <label>
-            Amount
-            <input id="raise-input" type="number" inputmode="numeric" step="1">
-          </label>
-          <button type="button" id="raise-cancel">Cancel</button>
-          <button type="button" id="raise-button" class="primary">Confirm raise</button>
-        </div>
-      </div>
-      <p class="shortcut-hint" id="shortcut-hint">
-        Keys: F fold · C check/call · R bet/raise · Enter confirm · Esc cancel · N new hand
-      </p>
     </section>
 
     <section class="panel">

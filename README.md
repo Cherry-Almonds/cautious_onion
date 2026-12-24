@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.2.0 — heads-up controls/offline update**
+**v0.2.1 — compact player controls**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip stacks, rebuy when below a big blind
@@ -18,8 +18,11 @@ Play money only.
 - Showdown hand evaluation with kickers and split pots
 - AI difficulty: Easy / Normal / Hard
 - Optional training odds display
-- Four-color deck, sound, and keyboard-shortcut toggles
-- Fixed Fold / Check-Call / Bet-Raise buttons with dynamic labels
+- Four-color deck, sound, keyboard-shortcut, and auto-deal toggles
+- Player avatars beside hole cards, active-turn/winner glow, hero hand label
+- Fold throw-away card animation with Folded badge; board-card entrance animation
+- Compact adjacent Fold / Check-Call / Bet-Raise segmented buttons directly
+  under the hero avatar/hole cards, with dynamic Check vs Call $X labels
 - Bet presets: Min, 1/2 Pot, Pot, All-In; slider and numeric input clamped
   to legal raise bounds
 - Large-bet/all-in confirmation and brief input lock on turn transitions
