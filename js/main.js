@@ -25,9 +25,9 @@ const els = Object.fromEntries(
     'difficulty', 'theme', 'speed', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
-    'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
+    'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
-    'last-action', 'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
+    'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
     'raise-cancel', 'shortcut-hint', 'session-stats', 'history',
   ].map((id) => [id, document.getElementById(id)]),
 );
@@ -294,7 +294,7 @@ function render() {
   els['hero-to-act'].hidden = !(state.actorIndex === 0 && state.street !== 'complete');
   els['hero-to-act'].textContent = 'ACTING';
   renderActionPill(0, els['hero-action-pill']);
-  renderChipBet(0, els['hero-chip-bet']);
+  els['hero-chip-bet'].hidden = true;
   els['hero-fold-badge'].hidden = !folders.has(0);
   els['shortcut-hint'].hidden = !settings.shortcuts;
   els['hero-stack'].textContent = `${hero.stack}`;
@@ -317,7 +317,6 @@ function render() {
   renderPotAward();
   renderConfetti();
   renderMatchBanner();
-  renderLastAction();
   els['turn-status'].textContent = turnStatusText();
 
   renderActions();
@@ -375,7 +374,6 @@ function renderAiSeats(revealAll, folders, winningCards) {
           </div>
           <div class="stack">${player.stack}</div>
           <div class="bet-line">${betText(player)}</div>
-          ${player.bet > 0 && state.street !== 'complete' ? `<div class="chip-bet">${player.bet}</div>` : ''}
         </div>
         <div class="hole-wrap">
           <div class="cards hole-cards" data-cards="${player.id}"></div>
@@ -525,16 +523,25 @@ function renderConfetti() {
 function renderMatchBanner() {
   const banner = els['match-banner'];
   const ended = state.matchWinner !== null && state.matchWinner !== undefined;
-  if (!ended) {
+  if (!ended && !pendingStart) {
     banner.hidden = true;
     return;
   }
   banner.hidden = false;
-  if (matchSettingsOpenedHand !== state.handNumber) {
-    matchSettingsOpenedHand = state.handNumber;
-    if (els['settings-panel']) els['settings-panel'].open = true;
-  }
   const button = els['new-match'];
+  const startButton = els['start-game'];
+  if (pendingStart) {
+    banner.hidden = false;
+    els['match-banner-title'].textContent = state.mode === 'tournament'
+      ? `Tournament table ${state.tournamentStage}`
+      : 'Ready';
+    els['match-banner-text'].textContent = 'Press Start game when ready.';
+    button.hidden = true;
+    startButton.hidden = false;
+    return;
+  }
+  startButton.hidden = true;
+  button.hidden = false;
   if (state.mode === 'tournament' && state.tournamentAdvance) {
     els['match-banner-title'].textContent = `Tournament stage ${state.tournamentStage} won`;
     els['match-banner-text'].textContent = `Advance to stage ${state.tournamentStage + 1}: ${TOURNAMENT_STAGES[state.tournamentStage].stack} chips, blinds ${TOURNAMENT_STAGES[state.tournamentStage].smallBlind}/${TOURNAMENT_STAGES[state.tournamentStage].bigBlind}.`;
@@ -643,7 +650,6 @@ function renderActions() {
   }
 
   els['new-hand'].disabled = state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance;
-  els['new-hand'].textContent = pendingStart ? 'Start game' : 'Deal now';
   els['new-hand'].textContent = state.handNumber === 0 ? 'Deal now' : 'Deal next hand now';
   els.rebuy.disabled = true;
   els.rebuy.title = 'Rebuy is disabled during a bust-out match; reset the match instead.';
@@ -822,6 +828,7 @@ function startNewHand() {
 }
 
 els['new-hand'].addEventListener('click', startNewHand);
+els['start-game'].addEventListener('click', startNewHand);
 
 els.rebuy.addEventListener('click', () => {
   if (rebuyPlayer(state, 0)) playTone(587);

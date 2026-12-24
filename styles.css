@@ -1633,3 +1633,30 @@ body.four-color .suit-clubs:not(.back) { color: #059669; }
   .center { width: calc(100% - 120px); }
   .match-banner button { min-width: 190px; }
 }
+
+/* v0.6.6 aligned seats, no duplicate acting/chip badges */
+.last-action, .chip-bet { display: none !important; }
+.player-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  column-gap: 6px;
+}
+.avatar-column { width: 34px; min-width: 34px; align-items: center; }
+.player-info { min-width: 44px; text-align: left; }
+.hole-cards { justify-content: flex-end; }
+.action-pill {
+  position: static;
+  justify-self: center;
+  margin: 2px auto 0;
+  min-height: 20px;
+}
+.ai-seat, .player.hero { overflow: visible; }
+.bet-line { height: 14px; line-height: 14px; }
+@media (max-width: 680px) {
+  .player-row { grid-template-columns: 28px 1fr auto; column-gap: 4px; }
+  .avatar-column { width: 28px; min-width: 28px; }
+  .player-info { min-width: 36px; }
+  .action-buttons button { min-height: 48px; font-size: 1rem; }
+  .panel summary { min-height: 44px; }
+}

@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.6\.5/);
-  assert.match(html, /js\/main\.js\?v=0\.6\.5/);
+  assert.match(html, /styles\.css\?v=0\.6\.6/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.6/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -128,7 +128,6 @@ test('actions are below table and tournament settings exist', () => {
 
 test('folded cards muck, buttons above raise slider, action banner tracks players', () => {
   assert.ok(html.indexOf('class="action-buttons"') < html.indexOf('class="raise-controls"'));
-  assert.match(html, /id="last-action"/);
   assert.match(main, /renderLastAction/);
   assert.match(css, /\.folded-seat/);
   assert.match(css, /\.hole-cards\.mucked \.card/);
@@ -183,4 +182,11 @@ test('table overlay and compact chip numbers', () => {
   assert.match(css, /\.match-banner \{[^}]*position: absolute/s);
   assert.match(main, /Blinds \$\{state\.smallBlind\}/);
   assert.match(main, /hero-stack.*\$\{hero\.stack\}/);
+});
+
+
+test('start overlay, no acting banner', () => {
+  assert.match(html, /id="start-game"/);
+  assert.doesNotMatch(html, /id="last-action"/);
+  assert.match(main, /pendingStart/);
 });
