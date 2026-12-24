@@ -107,7 +107,12 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /state\.result\?\.type === 'showdown' \? 4300 : 1900/);
-  assert.match(html, /styles\.css\?v=0\.4\.2/);
-  assert.match(html, /js\/main\.js\?v=0\.4\.2/);
+  assert.match(html, /styles\.css\?v=0\.4\.3/);
+  assert.match(html, /js\/main\.js\?v=0\.4\.3/);
   assert.match(html, /__pokerBooted/);
+});
+
+test('hero bar is long and low with side actions and overlay raise panel', () => {
+  assert.match(css, /\.player\.hero\s*\{[^}]*width:\s*min\(620px, 100%\);[^}]*grid-template-columns:\s*minmax\(250px, 1fr\) 218px;/s);
+  assert.match(css, /\.player\.hero \.raise-controls\s*\{[^}]*position:\s*absolute;[^}]*bottom:\s*calc\(100% \+ 8px\);/s);
 });

@@ -1121,3 +1121,64 @@ body[data-theme="hawaiian"] .card.back {
 .board .card { width: 48px; height: 67px; }
 .action-buttons button { min-height: 36px; font-size: 0.9rem; }
 .seat-placeholder { width: 34px; height: 34px; font-size: 0.58rem; }
+
+/* v0.4.3 long low hero bar: identity/cards left, actions right under cards */
+.player.hero {
+  width: min(620px, 100%);
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) 218px;
+  align-items: center;
+  column-gap: 10px;
+  padding: 6px 10px;
+}
+.player.hero .player-row {
+  min-height: 62px;
+  justify-content: flex-start;
+}
+.player.hero .hole-wrap { margin-left: auto; }
+.player.hero .actions {
+  position: relative;
+  width: 218px;
+  margin: 0;
+  align-self: end;
+}
+.player.hero .action-buttons { width: 100%; }
+.player.hero .action-buttons button {
+  min-height: 36px;
+  padding-inline: 4px;
+  font-size: 0.88rem;
+}
+.player.hero .shortcut-hint { display: none; }
+
+/* Raise controls overlay upward; opening slider must not grow the bar */
+.player.hero .raise-controls {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(330px, calc(100vw - 36px));
+  z-index: 45;
+  box-shadow: 0 16px 38px rgba(0,0,0,0.52);
+}
+.player.opponent {
+  width: min(430px, 100%);
+  padding-block: 4px;
+}
+.player.opponent .player-row { min-height: 58px; }
+.center .message { min-height: 26px; }
+
+@media (max-width: 680px) {
+  .player.hero {
+    grid-template-columns: 1fr;
+    width: min(430px, 100%);
+  }
+  .player.hero .actions {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .player.hero .raise-controls {
+    right: 0;
+    left: 0;
+    width: 100%;
+  }
+}

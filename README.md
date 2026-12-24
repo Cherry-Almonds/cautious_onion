@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.4.2 — minimal player bar and Pages cache hardening**
+**v0.4.3 — long low player bar**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -43,6 +43,8 @@ Play money only.
 - Minimal 28px player icons; AI hand label only appears at reveal/showdown
 - Showdown stays visible longer before auto-deal
 - GitHub Pages cache-busting, boot fallback message, saved-state validation
+- Hero bar is long and low; actions sit on the right side under the hole cards
+- Raise slider opens as an overlay so it does not expand the player bar
 - Repo/module plan: `docs/ARCHITECTURE.md`
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`
