@@ -9,7 +9,7 @@
 // poker variance is huge, so use thousands of hands before trusting small edges.
 
 import { createRng } from '../js/cards.js';
-import { applyAction, createGame, startHand, viewForPlayer } from '../js/engine.js';
+import { applyAction, createGame, finishRunout, resetStacks, startHand, viewForPlayer } from '../js/engine.js';
 import { chooseAiAction, chooseBaselineAction } from '../js/ai.js';
 
 const hands = Number(process.argv[2] || 100);
@@ -30,8 +30,7 @@ function decide(view, kind) {
 }
 
 for (let hand = 0; hand < hands; hand++) {
-  state.players[0].stack = state.startingStack;
-  state.players[1].stack = state.startingStack;
+  resetStacks(state);
   startHand(state);
   const startStackA = state.players[0].stack + state.players[0].totalBet;
   let guard = 0;
@@ -39,6 +38,7 @@ for (let hand = 0; hand < hands; hand++) {
     const actor = state.actorIndex;
     const decision = decide(viewForPlayer(state, actor), actor === 0 ? kindA : kindB);
     applyAction(state, actor, decision);
+    if (state.street === 'runout') finishRunout(state);
   }
   if (state.street !== 'complete') throw new Error(`Hand ${hand + 1} did not complete`);
   netA += state.players[0].stack - startStackA;

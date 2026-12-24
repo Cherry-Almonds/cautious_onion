@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatCards } from '../js/cards.js';
+import { formatCards, parseCards } from '../js/cards.js';
 import {
+  advanceRunout,
   applyAction,
   clampRaiseAmount,
   createGame,
+  finishRunout,
   legalActionSummary,
   legalActions,
   potSize,
@@ -73,15 +75,46 @@ test('fold awards matched pot and returns uncalled excess', () => {
   assert.equal(state.players[0].stack, heroStackBeforeFold + 110);
 });
 
-test('all-in call runs out the board to showdown', () => {
+test('all-in call enters runout and reveals streets one step at a time', () => {
   const state = createGame({ seed: 11, startingStack: 100 });
   startHand(state);
   applyAction(state, 0, { type: 'raise', amount: 100 });
   applyAction(state, 1, { type: 'call' });
-  assert.equal(state.street, 'complete');
+  assert.equal(state.street, 'runout');
+  assert.equal(state.board.length, 0);
+  advanceRunout(state);
+  assert.equal(state.street, 'runout');
+  assert.equal(state.board.length, 3);
+  advanceRunout(state);
+  assert.equal(state.board.length, 4);
+  advanceRunout(state);
   assert.equal(state.board.length, 5);
+  assert.equal(state.street, 'runout');
+  advanceRunout(state);
+  assert.equal(state.street, 'complete');
   assert.equal(state.result.type, 'showdown');
   assert.equal(state.players[0].stack + state.players[1].stack, 200);
+});
+
+test('busting the AI wins the match and blocks another hand until reset', () => {
+  const state = createGame({ seed: 11, startingStack: 100 });
+  startHand(state);
+  state.players[0].hole = parseCards('As Ah');
+  state.players[1].hole = parseCards('7c 2d');
+  const board = parseCards('Ks Qs Js Ts 3c'); // hero makes Broadway
+  const used = new Set([...state.players[0].hole, ...state.players[1].hole, ...board]);
+  const rest = Array.from({ length: 52 }, (_, i) => i).filter((c) => !used.has(c));
+  // Deck pops from the end: flop Ks Qs Js, turn Ts, river 3c.
+  state.deck = [...rest, board[4], board[3], board[2], board[1], board[0]];
+  applyAction(state, 0, { type: 'raise', amount: 100 });
+  applyAction(state, 1, { type: 'call' });
+  finishRunout(state);
+  assert.equal(state.players[1].stack, 0);
+  assert.equal(state.matchWinner, 0);
+  assert.throws(() => startHand(state), /Match is over/);
+  resetStacks(state);
+  assert.equal(state.matchWinner, null);
+  assert.equal(state.players[1].stack, 100);
 });
 
 test('legal actions reflect facing a bet', () => {

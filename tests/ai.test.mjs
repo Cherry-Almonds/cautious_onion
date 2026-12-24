@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRng, parseCards } from '../js/cards.js';
-import { applyAction, createGame, startHand, viewForPlayer } from '../js/engine.js';
+import { applyAction, createGame, finishRunout, resetStacks, startHand, viewForPlayer } from '../js/engine.js';
 import { chooseAiAction, estimateEquity, preflopStrength } from '../js/ai.js';
 
 function fakeView(overrides = {}) {
@@ -94,6 +94,7 @@ test('AI can complete full hands through the engine', () => {
   const state = createGame({ seed: 123 });
   const rng = createRng(456);
   for (let hand = 0; hand < 12; hand++) {
+    if (state.matchWinner !== null) resetStacks(state);
     startHand(state);
     let guard = 0;
     while (state.street !== 'complete' && guard++ < 100) {
@@ -103,6 +104,7 @@ test('AI can complete full hands through the engine', () => {
         rng,
       });
       applyAction(state, actor, decision);
+      if (state.street === 'runout') finishRunout(state);
     }
     assert.equal(state.street, 'complete');
     assert.equal(state.players[0].stack + state.players[1].stack >= 2000, true);

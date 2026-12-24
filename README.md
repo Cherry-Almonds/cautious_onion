@@ -8,10 +8,10 @@ Play money only.
 
 ## Current version
 
-**v0.2.1 — compact player controls**
+**v0.3.0 — bust-out match UI**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
-- Blinds 5/10, 1,000-chip stacks, rebuy when below a big blind
+- Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
 - Fold / check / call / bet / raise / all-in, minimum-raise rules
 - Dealer alternates; dealer is small blind and acts first preflop,
   big blind acts first postflop
@@ -26,7 +26,12 @@ Play money only.
 - Bet presets: Min, 1/2 Pot, Pot, All-In; slider and numeric input clamped
   to legal raise bounds
 - Large-bet/all-in confirmation and brief input lock on turn transitions
-- Quick controls: New hand, Rebuy, Reset stacks, New session with seed
+- Quick controls: Deal now, Reset match, New session with seed
+- New hands auto-deal by default after fold/showdown; match ends when a player busts
+- Collapsible settings/session/log, sticky mobile action bar
+- Large-text and high-contrast accessibility toggles
+- Lit action pills (Fold/Check/Call/Bet/Raise/All-in), To-act badges, chip-bet pills
+- All-in runout revealed street by street; pot-chip award animation; winning-card highlights
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`
 - Offline PWA with network-first service worker and cache fallback

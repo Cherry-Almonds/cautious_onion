@@ -42,6 +42,8 @@ export function createGame(options = {}) {
     actedSinceFullRaise: [false, false],
     history: [],
     result: null,
+    matchWinner: null,
+    runoutNext: null,
     message: 'Press New hand to start.',
   };
 }
@@ -71,18 +73,17 @@ export function toCall(state, playerIndex) {
 }
 
 export function startHand(state) {
+  if (state.matchWinner !== null && state.matchWinner !== undefined) {
+    throw new Error('Match is over; reset stacks to start a new match');
+  }
+  if (state.players.some((player) => player.stack <= 0)) {
+    state.matchWinner = state.players[0].stack > 0 ? 0 : 1;
+    state.street = 'complete';
+    state.actorIndex = null;
+    state.message = `${state.players[state.matchWinner].name} wins the match.`;
+    return state;
+  }
   for (const player of state.players) {
-    if (player.stack < state.bigBlind) {
-      player.stack = state.startingStack;
-      state.history.push({
-        hand: state.handNumber + 1,
-        street: 'preflop',
-        player: player.id,
-        action: 'rebuy',
-        amount: state.startingStack,
-        text: `${player.name} rebuys to ${state.startingStack}.`,
-      });
-    }
     player.hole = [];
     player.bet = 0;
     player.totalBet = 0;
@@ -96,6 +97,7 @@ export function startHand(state) {
   state.street = 'preflop';
   state.board = [];
   state.result = null;
+  state.runoutNext = null;
   state.currentBet = 0;
   state.minRaise = state.bigBlind;
   state.acted = [false, false];
@@ -205,6 +207,8 @@ export function resetStacks(state) {
   state.currentBet = 0;
   state.actorIndex = null;
   state.result = null;
+  state.matchWinner = null;
+  state.runoutNext = null;
   for (const player of state.players) {
     player.stack = state.startingStack;
     player.hole = [];
@@ -214,12 +218,12 @@ export function resetStacks(state) {
     player.allIn = false;
     player.lastAction = '';
   }
-  state.message = `Stacks reset to ${state.startingStack}. Press New hand.`;
+  state.message = `New match. Stacks reset to ${state.startingStack}.`;
   return state;
 }
 
 export function rebuyPlayer(state, playerIndex) {
-  if (state.street !== 'complete') return false;
+  if (state.street !== 'complete' || state.matchWinner !== null) return false;
   const player = state.players[playerIndex];
   if (player.stack >= state.startingStack) return false;
   player.stack = state.startingStack;
@@ -320,36 +324,75 @@ function bettingRoundComplete(state) {
 }
 
 function advanceStreet(state) {
+  const someoneAllIn = state.players.some((p) => p.allIn);
   if (state.street === 'river') {
+    if (someoneAllIn) {
+      state.street = 'runout';
+      state.runoutNext = 'showdown';
+      state.actorIndex = null;
+      state.message = 'All-in. Showdown…';
+      return;
+    }
     showdown(state);
     return;
   }
 
   const nextStreet = STREETS[STREETS.indexOf(state.street) + 1];
+  if (someoneAllIn) {
+    state.street = 'runout';
+    state.runoutNext = nextStreet;
+    state.actorIndex = null;
+    state.message = `All-in. Dealing the ${nextStreet}…`;
+    return;
+  }
+
+  dealStreet(state, nextStreet);
+  state.actorIndex = 1 - state.dealerIndex; // big blind acts first postflop heads-up
+  state.message = `${capitalize(nextStreet)}: ${formatCards(state.board)}. ${state.players[state.actorIndex].name} to act.`;
+}
+
+function dealStreet(state, nextStreet) {
   state.street = nextStreet;
   if (nextStreet === 'flop') state.board.push(state.deck.pop(), state.deck.pop(), state.deck.pop());
   if (nextStreet === 'turn' || nextStreet === 'river') state.board.push(state.deck.pop());
-
   for (const player of state.players) {
     player.bet = 0;
-    player.lastAction = '';
+    player.lastAction = player.allIn ? 'All-in' : '';
   }
   state.currentBet = 0;
   state.minRaise = state.bigBlind;
   state.acted = [false, false];
   state.actedSinceFullRaise = [false, false];
-
-  const someoneAllIn = state.players.some((p) => p.allIn);
-  if (someoneAllIn) {
-    while (state.board.length < 5) state.board.push(state.deck.pop());
-    state.street = 'river';
-    showdown(state);
-    return;
-  }
-
-  state.actorIndex = 1 - state.dealerIndex; // big blind acts first postflop heads-up
-  state.message = `${capitalize(nextStreet)}: ${formatCards(state.board)}. ${state.players[state.actorIndex].name} to act.`;
   log(state, null, 'street', 0, `${capitalize(nextStreet)} dealt.`);
+}
+
+// Advance an all-in runout one visible step. UI calls this on a timer so the
+// flop/turn/river/showdown are revealed street by street; tests/tools can
+// call it in a loop. State persists mid-runout for reload/offline resume.
+export function advanceRunout(state) {
+  if (state.street !== 'runout') return state;
+  if (state.runoutNext === 'showdown' || state.board.length >= 5) {
+    state.runoutNext = null;
+    showdown(state);
+    return state;
+  }
+  const nextStreet = state.runoutNext;
+  dealStreet(state, nextStreet);
+  state.street = 'runout';
+  state.actorIndex = null;
+  state.runoutNext = state.board.length >= 5
+    ? 'showdown'
+    : STREETS[STREETS.indexOf(nextStreet) + 1];
+  state.message = state.runoutNext === 'showdown'
+    ? 'All-in. Showdown…'
+    : `All-in. Dealing the ${state.runoutNext}…`;
+  return state;
+}
+
+export function finishRunout(state) {
+  let guard = 0;
+  while (state.street === 'runout' && guard++ < 10) advanceRunout(state);
+  return state;
 }
 
 function showdown(state) {
@@ -396,6 +439,12 @@ function settle(state, winners, type, evaluations = null) {
   state.street = 'complete';
   state.actorIndex = null;
   state.currentBet = 0;
+  state.runoutNext = null;
+  if (state.players[0].stack <= 0 || state.players[1].stack <= 0) {
+    state.matchWinner = state.players[0].stack > 0 ? 0 : 1;
+    description += ` ${state.players[state.matchWinner].name} wins the match — ${state.players[1 - state.matchWinner].name} is busted.`;
+    state.result.description = description;
+  }
   state.message = description;
   log(state, null, 'result', pot, description);
 }
