@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { formatCards } from '../js/cards.js';
 import {
   applyAction,
+  clampRaiseAmount,
   createGame,
+  legalActionSummary,
   legalActions,
   potSize,
+  rebuyPlayer,
+  resetStacks,
   startHand,
   viewForPlayer,
 } from '../js/engine.js';
@@ -96,4 +100,40 @@ test('AI view hides opponent hole cards and deck', () => {
     assert.equal(view.hole.includes(card), false);
   }
   assert.equal(serialized.includes(formatCards(state.players[0].hole)), false);
+});
+
+
+test('legal action summary exposes check/call/raise bounds', () => {
+  const state = newHand();
+  const summary = legalActionSummary(state, 0);
+  assert.equal(summary.isTurn, true);
+  assert.equal(summary.canFold, true);
+  assert.equal(summary.canCheck, false);
+  assert.equal(summary.callAmount, 5);
+  assert.equal(summary.canBet, false);
+  assert.equal(summary.canRaise, true);
+  assert.equal(summary.minRaise, 20);
+  assert.equal(summary.maxRaise, 1000);
+  assert.equal(summary.allInAmount, 1000);
+});
+
+test('raise amount clamping respects min and all-in max', () => {
+  const state = newHand();
+  assert.equal(clampRaiseAmount(state, 0, 1), 20);
+  assert.equal(clampRaiseAmount(state, 0, 55), 55);
+  assert.equal(clampRaiseAmount(state, 0, 99999), 1000);
+  assert.equal(clampRaiseAmount(state, 1, 100), null); // not AI turn
+});
+
+test('reset stacks and rebuy work between hands', () => {
+  const state = newHand();
+  state.players[0].stack = 120;
+  assert.equal(rebuyPlayer(state, 0), false); // mid-hand
+  resetStacks(state);
+  assert.equal(state.street, 'complete');
+  assert.equal(state.players[0].stack, 1000);
+  assert.equal(state.players[1].stack, 1000);
+  state.players[0].stack = 250;
+  assert.equal(rebuyPlayer(state, 0), true);
+  assert.equal(state.players[0].stack, 1000);
 });

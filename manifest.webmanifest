@@ -1,1 +1,24 @@
-{"background_color":"#071a14","description":"Offline heads-up Texas Hold'em against an AI opponent.","display":"standalone","icons":[{"sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"sizes":"512x512","src":"icons/icon-512.png","type":"image/png"}],"name":"Heads-Up Hold'em","orientation":"portrait","scope":".","short_name":"Hold'em","start_url":".","theme_color":"#0b3d2e"}
+{
+  "background_color": "#071a14",
+  "description": "Offline heads-up Texas Hold'em against an AI opponent.",
+  "display": "standalone",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Heads-Up Hold'em",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "Hold'em",
+  "start_url": ".",
+  "theme_color": "#0b3d2e",
+  "id": "."
+}

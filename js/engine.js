@@ -3,12 +3,26 @@ import { evaluateHand } from './evaluator.js';
 
 export const STREETS = ['preflop', 'flop', 'turn', 'river'];
 
+/**
+ * @typedef {Object} LegalActionSummary
+ * @property {boolean} isTurn
+ * @property {boolean} canFold
+ * @property {boolean} canCheck
+ * @property {number} callAmount Chips needed to call, clamped to stack.
+ * @property {boolean} canBet True when opening betting is legal.
+ * @property {boolean} canRaise True when raising facing a bet is legal.
+ * @property {number|null} minRaise Smallest legal raise-to total, or null.
+ * @property {number|null} maxRaise Largest legal raise-to total (all-in), or null.
+ * @property {number} allInAmount Raise-to total that puts the player all-in.
+ */
+
 export function createGame(options = {}) {
   const startingStack = options.startingStack ?? 1000;
   return {
     version: 1,
     seed: options.seed ?? 1,
     rngState: (options.seed ?? 1) >>> 0,
+    aiRngState: (((options.seed ?? 1) ^ 0x9e3779b9) >>> 0) || 1,
     startingStack,
     smallBlind: options.smallBlind ?? 5,
     bigBlind: options.bigBlind ?? 10,
@@ -156,6 +170,61 @@ export function legalActions(state, playerIndex) {
     });
   }
   return actions;
+}
+
+/** @returns {LegalActionSummary} */
+export function legalActionSummary(state, playerIndex) {
+  const player = state.players[playerIndex];
+  const legal = legalActions(state, playerIndex);
+  const byType = new Map(legal.map((action) => [action.type, action]));
+  const raise = byType.get('raise');
+  return {
+    isTurn: state.actorIndex === playerIndex && state.street !== 'complete',
+    canFold: byType.has('fold'),
+    canCheck: byType.has('check'),
+    callAmount: byType.get('call')?.amount ?? 0,
+    canBet: Boolean(raise) && state.currentBet === 0,
+    canRaise: Boolean(raise) && state.currentBet > 0,
+    minRaise: raise?.minRaiseTo ?? null,
+    maxRaise: raise?.maxRaiseTo ?? null,
+    allInAmount: player.bet + player.stack,
+  };
+}
+
+export function clampRaiseAmount(state, playerIndex, amount) {
+  const summary = legalActionSummary(state, playerIndex);
+  if (summary.minRaise === null || summary.maxRaise === null) return null;
+  const numeric = Number.isFinite(Number(amount)) ? Math.round(Number(amount)) : summary.minRaise;
+  return Math.min(summary.maxRaise, Math.max(summary.minRaise, numeric));
+}
+
+export function resetStacks(state) {
+  state.street = 'complete';
+  state.board = [];
+  state.deck = [];
+  state.currentBet = 0;
+  state.actorIndex = null;
+  state.result = null;
+  for (const player of state.players) {
+    player.stack = state.startingStack;
+    player.hole = [];
+    player.bet = 0;
+    player.totalBet = 0;
+    player.folded = false;
+    player.allIn = false;
+    player.lastAction = '';
+  }
+  state.message = `Stacks reset to ${state.startingStack}. Press New hand.`;
+  return state;
+}
+
+export function rebuyPlayer(state, playerIndex) {
+  if (state.street !== 'complete') return false;
+  const player = state.players[playerIndex];
+  if (player.stack >= state.startingStack) return false;
+  player.stack = state.startingStack;
+  state.message = `${player.name} rebuys to ${state.startingStack}.`;
+  return true;
 }
 
 export function applyAction(state, playerIndex, action) {
@@ -356,6 +425,7 @@ export function viewForPlayer(state, playerIndex) {
     smallBlind: state.smallBlind,
     bigBlind: state.bigBlind,
     legalActions: legalActions(state, playerIndex),
+    legalSummary: legalActionSummary(state, playerIndex),
     history: state.history
       .filter((entry) => entry.hand === state.handNumber)
       .map(({ street, player: actor, action, amount }) => ({ street, player: actor, action, amount })),

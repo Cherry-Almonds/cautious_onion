@@ -1,17 +1,31 @@
-import { createRng, displayCard, isRed, rankOf, RANKS, SUIT_SYMBOLS, suitOf } from './cards.js';
-import { applyAction, createGame, legalActions, potSize, startHand, viewForPlayer } from './engine.js';
+import { createRng, displayCard, rankOf, RANKS, SUIT_SYMBOLS, suitOf } from './cards.js';
+import {
+  applyAction,
+  clampRaiseAmount,
+  createGame,
+  legalActionSummary,
+  potSize,
+  rebuyPlayer,
+  resetStacks,
+  startHand,
+  viewForPlayer,
+} from './engine.js';
 import { chooseAiAction, estimateEquity } from './ai.js';
 
 const SAVE_KEY = 'heads-up-holdem-v1';
 const PROFILE_KEY = 'heads-up-holdem-profile-v1';
 const SETTINGS_KEY = 'heads-up-holdem-settings-v1';
+const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs'];
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'training', 'new-session', 'ai-name', 'ai-dealer', 'ai-stack', 'ai-cards', 'ai-bet',
+    'difficulty', 'training', 'four-color', 'sound', 'shortcuts', 'seed', 'new-session',
+    'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
+    'ai-name', 'ai-dealer', 'ai-stack', 'ai-cards', 'ai-bet',
     'pot', 'board', 'message', 'training-panel', 'hero-bet', 'hero-cards', 'hero-dealer', 'hero-stack',
-    'action-buttons', 'raise-controls', 'raise-slider', 'raise-amount', 'raise-button', 'new-hand',
-    'session-stats', 'history',
+    'fold-button', 'check-call-button', 'bet-raise-button',
+    'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
+    'raise-cancel', 'raise-button', 'shortcut-hint', 'session-stats', 'history',
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -25,14 +39,28 @@ let profile = loadJson(PROFILE_KEY, {
   foldsToBet: 0,
   countedHand: 0,
 });
-let settings = loadJson(SETTINGS_KEY, { difficulty: 'normal', training: false });
+let settings = loadJson(SETTINGS_KEY, {
+  difficulty: 'normal',
+  training: false,
+  fourColor: false,
+  sound: false,
+  shortcuts: true,
+});
 let handStartHeroStack = state.players[0].stack;
 let currentHandFlags = { vpip: false, pfr: false };
 let aiTimer = null;
+let unlockTimer = null;
+let inputLockedUntil = 0;
+let raisePanelOpen = false;
 let trainingCache = { key: '', html: '' };
+let audioContext = null;
 
 els.difficulty.value = settings.difficulty;
 els.training.checked = settings.training;
+els['four-color'].checked = settings.fourColor;
+els.sound.checked = settings.sound;
+els.shortcuts.checked = settings.shortcuts;
+els.seed.value = state.seed;
 
 function loadJson(key, fallback) {
   try {
@@ -49,6 +77,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.version === 1 && Array.isArray(parsed.players) && parsed.players.length === 2) {
+        if (!parsed.aiRngState) parsed.aiRngState = ((parsed.seed ^ 0x9e3779b9) >>> 0) || 1;
         return parsed;
       }
     }
@@ -59,9 +88,13 @@ function loadState() {
 }
 
 function save() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Storage can be unavailable in some private-browsing modes; play continues.
+  }
 }
 
 function cardElement(card, faceDown = false) {
@@ -76,7 +109,7 @@ function cardElement(card, faceDown = false) {
     div.setAttribute('aria-label', 'Face-down card');
     return div;
   }
-  if (isRed(card)) div.classList.add('red');
+  div.classList.add(SUIT_CLASSES[suitOf(card)]);
   const rank = RANKS[rankOf(card)] === 'T' ? '10' : RANKS[rankOf(card)];
   const suit = SUIT_SYMBOLS[suitOf(card)];
   div.innerHTML = `<span class="corner">${rank}<br>${suit}</span><span class="pip">${suit}</span>`;
@@ -112,11 +145,25 @@ function clamp01(value) {
   return Math.min(1, Math.max(0, value));
 }
 
+function isInputLocked() {
+  return Date.now() < inputLockedUntil;
+}
+
+function lockInputBriefly() {
+  inputLockedUntil = Date.now() + 350;
+  if (unlockTimer) clearTimeout(unlockTimer);
+  unlockTimer = setTimeout(render, 370);
+}
+
 function render() {
   const hero = state.players[0];
   const ai = state.players[1];
-  const revealAi = state.street === 'complete' && state.result?.type === 'showdown';
+  const revealAi =
+    (state.street === 'complete' && state.result?.type === 'showdown') ||
+    (ai.allIn && hero.allIn && state.street !== 'complete');
 
+  document.body.classList.toggle('four-color', settings.fourColor);
+  els['shortcut-hint'].hidden = !settings.shortcuts;
   els['ai-stack'].textContent = `${ai.stack} chips`;
   els['hero-stack'].textContent = `${hero.stack} chips`;
   els['ai-dealer'].hidden = state.dealerIndex !== 1 || state.handNumber === 0;
@@ -130,6 +177,7 @@ function render() {
     ? `Last pot ${state.result.pot}`
     : `Pot ${potSize(state)}`;
   els.message.textContent = state.message;
+  els['turn-status'].textContent = turnStatusText();
 
   renderActions();
   renderTraining();
@@ -139,41 +187,71 @@ function render() {
   scheduleAi();
 }
 
-function renderActions() {
-  const container = els['action-buttons'];
-  container.replaceChildren();
-  const heroTurn = state.actorIndex === 0 && state.street !== 'complete';
-  const legal = heroTurn ? legalActions(state, 0) : [];
-
-  for (const action of legal) {
-    if (action.type === 'raise') continue;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = action.type === 'call' ? `Call ${action.amount}` : capitalize(action.type);
-    if (action.type === 'call' || action.type === 'check') button.classList.add('primary');
-    button.addEventListener('click', () => heroAction({ type: action.type }));
-    container.append(button);
-  }
-
-  const raise = legal.find((action) => action.type === 'raise');
-  els['raise-controls'].hidden = !raise;
-  if (raise) {
-    const slider = els['raise-slider'];
-    slider.min = raise.minRaiseTo;
-    slider.max = raise.maxRaiseTo;
-    if (Number(slider.value) < raise.minRaiseTo || Number(slider.value) > raise.maxRaiseTo) {
-      slider.value = raise.minRaiseTo;
-    }
-    updateRaiseLabel();
-    els['raise-button'].textContent = state.currentBet === 0 ? 'Bet' : 'Raise';
-  }
-
-  els['new-hand'].hidden = state.street !== 'complete';
-  els['new-hand'].textContent = state.handNumber === 0 ? 'Deal first hand' : 'New hand';
+function turnStatusText() {
+  if (state.handNumber === 0) return 'Press New hand to start.';
+  if (state.street === 'complete') return 'Hand complete — press New hand.';
+  if (state.actorIndex === 0) return isInputLocked() ? 'Your turn…' : 'Your turn';
+  if (state.actorIndex === 1) return 'AI thinking…';
+  return capitalize(state.street);
 }
 
-function updateRaiseLabel() {
-  els['raise-amount'].textContent = els['raise-slider'].value;
+function renderActions() {
+  const summary = legalActionSummary(state, 0);
+  const locked = isInputLocked();
+  const heroTurn = summary.isTurn && !locked;
+
+  els['fold-button'].disabled = !heroTurn || !summary.canFold;
+  els['fold-button'].textContent = 'Fold';
+
+  const checkCall = els['check-call-button'];
+  checkCall.disabled = !heroTurn || (!summary.canCheck && summary.callAmount <= 0);
+  checkCall.textContent = summary.canCheck ? 'Check' : `Call ${summary.callAmount}`;
+  checkCall.classList.toggle(
+    'danger',
+    summary.callAmount > 0 && summary.callAmount >= state.players[0].stack,
+  );
+
+  const canBetOrRaise = summary.canBet || summary.canRaise;
+  const betRaise = els['bet-raise-button'];
+  betRaise.disabled = !heroTurn || !canBetOrRaise;
+  betRaise.textContent = summary.canBet ? 'Bet' : 'Raise';
+  betRaise.setAttribute('aria-expanded', String(raisePanelOpen && canBetOrRaise));
+
+  if (!canBetOrRaise || !heroTurn) raisePanelOpen = false;
+  els['raise-controls'].hidden = !raisePanelOpen;
+  if (raisePanelOpen && summary.minRaise !== null) {
+    const slider = els['raise-slider'];
+    slider.min = summary.minRaise;
+    slider.max = summary.maxRaise;
+    const clamped = clampRaiseAmount(state, 0, Number(slider.value) || summary.minRaise);
+    slider.value = clamped;
+    els['raise-input'].min = summary.minRaise;
+    els['raise-input'].max = summary.maxRaise;
+    els['raise-label'].textContent = summary.canBet ? 'Bet' : 'Raise to';
+    updateRaiseControls(clamped);
+  }
+
+  els['new-hand'].disabled = state.street !== 'complete';
+  els['new-hand'].textContent = state.handNumber === 0 ? 'Deal first hand' : 'New hand';
+  els.rebuy.disabled = state.street !== 'complete' || state.players[0].stack >= state.startingStack;
+  els['reset-stacks'].disabled = false;
+}
+
+function updateRaiseControls(amount) {
+  const summary = legalActionSummary(state, 0);
+  const clamped = clampRaiseAmount(state, 0, amount);
+  if (clamped === null) return;
+  els['raise-slider'].value = clamped;
+  els['raise-input'].value = clamped;
+  els['raise-amount'].textContent = clamped;
+  const additional = clamped - state.players[0].bet;
+  const isAllIn = clamped >= summary.allInAmount;
+  const isLarge = additional >= Math.max(250, state.players[0].stack * 0.5);
+  els['raise-button'].textContent = isAllIn
+    ? `Confirm ALL-IN ${clamped}`
+    : `${summary.canBet ? 'Confirm bet' : 'Confirm raise'} ${clamped}`;
+  els['raise-button'].classList.toggle('danger', isAllIn || isLarge);
+  els['raise-button'].classList.toggle('primary', !(isAllIn || isLarge));
 }
 
 function renderTraining() {
@@ -210,7 +288,7 @@ function renderStats() {
     : '—';
   els['session-stats'].textContent =
     `Hands ${hands} · Net ${profile.netChips >= 0 ? '+' : ''}${profile.netChips} chips · ` +
-    `Your VPIP ${vpip} · PFR ${pfr} · Fold to bet ${foldToBet}. ` +
+    `Seed ${state.seed} · Your VPIP ${vpip} · PFR ${pfr} · Fold to bet ${foldToBet}. ` +
     'The AI adapts to these tendencies.';
 }
 
@@ -225,8 +303,32 @@ function renderHistory() {
   );
 }
 
+function confirmLargeAction(action) {
+  const hero = state.players[0];
+  if (action.type === 'call') {
+    const summary = legalActionSummary(state, 0);
+    if (summary.callAmount >= hero.stack) {
+      return confirm(`Call all-in for ${summary.callAmount} chips?`);
+    }
+    if (summary.callAmount >= Math.max(250, hero.stack * 0.5)) {
+      return confirm(`Call ${summary.callAmount} chips?`);
+    }
+  }
+  if (action.type === 'raise') {
+    const additional = action.amount - hero.bet;
+    if (action.amount >= hero.bet + hero.stack) {
+      return confirm(`Go ALL-IN to ${action.amount} chips?`);
+    }
+    if (additional >= Math.max(250, hero.stack * 0.5)) {
+      return confirm(`Bet/raise to ${action.amount} chips (${additional} more)?`);
+    }
+  }
+  return true;
+}
+
 function heroAction(action) {
-  if (state.actorIndex !== 0) return;
+  if (state.actorIndex !== 0 || isInputLocked()) return;
+  if (!confirmLargeAction(action)) return;
   const view = viewForPlayer(state, 0);
   if (view.toCall > 0) {
     profile.facedBetDecisions += 1;
@@ -236,7 +338,9 @@ function heroAction(action) {
     currentHandFlags.vpip = true;
     if (action.type === 'raise') currentHandFlags.pfr = true;
   }
+  raisePanelOpen = false;
   applyAction(state, 0, action);
+  playTone(action.type === 'fold' ? 220 : 440);
   afterAction();
 }
 
@@ -247,7 +351,9 @@ function afterAction() {
     profile.netChips += state.players[0].stack - handStartHeroStack;
     if (currentHandFlags.vpip) profile.vpipHands += 1;
     if (currentHandFlags.pfr) profile.pfrHands += 1;
+    if (state.result?.winners.includes(0)) playTone(660);
   }
+  if (state.actorIndex === 0 && state.street !== 'complete') lockInputBriefly();
   render();
 }
 
@@ -257,33 +363,62 @@ function scheduleAi() {
   aiTimer = setTimeout(() => {
     if (state.actorIndex !== 1 || state.street === 'complete') return;
     const view = viewForPlayer(state, 1); // no hero hole cards, no deck
+    const rng = createRng(state.aiRngState || 1);
     const decision = chooseAiAction(view, {
       difficulty: settings.difficulty,
       profile: opponentProfileForAi(),
-      rng: createRng((Date.now() % 2147483647) || 1),
+      rng,
     });
+    state.aiRngState = rng.state;
     applyAction(state, 1, decision);
+    playTone(decision.type === 'fold' ? 196 : 392);
     afterAction();
   }, 650);
 }
 
-els['new-hand'].addEventListener('click', () => {
+function startNewHand() {
+  if (state.street !== 'complete') return;
   currentHandFlags = { vpip: false, pfr: false };
   trainingCache = { key: '', html: '' };
+  raisePanelOpen = false;
   startHand(state);
   handStartHeroStack = state.players[0].stack + state.players[0].totalBet;
+  playTone(523);
+  if (state.actorIndex === 0) lockInputBriefly();
+  render();
+}
+
+els['new-hand'].addEventListener('click', startNewHand);
+
+els.rebuy.addEventListener('click', () => {
+  if (rebuyPlayer(state, 0)) playTone(587);
+  render();
+});
+
+els['reset-stacks'].addEventListener('click', () => {
+  const midHand = state.street !== 'complete';
+  if (!confirm(midHand
+    ? 'Abandon this hand and reset both stacks to 1,000?'
+    : 'Reset both stacks to 1,000?')) return;
+  if (aiTimer) clearTimeout(aiTimer);
+  profile.countedHand = state.handNumber;
+  resetStacks(state);
+  raisePanelOpen = false;
   render();
 });
 
 els['new-session'].addEventListener('click', () => {
   if (!confirm('Reset stacks, session stats, and the current hand?')) return;
-  state = createGame({ seed: (Date.now() % 2147483647) || 1 });
+  const seed = Math.max(1, Math.floor(Number(els.seed.value) || (Date.now() % 2147483647)));
+  state = createGame({ seed });
+  els.seed.value = seed;
   profile = {
     hands: 0, netChips: 0, vpipHands: 0, pfrHands: 0,
     facedBetDecisions: 0, foldsToBet: 0, countedHand: 0,
   };
   handStartHeroStack = state.players[0].stack;
   currentHandFlags = { vpip: false, pfr: false };
+  raisePanelOpen = false;
   render();
 });
 
@@ -291,35 +426,108 @@ els.difficulty.addEventListener('change', () => {
   settings.difficulty = els.difficulty.value;
   render();
 });
-
 els.training.addEventListener('change', () => {
   settings.training = els.training.checked;
   render();
 });
+els['four-color'].addEventListener('change', () => {
+  settings.fourColor = els['four-color'].checked;
+  render();
+});
+els.sound.addEventListener('change', () => {
+  settings.sound = els.sound.checked;
+  if (settings.sound) playTone(440);
+  render();
+});
+els.shortcuts.addEventListener('change', () => {
+  settings.shortcuts = els.shortcuts.checked;
+  render();
+});
 
-els['raise-slider'].addEventListener('input', updateRaiseLabel);
+els['fold-button'].addEventListener('click', () => heroAction({ type: 'fold' }));
+els['check-call-button'].addEventListener('click', () => {
+  const summary = legalActionSummary(state, 0);
+  heroAction({ type: summary.canCheck ? 'check' : 'call' });
+});
+els['bet-raise-button'].addEventListener('click', () => {
+  if (isInputLocked()) return;
+  raisePanelOpen = !raisePanelOpen;
+  render();
+});
+els['raise-cancel'].addEventListener('click', () => {
+  raisePanelOpen = false;
+  render();
+});
+els['raise-slider'].addEventListener('input', () => updateRaiseControls(Number(els['raise-slider'].value)));
+els['raise-input'].addEventListener('change', () => updateRaiseControls(Number(els['raise-input'].value)));
 els['raise-button'].addEventListener('click', () => {
-  heroAction({ type: 'raise', amount: Number(els['raise-slider'].value) });
+  const amount = clampRaiseAmount(state, 0, Number(els['raise-input'].value));
+  if (amount !== null) heroAction({ type: 'raise', amount });
 });
 
 document.querySelectorAll('[data-preset]').forEach((button) => {
   button.addEventListener('click', () => {
-    const legal = legalActions(state, 0).find((action) => action.type === 'raise');
-    if (!legal) return;
-    const slider = els['raise-slider'];
-    if (button.dataset.preset === 'allin') {
-      slider.value = legal.maxRaiseTo;
-    } else {
-      const fraction = Number(button.dataset.preset);
-      const pot = potSize(state);
-      const target = state.currentBet === 0
+    const summary = legalActionSummary(state, 0);
+    if (summary.minRaise === null) return;
+    const pot = potSize(state);
+    const toCall = Math.max(0, state.currentBet - state.players[0].bet);
+    let target;
+    if (button.dataset.preset === 'min') target = summary.minRaise;
+    else if (button.dataset.preset === 'allin') target = summary.maxRaise;
+    else {
+      const fraction = button.dataset.preset === 'half-pot' ? 0.5 : 1;
+      target = state.currentBet === 0
         ? Math.round(pot * fraction)
-        : state.currentBet + Math.round((pot + Math.max(0, state.currentBet - state.players[0].bet)) * fraction);
-      slider.value = Math.min(legal.maxRaiseTo, Math.max(legal.minRaiseTo, target));
+        : state.currentBet + Math.round((pot + toCall) * fraction);
     }
-    updateRaiseLabel();
+    updateRaiseControls(target);
   });
 });
+
+document.addEventListener('keydown', (event) => {
+  if (!settings.shortcuts || event.metaKey || event.ctrlKey || event.altKey) return;
+  const tag = document.activeElement?.tagName;
+  const typing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+  const key = event.key.toLowerCase();
+  if (typing && key !== 'escape' && key !== 'enter') return;
+
+  if (key === 'f') heroAction({ type: 'fold' });
+  else if (key === 'c') {
+    const summary = legalActionSummary(state, 0);
+    heroAction({ type: summary.canCheck ? 'check' : 'call' });
+  } else if (key === 'r' || key === 'b') {
+    if (!isInputLocked()) {
+      raisePanelOpen = !raisePanelOpen;
+      render();
+    }
+  } else if (key === 'enter' && raisePanelOpen) {
+    const amount = clampRaiseAmount(state, 0, Number(els['raise-input'].value));
+    if (amount !== null) heroAction({ type: 'raise', amount });
+  } else if (key === 'escape') {
+    raisePanelOpen = false;
+    render();
+  } else if (key === 'n') startNewHand();
+  else return;
+  event.preventDefault();
+});
+
+function playTone(frequency) {
+  if (!settings.sound) return;
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.frequency.value = frequency;
+    oscillator.type = 'sine';
+    gain.gain.setValueAtTime(0.05, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.12);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.13);
+  } catch {
+    // Sound is optional; ignore browser audio restrictions.
+  }
+}
 
 function percent(value) {
   return `${Math.round(value * 100)}%`;

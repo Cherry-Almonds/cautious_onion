@@ -276,3 +276,83 @@ footer { text-align: center; margin-top: 14px; }
   .table { min-height: 470px; padding-inline: 8px; }
   .preset-row { grid-template-columns: repeat(2, 1fr); }
 }
+
+.seed-label input,
+.raise-confirm-row input {
+  min-height: 40px;
+  width: 112px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: var(--panel);
+  color: var(--text);
+  padding: 0 10px;
+  font: inherit;
+}
+
+.quick-controls {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.turn-status {
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border: 1px solid rgba(217,164,65,0.45);
+  border-radius: 999px;
+  background: rgba(0,0,0,0.28);
+  color: #ffe9bd;
+  font-weight: 800;
+  text-align: center;
+  padding: 6px 12px;
+}
+
+.card.suit-hearts, .card.suit-diamonds { color: var(--red); }
+body.four-color .card.suit-spades { color: #111; }
+body.four-color .card.suit-hearts { color: #c62828; }
+body.four-color .card.suit-diamonds { color: #1565c0; }
+body.four-color .card.suit-clubs { color: #1b7a43; }
+
+button.danger,
+button.danger-outline {
+  border-color: #ff8a80;
+  color: #ffd7d2;
+}
+button.danger {
+  background: #8e1f1f;
+  color: #fff;
+}
+#bet-raise-button[aria-expanded="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.raise-confirm-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 9px;
+  align-items: end;
+}
+.raise-confirm-row label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.shortcut-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media (max-width: 430px) {
+  .raise-confirm-row { grid-template-columns: 1fr 1fr; }
+  .raise-confirm-row label { grid-column: 1 / -1; }
+  .raise-confirm-row input { width: 100%; }
+  .quick-controls { grid-template-columns: 1fr 1fr 1fr; }
+  .quick-controls button { padding-inline: 6px; }
+}

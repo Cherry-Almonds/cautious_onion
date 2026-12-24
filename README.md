@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.1.0 — heads-up MVP**
+**v0.2.0 — heads-up controls/offline update**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip stacks, rebuy when below a big blind
@@ -18,6 +18,12 @@ Play money only.
 - Showdown hand evaluation with kickers and split pots
 - AI difficulty: Easy / Normal / Hard
 - Optional training odds display
+- Four-color deck, sound, and keyboard-shortcut toggles
+- Fixed Fold / Check-Call / Bet-Raise buttons with dynamic labels
+- Bet presets: Min, 1/2 Pot, Pot, All-In; slider and numeric input clamped
+  to legal raise bounds
+- Large-bet/all-in confirmation and brief input lock on turn transitions
+- Quick controls: New hand, Rebuy, Reset stacks, New session with seed
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`
 - Offline PWA with network-first service worker and cache fallback
@@ -49,6 +55,18 @@ This is an exploitative/heuristic bot, not a GTO solver. Later milestones can
 add stronger range updating, personalities, 6-max tables, and CFR training on
 an abstracted game.
 
+## Controls
+
+- Primary buttons stay in fixed positions: **Fold**, **Check/Call $X**,
+  **Bet/Raise**.
+- Bet/Raise opens sizing controls: Min, 1/2 Pot, Pot, All-In presets, a
+  slider, and a numeric amount clamped to `[minRaise, maxRaise]`.
+- All-in and large bets are highlighted and require confirmation.
+- Keyboard shortcuts, when enabled: `F` fold, `C` check/call, `R` or `B`
+  bet/raise panel, `Enter` confirm, `Esc` cancel, `N` new hand.
+- Settings persist: difficulty, training odds, four-color deck, sound,
+  shortcuts. The seed controls deck shuffle and AI randomness for a session.
+
 ## Run locally
 
 From PowerShell in the repo folder:
@@ -59,7 +77,16 @@ py -m http.server 8070
 
 Open `http://localhost:8070`.
 
-## Tests
+## Tests / production check
+
+No build step is required; the production site is the static files in this
+repo. Verify syntax and tests with:
+
+```powershell
+npm run check
+```
+
+Equivalent direct test command:
 
 ```powershell
 node --test tests/*.test.mjs
@@ -79,11 +106,47 @@ better.
 
 ## GitHub Pages
 
-1. Create an empty GitHub repo.
+All asset paths are relative (`styles.css`, `js/main.js`, `icons/...`), and
+the manifest uses `start_url: "."` / `scope: "."`, so the app works under a
+GitHub Pages project subpath such as `https://USER.github.io/poker-game/`.
+
+1. Create an empty GitHub repo with no README/license/gitignore.
 2. Push `main` and tags.
-3. Enable Pages from the `main` branch root.
+3. In repo **Settings → Pages**, deploy from branch `main`, folder `/ (root)`.
 4. Open the Pages URL once online, then install/add to home screen for
    offline play.
+
+Example push from PowerShell, after creating the empty repo:
+
+```powershell
+cd "$env:USERPROFILE\Downloads\poker-game"
+git remote add origin https://github.com/YOUR-USERNAME/poker-game.git
+git push -u origin main
+git push origin --tags
+```
+
+If `origin` already exists, check it first with `git remote -v`.
+
+## Offline behavior and testing
+
+The service worker precaches the HTML, CSS, JS modules, manifest, and icons.
+Fetch handling is **network-first**: online visits get fresh files and update
+the cache, so new deploys are not masked by stale JavaScript; offline visits
+fall back to the cache. Bump `CACHE_NAME` in `service-worker.js` on releases.
+
+Test locally:
+
+```powershell
+py -m http.server 8070
+```
+
+Open `http://localhost:8070`, deal a hand, then stop the server or enable
+browser offline mode and reload. The table should load from cache and the
+saved session should resume. Service workers require HTTPS or localhost;
+opening `index.html` as a `file://` page will not register offline caching.
+
+Test after deploy: open the GitHub Pages URL online once, add it to the home
+screen, enable airplane mode, and launch it again.
 
 ## Project structure
 
