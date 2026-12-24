@@ -22,7 +22,7 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'speed', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -47,6 +47,7 @@ let settings = loadJson(SETTINGS_KEY, {
   theme: 'classic',
   aiCount: 1,
   speed: 'normal',
+  dealAnimation: 'animated',
   mode: 'match',
   training: false,
   fourColor: false,
@@ -97,6 +98,7 @@ if (els.theme) els.theme.value = settings.theme;
 if (els['ai-count']) els['ai-count'].value = String(settings.aiCount);
 if (els.mode) els.mode.value = settings.mode;
 if (els.speed) els.speed.value = settings.speed;
+if (els['deal-animation']) els['deal-animation'].value = settings.dealAnimation || 'animated';
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
@@ -302,7 +304,8 @@ function render() {
   els['hero-dealer'].textContent = 'D';
   const winningCards = winningCardSet();
   renderAiSeats(revealAll, folders, winningCards);
-  renderCards(els['hero-cards'], hero.hole, false, 2, false, winningCards);
+  els['hero-cards'].style.setProperty('--deal-delay', `${dealDelayFor(0)}ms`);
+  renderCards(els['hero-cards'], hero.hole, false, 2, settings.dealAnimation !== 'instant', winningCards);
   els['hero-cards'].className = `cards hole-cards${folders.has(0) ? (state.street === 'complete' ? ' mucked' : ' folding mucked') : ''}`;
   const nextBoardKey = `${state.handNumber}:${state.board.length}`;
   const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
@@ -381,7 +384,8 @@ function renderAiSeats(revealAll, folders, winningCards) {
       </div>`;
     }
     const cards = seat.querySelector(`[data-cards="${player.id}"]`);
-    renderCards(cards, player.hole, !revealAll || player.folded, 2, false, winningCards);
+    cards.style.setProperty('--deal-delay', `${dealDelayFor(player.id)}ms`);
+    renderCards(cards, player.hole, !revealAll || player.folded, 2, settings.dealAnimation !== 'instant', winningCards);
     cards.className = `cards hole-cards${folders.has(player.id) ? (state.street === 'complete' ? ' mucked' : ' folding mucked') : ''}`;
     renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
   }
@@ -806,6 +810,13 @@ function scheduleAi() {
   }, speedDelays().ai);
 }
 
+function dealDelayFor(playerId) {
+  if (settings.dealAnimation === 'instant' || state.handNumber === 0) return 0;
+  const count = state.players.length;
+  const order = (playerId - state.dealerIndex - 1 + count) % count;
+  return order * 140;
+}
+
 function startNewHand() {
   pendingStart = false;
   if (state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance) return;
@@ -820,6 +831,10 @@ function startNewHand() {
   lastActionKeys = {};
   lastBetAmounts = {};
   startHand(state);
+  if (settings.dealAnimation !== 'instant' && settings.sound) {
+    const alive = state.players.filter((p) => p.stack > 0 || p.hole.length).length;
+    for (let i = 0; i < alive * 2; i++) setTimeout(() => playTone(720 + (i % 3) * 60), i * 140);
+  }
   handStartHeroStack = state.players[0].stack + state.players[0].totalBet;
   playTone(523);
   if (state.actorIndex === 0) lockInputBriefly();
@@ -920,6 +935,10 @@ els.training.addEventListener('change', () => {
 });
 els['four-color'].addEventListener('change', () => {
   settings.fourColor = els['four-color'].checked;
+  render();
+});
+if (els['deal-animation']) els['deal-animation'].addEventListener('change', () => {
+  settings.dealAnimation = els['deal-animation'].value;
   render();
 });
 els.sound.addEventListener('change', () => {

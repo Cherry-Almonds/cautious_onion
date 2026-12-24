@@ -7,7 +7,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.6.9">
+  <link rel="stylesheet" href="styles.css?v=0.7.0">
 </head>
 <body>
   <main class="app">
@@ -16,7 +16,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.6.9</span>
+      <span class="version" id="version">v0.7.0</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -138,6 +138,13 @@
           </select>
         </label>
         <label>
+          Deal animation
+          <select id="deal-animation">
+            <option value="animated" selected>Animated</option>
+            <option value="instant">Instant</option>
+          </select>
+        </label>
+        <label>
           AI players
           <select id="ai-count">
             <option value="1" selected>1 AI</option>
@@ -197,6 +204,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.6.9"></script>
+  <script type="module" src="js/main.js?v=0.7.0"></script>
 </body>
 </html>

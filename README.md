@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.6.9 — circle name, action outside**
+**v0.7.0 — clockwise seats, dealing animation**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,9 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Clockwise seat order; dealer deals left, hole cards one by one with sound
+- Settings deal toggle: Animated or Instant
+- Inner small box removed; one outer seat box
 - Circle contains You/AI number once; action outside box; folded seat dimmed
 - Dealer badge shifts next to current dealer player
 - AI seats restored on table; separate avatar/name/chip box, cards outside
