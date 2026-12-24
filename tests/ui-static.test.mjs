@@ -87,3 +87,18 @@ test('raise is one button: first press opens slider, second confirms', () => {
   assert.match(main, /if \(!raisePanelOpen\) \{[\s\S]*raisePanelOpen = true;/);
   assert.match(main, /const amount = clampRaiseAmount\(state, 0, Number\(els\['raise-input'\]\.value\)\);[\s\S]*heroAction\(\{ type: 'raise', amount \}\);/);
 });
+
+test('volcanic and Hawaiian themes exist; Fontainebleau is deeper/warmer', () => {
+  assert.match(html, /Volcanic Igneous/);
+  assert.match(html, /Hawaiian Island/);
+  assert.match(css, /body\[data-theme="volcanic"\]/);
+  assert.match(css, /body\[data-theme="hawaiian"\]/);
+  assert.match(css, /--felt:\s*#0a3d63;/);
+  assert.match(css, /--gold:\s*#d6a84f;/);
+});
+
+test('player bars are compact centered pills with side seats level', () => {
+  assert.match(css, /\.player\s*\{[^}]*width:\s*fit-content;[^}]*margin-inline:\s*auto;/s);
+  assert.match(css, /\.player\.hero\s*\{[^}]*width:\s*min\(430px, 100%\);/s);
+  assert.match(css, /\.seat-lower-left, \.seat-lower-right \{ bottom: 20px; \}/);
+});
