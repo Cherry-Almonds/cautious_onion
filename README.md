@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.3.0 — bust-out match UI**
+**v0.3.1 — oval table**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -32,6 +32,10 @@ Play money only.
 - Large-text and high-contrast accessibility toggles
 - Lit action pills (Fold/Check/Call/Bet/Raise/All-in), To-act badges, chip-bet pills
 - All-in runout revealed street by street; pot-chip award animation; winning-card highlights
+- Oval table with reserved empty seats for future players
+- Hand value listed under each player's hole cards
+- Winner confetti over the winning profile; New match lives in Settings panel
+- Repo/module plan: `docs/ARCHITECTURE.md`
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`
 - Offline PWA with network-first service worker and cache fallback

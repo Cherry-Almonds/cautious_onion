@@ -13,6 +13,7 @@ import {
 } from './engine.js';
 import { chooseAiAction, estimateEquity } from './ai.js';
 import { evaluateHand } from './evaluator.js';
+import { burstConfetti } from './ui-effects.js';
 
 const SAVE_KEY = 'heads-up-holdem-v1';
 const PROFILE_KEY = 'heads-up-holdem-profile-v1';
@@ -23,8 +24,8 @@ const els = Object.fromEntries(
   [
     'difficulty', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
-    'ai-panel', 'ai-name', 'ai-dealer', 'ai-to-act', 'ai-stack', 'ai-cards', 'ai-bet', 'ai-chip-bet', 'ai-hand-label', 'ai-action-pill', 'ai-fold-badge',
-    'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-fold-badge',
+    'ai-panel', 'ai-name', 'ai-dealer', 'ai-to-act', 'ai-stack', 'ai-cards', 'ai-bet', 'ai-chip-bet', 'ai-hand-label', 'ai-action-pill', 'ai-confetti', 'ai-fold-badge',
+    'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
     'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
     'raise-cancel', 'raise-button', 'shortcut-hint', 'session-stats', 'history',
@@ -71,6 +72,8 @@ let runoutTimer = null;
 let lastActionKeys = { 0: '', 1: '' };
 let lastBetAmounts = { 0: 0, 1: 0 };
 let awardAnimationHand = 0;
+let confettiHand = 0;
+let matchSettingsOpenedHand = 0;
 
 els.difficulty.value = settings.difficulty;
 els.training.checked = settings.training;
@@ -238,6 +241,7 @@ function render() {
     : `Pot ${potSize(state)}`;
   els.message.textContent = state.message;
   renderPotAward();
+  renderConfetti();
   renderMatchBanner();
   els['turn-status'].textContent = turnStatusText();
 
@@ -329,6 +333,17 @@ function renderPotAward() {
   chip.className = `pot-chip ${state.result.winners[0] === 0 ? 'award-hero' : 'award-ai'}`;
 }
 
+function renderConfetti() {
+  if (state.street !== 'complete' || !state.result || state.result.winners.length !== 1) return;
+  if (confettiHand === state.handNumber) return;
+  confettiHand = state.handNumber;
+  const winner = state.result.winners[0];
+  burstConfetti(
+    winner === 0 ? els['hero-confetti'] : els['ai-confetti'],
+    state.matchWinner !== null ? 46 : 24,
+  );
+}
+
 function renderMatchBanner() {
   const banner = els['match-banner'];
   if (state.matchWinner === null || state.matchWinner === undefined) {
@@ -336,6 +351,10 @@ function renderMatchBanner() {
     return;
   }
   banner.hidden = false;
+  if (matchSettingsOpenedHand !== state.handNumber) {
+    matchSettingsOpenedHand = state.handNumber;
+    els['settings-panel'].open = true;
+  }
   els['match-banner-title'].textContent = state.matchWinner === 0 ? 'You win the match' : 'AI wins the match';
   els['match-banner-text'].textContent = state.matchWinner === 0
     ? 'The AI is busted. Start a new match when ready.'
@@ -567,6 +586,7 @@ function startNewHand() {
   foldAnimation = { hand: 0, done: true };
   boardAnimationKey = '';
   awardAnimationHand = 0;
+  confettiHand = 0;
   lastActionKeys = { 0: '', 1: '' };
   lastBetAmounts = { 0: 0, 1: 0 };
   startHand(state);

@@ -53,3 +53,21 @@ test('action pills, chip bets, pot award, and winning highlights exist', () => {
   assert.match(main, /scheduleRunout/);
   assert.match(main, /settings\.autoDeal = true/);
 });
+
+test('match banner lives in settings and hand labels sit under hole cards', () => {
+  const settings = html.indexOf('id="settings-panel"');
+  const banner = html.indexOf('id="match-banner"');
+  const board = html.indexOf('id="board"');
+  assert.ok(banner > settings && banner > board);
+  assert.ok(html.indexOf('id="hero-cards"') < html.indexOf('id="hero-hand-label"'));
+  assert.ok(html.indexOf('id="ai-cards"') < html.indexOf('id="ai-hand-label"'));
+});
+
+test('oval table reserves seats and winner confetti exists', () => {
+  assert.match(css, /\.table\s*\{[^}]*border-radius:\s*999px \/ 240px;/s);
+  assert.match(html, /seat-placeholder seat-upper-left/);
+  assert.match(html, /seat-placeholder seat-lower-right/);
+  assert.match(html, /id="hero-confetti"/);
+  assert.match(css, /@keyframes confetti-burst/);
+  assert.match(main, /burstConfetti/);
+});

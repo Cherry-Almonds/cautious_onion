@@ -16,17 +16,23 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Bust the AI to win the match · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.3.0</span>
+      <span class="version" id="version">v0.3.1</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
 
     <section class="table" aria-label="Poker table">
+      <div class="seat-placeholder seat-upper-left" aria-hidden="true"><span>Seat</span></div>
+      <div class="seat-placeholder seat-upper-right" aria-hidden="true"><span>Seat</span></div>
+      <div class="seat-placeholder seat-lower-left" aria-hidden="true"><span>Seat</span></div>
+      <div class="seat-placeholder seat-lower-right" aria-hidden="true"><span>Seat</span></div>
       <div class="player opponent" id="ai-panel">
         <div class="player-row">
           <div class="avatar-column">
-            <div class="avatar ai-avatar" aria-hidden="true">AI</div>
-            <div class="hand-label" id="ai-hand-label">Hidden</div>
+            <div class="avatar-wrap">
+              <div class="avatar ai-avatar" aria-hidden="true">AI</div>
+              <div class="confetti" id="ai-confetti" aria-hidden="true"></div>
+            </div>
             <div class="action-pill" id="ai-action-pill" hidden></div>
           </div>
           <div class="player-info">
@@ -39,7 +45,10 @@
             <div class="bet-line" id="ai-bet"></div>
             <div class="chip-bet" id="ai-chip-bet" hidden></div>
           </div>
-          <div class="cards hole-cards" id="ai-cards"></div>
+          <div class="hole-wrap">
+            <div class="cards hole-cards" id="ai-cards"></div>
+            <div class="hand-label" id="ai-hand-label">Hidden</div>
+          </div>
           <span class="fold-badge" id="ai-fold-badge" hidden>Folded</span>
         </div>
       </div>
@@ -52,18 +61,15 @@
         <div class="board" id="board"></div>
         <div class="message" id="message" aria-live="polite"></div>
         <div class="training" id="training-panel" hidden></div>
-        <div class="match-banner" id="match-banner" hidden>
-          <strong id="match-banner-title"></strong>
-          <span id="match-banner-text"></span>
-          <button type="button" id="new-match" class="primary">New match</button>
-        </div>
       </div>
 
       <div class="player hero" id="hero-panel">
         <div class="player-row">
           <div class="avatar-column">
-            <div class="avatar hero-avatar" aria-hidden="true">YOU</div>
-            <div class="hand-label" id="hero-hand-label"></div>
+            <div class="avatar-wrap">
+              <div class="avatar hero-avatar" aria-hidden="true">YOU</div>
+              <div class="confetti" id="hero-confetti" aria-hidden="true"></div>
+            </div>
             <div class="action-pill" id="hero-action-pill" hidden></div>
           </div>
           <div class="player-info">
@@ -76,7 +82,10 @@
             <div class="bet-line" id="hero-bet"></div>
             <div class="chip-bet" id="hero-chip-bet" hidden></div>
           </div>
-          <div class="cards hole-cards" id="hero-cards"></div>
+          <div class="hole-wrap">
+            <div class="cards hole-cards" id="hero-cards"></div>
+            <div class="hand-label" id="hero-hand-label"></div>
+          </div>
           <span class="fold-badge" id="hero-fold-badge" hidden>Folded</span>
         </div>
 
@@ -142,6 +151,11 @@
         <button id="rebuy" type="button">Rebuy</button>
         <button id="reset-stacks" type="button">Reset match</button>
       </section>
+      <div class="match-banner" id="match-banner" hidden>
+        <strong id="match-banner-title"></strong>
+        <span id="match-banner-text"></span>
+        <button type="button" id="new-match" class="primary">New match</button>
+      </div>
     </details>
 
     <details class="panel collapsible" id="session-panel">

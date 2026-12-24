@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poker-game-v4';
+const CACHE_NAME = 'poker-game-v5';
 const ASSETS = [
   '.',
   'index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   'js/evaluator.js',
   'js/engine.js',
   'js/ai.js',
+  'js/ui-effects.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
