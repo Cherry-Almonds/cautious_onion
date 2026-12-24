@@ -54,11 +54,11 @@ test('action pills, chip bets, pot award, and winning highlights exist', () => {
   assert.match(main, /settings\.autoDeal = true/);
 });
 
-test('match banner lives in settings and hand labels sit under hole cards', () => {
+test('match banner overlays table', () => {
   const settings = html.indexOf('id="settings-panel"');
   const banner = html.indexOf('id="match-banner"');
   const board = html.indexOf('id="board"');
-  assert.ok(banner > settings && banner > board);
+  assert.ok(banner > board);
   assert.ok(html.indexOf('id="hero-cards"') < html.indexOf('id="hero-hand-label"'));
   assert.match(main, /data-cards=[\s\S]*hand-label/);
 });
@@ -107,8 +107,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.6\.4/);
-  assert.match(html, /js\/main\.js\?v=0\.6\.4/);
+  assert.match(html, /styles\.css\?v=0\.6\.5/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.5/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -177,4 +177,11 @@ test('readable cyberpunk cards, random confirmed start', () => {
   assert.match(main, /pendingStart/);
   assert.match(main, /randomSeed/);
   assert.match(main, /advancingTournament/);
+});
+
+
+test('table overlay and compact chip numbers', () => {
+  assert.match(css, /\.match-banner \{[^}]*position: absolute/s);
+  assert.match(main, /Blinds \$\{state\.smallBlind\}/);
+  assert.match(main, /hero-stack.*\$\{hero\.stack\}/);
 });

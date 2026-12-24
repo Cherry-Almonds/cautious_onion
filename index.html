@@ -7,7 +7,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.6.4">
+  <link rel="stylesheet" href="styles.css?v=0.6.5">
 </head>
 <body>
   <main class="app">
@@ -16,7 +16,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.6.4</span>
+      <span class="version" id="version">v0.6.5</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -64,7 +64,12 @@
       </div>
     </section>
 
-      <section class="actions" aria-label="Actions">
+        <div class="match-banner" id="match-banner" hidden>
+        <strong id="match-banner-title"></strong>
+        <span id="match-banner-text"></span>
+        <button type="button" id="new-match" class="primary">New match</button>
+      </div>
+    <section class="actions" aria-label="Actions">
         <div class="last-action" id="last-action" aria-live="polite"></div>
         <div class="action-buttons" role="group" aria-label="Fold, check or call, bet or raise">
           <button type="button" id="fold-button">Fold</button>
@@ -164,11 +169,6 @@
         <button id="rebuy" type="button">Rebuy</button>
         <button id="reset-stacks" type="button">Reset match</button>
       </section>
-      <div class="match-banner" id="match-banner" hidden>
-        <strong id="match-banner-title"></strong>
-        <span id="match-banner-text"></span>
-        <button type="button" id="new-match" class="primary">New match</button>
-      </div>
     </details>
 
     <details class="panel collapsible" id="session-panel">
@@ -193,6 +193,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.6.4"></script>
+  <script type="module" src="js/main.js?v=0.6.5"></script>
 </body>
 </html>

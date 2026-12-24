@@ -1599,3 +1599,37 @@ body.four-color .suit-spades:not(.back) { color: #111827; }
 body.four-color .suit-hearts:not(.back) { color: #dc2626; }
 body.four-color .suit-diamonds:not(.back) { color: #2563eb; }
 body.four-color .suit-clubs:not(.back) { color: #059669; }
+
+/* v0.6.5 table overlay + compact chip-number seats */
+.table { position: relative; }
+.match-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(0,0,0,0.58);
+  backdrop-filter: blur(3px);
+  border-radius: inherit;
+}
+.match-banner[hidden] { display: none; }
+.match-banner strong { font-size: clamp(1.4rem, 5vw, 2.4rem); color: var(--gold); }
+.match-banner span { max-width: 420px; }
+.match-banner button { min-width: 220px; min-height: 48px; font-size: 1rem; }
+.ai-seat { width: 150px; padding: 4px 6px; }
+.player.hero { width: min(340px, 68%); padding: 4px 7px; }
+.player-info .stack { font-size: 1rem; font-weight: 900; }
+.bet-line { min-height: 14px; font-size: 0.78rem; font-weight: 800; color: var(--gold); }
+.hand-label { display: none; }
+@media (max-width: 680px) {
+  .ai-seat { width: 112px; max-width: 34vw; }
+  .ai-seat .player-info { min-width: 38px; }
+  .ai-seat .player-name { font-size: 0.68rem; }
+  .player.hero { width: min(300px, 82%); }
+  .center { width: calc(100% - 120px); }
+  .match-banner button { min-width: 190px; }
+}

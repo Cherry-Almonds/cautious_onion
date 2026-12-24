@@ -230,11 +230,7 @@ function renderCards(container, cards, faceDown = false, slots = 2, animate = fa
 }
 
 function betText(player) {
-  const parts = [];
-  if (player.bet > 0) parts.push(`Bet ${player.bet}`);
-  if (player.lastAction) parts.push(player.lastAction);
-  if (player.allIn && state.street !== 'complete') parts.push('All-in');
-  return parts.join(' · ');
+  return player.bet > 0 ? `${player.bet}` : '';
 }
 
 function opponentProfileForAi() {
@@ -301,9 +297,9 @@ function render() {
   renderChipBet(0, els['hero-chip-bet']);
   els['hero-fold-badge'].hidden = !folders.has(0);
   els['shortcut-hint'].hidden = !settings.shortcuts;
-  els['hero-stack'].textContent = `${hero.stack} chips`;
+  els['hero-stack'].textContent = `${hero.stack}`;
   els['hero-dealer'].hidden = state.dealerIndex !== 0 || state.handNumber === 0;
-  els['hero-dealer'].textContent = state.players.length === 2 ? 'Dealer / SB' : 'Dealer';
+  els['hero-dealer'].textContent = 'D';
   const winningCards = winningCardSet();
   renderAiSeats(revealAll, folders, winningCards);
   renderCards(els['hero-cards'], hero.hole, false, 2, false, winningCards);
@@ -312,11 +308,11 @@ function render() {
   const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
   boardAnimationKey = nextBoardKey;
   renderCards(els.board, state.board, false, 5, animateBoard, winningCards);
-  els['hero-hand-label'].textContent = handLabel(hero);
+  els['hero-hand-label'].textContent = '';
   els['hero-bet'].textContent = betText(hero);
-  els.pot.textContent = state.street === 'complete' && state.result
+  els.pot.textContent = `Blinds ${state.smallBlind}/${state.bigBlind} · ` + (state.street === 'complete' && state.result
     ? `Last pot ${state.result.pot}${state.result.returned ? ` (+${state.result.returned} returned)` : ''}`
-    : `Pot ${potSize(state)}`;
+    : `Pot ${potSize(state)}`);
   els.message.textContent = state.message;
   renderPotAward();
   renderConfetti();
@@ -374,16 +370,15 @@ function renderAiSeats(revealAll, folders, winningCards) {
         <div class="player-info">
           <div class="player-head">
             <span>${player.name}</span>
-            ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${state.players.length === 2 ? 'Dealer / SB' : 'Dealer'}</span>` : ''}
+            ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${'D'}</span>` : ''}
             ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act acting">ACTING</span>' : ''}
           </div>
-          <div class="stack">${player.stack} chips</div>
+          <div class="stack">${player.stack}</div>
           <div class="bet-line">${betText(player)}</div>
           ${player.bet > 0 && state.street !== 'complete' ? `<div class="chip-bet">${player.bet}</div>` : ''}
         </div>
         <div class="hole-wrap">
           <div class="cards hole-cards" data-cards="${player.id}"></div>
-          <div class="hand-label">${revealAll && !player.folded ? handLabel(player) : ''}</div>
         </div>
         ${folders.has(player.id) ? '<span class="fold-badge">Folded</span>' : ''}
       </div>`;

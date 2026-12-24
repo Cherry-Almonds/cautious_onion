@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.6.4 — readable cards, random confirmed starts, faster sim**
+**v0.6.5 — table overlay, compact seats**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,8 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Tournament win/loss notification overlays the table; one click advances/restarts
+- Player/AI boxes show chip number only; blinds shown on the table center
 - Cyberpunk card faces are light/readable
 - New games use random seed and random dealer/position, require confirmation,
   and wait for Start/Deal before turns begin
