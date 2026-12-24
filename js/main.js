@@ -295,7 +295,7 @@ function render() {
   els['hero-to-act'].textContent = 'ACTING';
   renderActionPill(0, els['hero-action-pill']);
   els['hero-chip-bet'].hidden = true;
-  els['hero-fold-badge'].hidden = !folders.has(0);
+  els['hero-fold-badge'].hidden = true;
   els['shortcut-hint'].hidden = !settings.shortcuts;
   els['hero-stack'].textContent = `${hero.stack}`;
   els['hero-dealer'].hidden = state.dealerIndex !== 0 || state.handNumber === 0;
@@ -378,7 +378,6 @@ function renderAiSeats(revealAll, folders, winningCards) {
         <div class="hole-wrap">
           <div class="cards hole-cards" data-cards="${player.id}"></div>
         </div>
-        ${folders.has(player.id) ? '<span class="fold-badge">Folded</span>' : ''}
       </div>`;
     }
     const cards = seat.querySelector(`[data-cards="${player.id}"]`);

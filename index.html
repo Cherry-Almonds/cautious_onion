@@ -7,7 +7,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.6.6">
+  <link rel="stylesheet" href="styles.css?v=0.6.7">
 </head>
 <body>
   <main class="app">
@@ -16,7 +16,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.6.6</span>
+      <span class="version" id="version">v0.6.7</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -102,7 +102,9 @@
         </p>
       </section>
 
-    <details class="panel collapsible" id="settings-panel">
+    <details class="panel collapsible" id="menu-panel">
+      <summary>Menu</summary>
+      <details class="panel collapsible" id="settings-panel">
       <summary>Settings &amp; match controls</summary>
       <section class="controls" aria-label="Game settings">
         <label>
@@ -181,6 +183,7 @@
       <summary>Hand log</summary>
       <ol id="history" class="history"></ol>
     </details>
+    </details>
 
     <footer>
       Match: 1,000 chips, blinds 5/10 · Tournament stages start 100 / 200 / 500 · AI never sees your hole cards.
@@ -194,6 +197,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.6.6"></script>
+  <script type="module" src="js/main.js?v=0.6.7"></script>
 </body>
 </html>

@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.6\.6/);
-  assert.match(html, /js\/main\.js\?v=0\.6\.6/);
+  assert.match(html, /styles\.css\?v=0\.6\.7/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.7/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -189,4 +189,12 @@ test('start overlay, no acting banner', () => {
   assert.match(html, /id="start-game"/);
   assert.doesNotMatch(html, /id="last-action"/);
   assert.match(main, /pendingStart/);
+});
+
+
+test('one menu and outside bets', () => {
+  assert.match(html, /id="menu-panel"/);
+  assert.match(html, /<summary>Menu<\/summary>/);
+  assert.match(css, /\.bet-line \{[^}]*position: absolute/s);
+  assert.match(css, /\.fold-badge \{ display: none/);
 });

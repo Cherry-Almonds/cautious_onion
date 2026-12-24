@@ -1660,3 +1660,46 @@ body.four-color .suit-clubs:not(.back) { color: #059669; }
   .action-buttons button { min-height: 48px; font-size: 1rem; }
   .panel summary { min-height: 44px; }
 }
+
+/* v0.6.7 outside bet chips/blind badge, smaller hero, one menu */
+.fold-badge { display: none !important; }
+.ai-seat, .player.hero { position: relative; }
+.player.hero { width: min(300px, 62%); padding: 3px 6px; }
+.player.hero .player-row { min-height: 46px; }
+.bet-line {
+  position: absolute;
+  z-index: 5;
+  min-width: 28px;
+  height: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #111827;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.bet-line:empty { display: none; }
+.player.hero .bet-line { top: -13px; left: 50%; transform: translateX(-50%); }
+.ai-seat .bet-line { bottom: -13px; left: 50%; transform: translateX(-50%); }
+#ai-seats[data-count="4"] .ai-seat:nth-child(2) .bet-line,
+#ai-seats[data-count="5"] .ai-seat:nth-child(4) .bet-line { left: auto; right: -16px; bottom: 50%; transform: translateY(50%); }
+#ai-seats[data-count="4"] .ai-seat:nth-child(4) .bet-line,
+#ai-seats[data-count="5"] .ai-seat:nth-child(5) .bet-line { left: -16px; bottom: 50%; transform: translateY(50%); }
+.badge {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  z-index: 6;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  padding: 0;
+}
+#menu-panel > summary { font-size: 1rem; font-weight: 800; }
+#menu-panel .panel { margin-top: 8px; }
+@media (max-width: 680px) {
+  .player.hero { width: min(270px, 78%); }
+  .player.hero .hole-cards .card { width: 29px; height: 41px; }
+}
