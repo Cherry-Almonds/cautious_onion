@@ -310,3 +310,14 @@ test('settlement itemizes awards and clears bets so chips are not double-counted
   assert.ok(state.players.every((p) => p.bet === 0 && p.totalBet === 0));
   assert.equal(state.players.reduce((sum, p) => sum + p.stack, 0), totalBefore);
 });
+
+
+test('random start can move dealer away from hero', () => {
+  const dealers = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const state = createGame({ seed, playerCount: 6, randomStart: true });
+    startHand(state);
+    dealers.add(state.dealerIndex);
+  }
+  assert.ok(dealers.size > 1);
+});

@@ -25,10 +25,17 @@ let netA = 0;
 let showdowns = 0;
 let folds = 0;
 
+const simulationCaps = { easy: 100, normal: 200, hard: 350 };
 function decide(view, kind) {
   if (baselines.has(kind)) return chooseBaselineAction(view, kind, rng);
-  return chooseAiAction(view, { difficulty: kind, rng });
+  return chooseAiAction(view, {
+    difficulty: kind,
+    simulations: simulationCaps[kind] || 500,
+    rng,
+  });
 }
+const startedAt = Date.now();
+console.log(`Simulating ${hands} hands, ${playerCount} players, A=${kindA} B=${kindB} seed=${seed}...`);
 
 for (let hand = 0; hand < hands; hand++) {
   resetStacks(state);
@@ -45,6 +52,9 @@ for (let hand = 0; hand < hands; hand++) {
   netA += state.players[0].stack - startStackA;
   if (state.result.type === 'showdown') showdowns++;
   else folds++;
+  if ((hand + 1) % 10 === 0 || hand + 1 === hands) {
+    console.log(`...${hand + 1}/${hands} hands netA=${netA} elapsed=${((Date.now() - startedAt) / 1000).toFixed(1)}s`);
+  }
 }
 
 const bbPer100 = (netA / state.bigBlind / hands) * 100;

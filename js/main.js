@@ -87,6 +87,8 @@ let statsRenderKey = '';
 let aiTimerKey = '';
 let runoutTimerKey = '';
 let autoDealTimerKey = '';
+let pendingStart = state.handNumber === 0;
+let advancingTournament = false;
 
 settings.aiCount = Math.min(5, Math.max(1, state.players.length - 1));
 settings.mode = state.mode || settings.mode;
@@ -143,7 +145,16 @@ const TOURNAMENT_STAGES = [
   { stack: 500, smallBlind: 25, bigBlind: 50 },
 ];
 
-function createConfiguredGame(seed = state?.seed || 1, tournamentStage = 1) {
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) {
+    const values = new Uint32Array(1);
+    crypto.getRandomValues(values);
+    return (values[0] % 2147483646) + 1;
+  }
+  return (Date.now() % 2147483646) + 1;
+}
+
+function createConfiguredGame(seed = randomSeed(), tournamentStage = 1) {
   const aiCount = Math.min(5, Math.max(1, Number(settings.aiCount) || 1));
   if (settings.mode === 'tournament') {
     const stage = TOURNAMENT_STAGES[tournamentStage - 1] || TOURNAMENT_STAGES[0];
@@ -155,6 +166,7 @@ function createConfiguredGame(seed = state?.seed || 1, tournamentStage = 1) {
       bigBlind: stage.bigBlind,
       mode: 'tournament',
       tournamentStage,
+      randomStart: true,
     });
   }
   return createGame({
@@ -165,6 +177,7 @@ function createConfiguredGame(seed = state?.seed || 1, tournamentStage = 1) {
     bigBlind: 10,
     mode: 'match',
     tournamentStage: 1,
+    randomStart: true,
   });
 }
 
@@ -567,7 +580,7 @@ function scheduleRunout() {
 }
 
 function scheduleAutoDeal() {
-  if (!settings.autoDeal || state.matchWinner !== null || state.gameOver || state.tournamentAdvance || (state.handNumber > 0 && state.street !== 'complete')) {
+  if (pendingStart || !settings.autoDeal || state.matchWinner !== null || state.gameOver || state.tournamentAdvance || (state.handNumber > 0 && state.street !== 'complete')) {
     if (autoDealTimer) clearTimeout(autoDealTimer);
     autoDealTimerKey = '';
     return;
@@ -587,6 +600,7 @@ function turnStatusText() {
   if (state.tournamentAdvance) return `${stage}Stage won — advance when ready`;
   if (state.matchWinner === 0) return state.mode === 'tournament' ? 'Tournament champion' : 'You win — AI busted';
   if (state.matchWinner !== null && state.matchWinner !== undefined) return state.mode === 'tournament' ? 'Game over — knocked out' : 'AI wins — you busted';
+  if (pendingStart) return `${stage}Press Start game when ready`;
   if (state.handNumber === 0) return `${stage}Dealing first hand…`;
   if (state.street === 'runout') return `${stage}All-in — dealing runout…`;
   if (state.street === 'complete') return settings.autoDeal ? `${stage}Next hand dealing…` : `${stage}Hand complete`;
@@ -634,6 +648,7 @@ function renderActions() {
   }
 
   els['new-hand'].disabled = state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance;
+  els['new-hand'].textContent = pendingStart ? 'Start game' : 'Deal now';
   els['new-hand'].textContent = state.handNumber === 0 ? 'Deal now' : 'Deal next hand now';
   els.rebuy.disabled = true;
   els.rebuy.title = 'Rebuy is disabled during a bust-out match; reset the match instead.';
@@ -792,6 +807,7 @@ function scheduleAi() {
 }
 
 function startNewHand() {
+  pendingStart = false;
   if (state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance) return;
   if (autoDealTimer) clearTimeout(autoDealTimer);
   currentHandFlags = { vpip: false, pfr: false };
@@ -817,7 +833,8 @@ els.rebuy.addEventListener('click', () => {
   render();
 });
 
-function restartConfiguredGame(tournamentStage = 1, seed = state.seed) {
+function restartConfiguredGame(tournamentStage = 1, seed = randomSeed(), confirmLabel = null) {
+  if (confirmLabel && !confirm(confirmLabel)) return false;
   if (aiTimer) clearTimeout(aiTimer);
   if (autoDealTimer) clearTimeout(autoDealTimer);
   if (runoutTimer) clearTimeout(runoutTimer);
@@ -828,33 +845,42 @@ function restartConfiguredGame(tournamentStage = 1, seed = state.seed) {
   currentHandFlags = { vpip: false, pfr: false };
   raisePanelOpen = false;
   matchSettingsOpenedHand = 0;
+  pendingStart = true;
+  advancingTournament = false;
+  if (els.seed) els.seed.value = state.seed;
+  state.message = 'New game ready. Press Start game when ready.';
   render();
-  startNewHand();
+  return true;
 }
 
 els['reset-stacks'].addEventListener('click', () => {
   const label = settings.mode === 'tournament' ? 'Restart the tournament at stage 1?' : 'Reset the match?';
-  if (!confirm(label)) return;
-  restartConfiguredGame(1);
+  restartConfiguredGame(1, randomSeed(), label);
 });
 
 els['new-match'].addEventListener('click', () => {
-  if (state.mode === 'tournament' && state.tournamentAdvance) {
-    restartConfiguredGame(state.tournamentStage + 1);
-  } else {
-    restartConfiguredGame(1);
+  if (advancingTournament) return;
+  advancingTournament = true;
+  els['new-match'].disabled = true;
+  const advancing = state.mode === 'tournament' && state.tournamentAdvance;
+  const label = advancing
+    ? `Move to tournament table ${state.tournamentStage + 1}?`
+    : 'Start a new game?';
+  const started = restartConfiguredGame(advancing ? state.tournamentStage + 1 : 1, randomSeed(), label);
+  if (!started) {
+    advancingTournament = false;
+    els['new-match'].disabled = false;
   }
 });
 
 els['new-session'].addEventListener('click', () => {
-  if (!confirm('Reset stacks, session stats, and the current hand?')) return;
-  const seed = Math.max(1, Math.floor(Number(els.seed.value) || (Date.now() % 2147483647)));
+  const seed = randomSeed();
   els.seed.value = seed;
   profile = {
     hands: 0, netChips: 0, vpipHands: 0, pfrHands: 0,
     facedBetDecisions: 0, foldsToBet: 0, countedHand: 0,
   };
-  restartConfiguredGame(1, seed);
+  restartConfiguredGame(1, seed, 'Reset stacks, session stats, and the current hand?');
 });
 
 els.difficulty.addEventListener('change', () => {
@@ -870,12 +896,22 @@ if (els.speed) els.speed.addEventListener('change', () => {
   render();
 });
 if (els['ai-count']) els['ai-count'].addEventListener('change', () => {
+  const previous = settings.aiCount;
   settings.aiCount = Number(els['ai-count'].value) || 1;
-  restartConfiguredGame(1);
+  if (!restartConfiguredGame(1, randomSeed(), 'Start a new game with this many AI players?')) {
+    settings.aiCount = previous;
+    els['ai-count'].value = String(previous);
+    render();
+  }
 });
 if (els.mode) els.mode.addEventListener('change', () => {
+  const previous = settings.mode;
   settings.mode = els.mode.value;
-  restartConfiguredGame(1);
+  if (!restartConfiguredGame(1, randomSeed(), 'Start a new game in this mode?')) {
+    settings.mode = previous;
+    els.mode.value = previous;
+    render();
+  }
 });
 els.training.addEventListener('change', () => {
   settings.training = els.training.checked;

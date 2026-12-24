@@ -46,7 +46,9 @@ export function createGame(options = {}) {
     smallBlind: baseSmallBlind,
     bigBlind: baseBigBlind,
     handNumber: 0,
-    dealerIndex: playerCount - 1, // startHand advances, so player 0 deals first
+    dealerIndex: options.randomStart
+      ? ((Math.floor(createRng((options.seed ?? 1) ^ 0x51ab).next() * playerCount) - 1 + playerCount) % playerCount)
+      : playerCount - 1, // startHand advances, so player 0 deals first
     street: 'complete',
     board: [],
     deck: [],

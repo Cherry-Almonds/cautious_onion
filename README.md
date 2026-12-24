@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.6.3 — mobile fit, stable timers, more themes**
+**v0.6.4 — readable cards, random confirmed starts, faster sim**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,11 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Cyberpunk card faces are light/readable
+- New games use random seed and random dealer/position, require confirmation,
+  and wait for Start/Deal before turns begin
+- Tournament advance cannot be repeated by double-clicking
+- Simulation prints progress and uses capped sims for bulk runs
 - iOS/mobile fit: table, opponents, and actions visible with safe-area actions
 - Timer keys prevent AI/showdown delays resetting on re-render
 - Folded cards stay mucked after showdown instead of throwing again

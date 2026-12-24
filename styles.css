@@ -1581,3 +1581,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .table { height: min(66dvh, 420px); min-height: min(66dvh, 420px); }
   .subtitle, .shortcut-hint { display: none; }
 }
+
+/* v0.6.4 readable card faces in every theme */
+.card:not(.back):not(.empty) {
+  background: #fffdf7;
+  color: #111827;
+}
+.card.red:not(.back) { color: #b91c1c; }
+body[data-theme="cyberpunk"] .card:not(.back):not(.empty) {
+  background: linear-gradient(160deg, #ffffff, #e0f2fe);
+  color: #111827;
+  border: 2px solid rgba(0,229,255,0.9);
+  box-shadow: 0 0 12px rgba(0,229,255,0.45);
+}
+body[data-theme="cyberpunk"] .card.red:not(.back) { color: #be123c; }
+body.four-color .suit-spades:not(.back) { color: #111827; }
+body.four-color .suit-hearts:not(.back) { color: #dc2626; }
+body.four-color .suit-diamonds:not(.back) { color: #2563eb; }
+body.four-color .suit-clubs:not(.back) { color: #059669; }

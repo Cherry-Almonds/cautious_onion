@@ -246,7 +246,7 @@ export function chooseAiAction(view, options = {}) {
   const difficulty = DIFFICULTIES[options.difficulty] || DIFFICULTIES.normal;
   const profile = options.profile || {};
   const rng = options.rng || createRng(98765);
-  const equityInfo = estimateEquity(view, { simulations: difficulty.simulations, rng });
+  const equityInfo = estimateEquity(view, { simulations: options.simulations ?? difficulty.simulations, rng });
   const boardSuits = view.board.map((card) => card % 4);
   const boardRanks = view.board.map((card) => Math.floor(card / 4));
   const flushyBoard = boardSuits.some((suit) => boardSuits.filter((item) => item === suit).length >= 3);
