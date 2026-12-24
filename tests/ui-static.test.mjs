@@ -102,3 +102,12 @@ test('player bars are compact centered pills with side seats level', () => {
   assert.match(css, /\.player\.hero\s*\{[^}]*width:\s*min\(430px, 100%\);/s);
   assert.match(css, /\.seat-lower-left, \.seat-lower-right \{ bottom: 20px; \}/);
 });
+
+test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () => {
+  assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
+  assert.doesNotMatch(html, />Hidden</);
+  assert.match(main, /state\.result\?\.type === 'showdown' \? 4300 : 1900/);
+  assert.match(html, /styles\.css\?v=0\.4\.2/);
+  assert.match(html, /js\/main\.js\?v=0\.4\.2/);
+  assert.match(html, /__pokerBooted/);
+});

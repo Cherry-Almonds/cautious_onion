@@ -53,6 +53,9 @@ let settings = loadJson(SETTINGS_KEY, {
   largeText: false,
   highContrast: false,
 });
+if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian'].includes(settings.theme)) {
+  settings.theme = 'classic';
+}
 if (!settings.autoDealMigrated) {
   settings.autoDeal = true;
   settings.autoDealMigrated = true;
@@ -77,7 +80,7 @@ let confettiHand = 0;
 let matchSettingsOpenedHand = 0;
 
 els.difficulty.value = settings.difficulty;
-els.theme.value = settings.theme;
+if (els.theme) els.theme.value = settings.theme;
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
@@ -105,6 +108,12 @@ function loadState() {
         if (!parsed.aiRngState) parsed.aiRngState = ((parsed.seed ^ 0x9e3779b9) >>> 0) || 1;
         if (parsed.matchWinner === undefined) parsed.matchWinner = null;
         if (parsed.runoutNext === undefined) parsed.runoutNext = null;
+        const validStreets = ['preflop', 'flop', 'turn', 'river', 'runout', 'complete'];
+        const validPlayers = Array.isArray(parsed.players) && parsed.players.length === 2 &&
+          parsed.players.every((player) => Number.isFinite(player.stack) && Array.isArray(player.hole));
+        if (!validPlayers || !Array.isArray(parsed.board) || !validStreets.includes(parsed.street)) {
+          return createGame({ seed: Number(parsed.seed) || 1 });
+        }
         return parsed;
       }
     }
@@ -236,7 +245,7 @@ function render() {
   boardAnimationKey = nextBoardKey;
   renderCards(els.board, state.board, false, 5, animateBoard, winningCards);
   els['hero-hand-label'].textContent = handLabel(hero);
-  els['ai-hand-label'].textContent = revealAi ? handLabel(ai) : 'Hidden';
+  els['ai-hand-label'].textContent = revealAi ? handLabel(ai) : '';
   els['ai-bet'].textContent = betText(ai);
   els['hero-bet'].textContent = betText(hero);
   els.pot.textContent = state.street === 'complete' && state.result
@@ -356,7 +365,7 @@ function renderMatchBanner() {
   banner.hidden = false;
   if (matchSettingsOpenedHand !== state.handNumber) {
     matchSettingsOpenedHand = state.handNumber;
-    els['settings-panel'].open = true;
+    if (els['settings-panel']) els['settings-panel'].open = true;
   }
   els['match-banner-title'].textContent = state.matchWinner === 0 ? 'You win the match' : 'AI wins the match';
   els['match-banner-text'].textContent = state.matchWinner === 0
@@ -383,7 +392,7 @@ function scheduleAutoDeal() {
     return;
   }
   if (state.street !== 'complete') return;
-  const delay = state.result?.type === 'showdown' ? 2400 : 1600;
+  const delay = state.result?.type === 'showdown' ? 4300 : 1900;
   autoDealTimer = setTimeout(startNewHand, delay);
 }
 
@@ -655,7 +664,7 @@ els.difficulty.addEventListener('change', () => {
   settings.difficulty = els.difficulty.value;
   render();
 });
-els.theme.addEventListener('change', () => {
+if (els.theme) els.theme.addEventListener('change', () => {
   settings.theme = els.theme.value;
   render();
 });
@@ -789,7 +798,11 @@ function capitalize(text) {
 }
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  navigator.serviceWorker.register('service-worker.js')
+    .then((registration) => registration.update())
+    .catch(() => {});
 }
 
 render();
+window.__pokerBooted = true;
+if (window.__pokerBootTimer) clearTimeout(window.__pokerBootTimer);

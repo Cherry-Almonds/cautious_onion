@@ -1092,3 +1092,32 @@ body[data-theme="hawaiian"] .card.back {
   .table { padding-inline: 10px; }
   .player-info { min-width: 76px; }
 }
+
+/* v0.4.2 minimal required player bar */
+.player { padding: 4px 8px 6px; border-radius: 16px; }
+.player.hero { width: min(380px, 100%); }
+.player-row { min-height: 60px; gap: 7px; }
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  font-size: 0.58rem;
+  border-width: 1px;
+}
+.avatar-column { width: 38px; flex-basis: 38px; gap: 2px; }
+.action-pill {
+  min-height: 18px;
+  max-width: 64px;
+  padding: 2px 6px;
+  font-size: 0.66rem;
+}
+.player-info { min-width: 74px; font-size: 0.88rem; }
+.player-info .player-head { min-height: 20px; }
+.player-info .bet-line { min-height: 17px; font-size: 0.82rem; }
+.hole-cards { min-height: 58px; }
+.hole-cards .card { width: 40px; height: 56px; }
+.hole-wrap .hand-label { min-height: 17px; font-size: 0.8rem; }
+.hole-wrap .hand-label:empty { display: none; }
+.board .card { width: 48px; height: 67px; }
+.action-buttons button { min-height: 36px; font-size: 0.9rem; }
+.seat-placeholder { width: 34px; height: 34px; font-size: 0.58rem; }

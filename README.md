@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.4.1 — compact player bars and more themes**
+**v0.4.2 — minimal player bar and Pages cache hardening**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -40,6 +40,9 @@ Play money only.
 - Themes: Classic Casino, Fontainebleau Blue, Cyberpunk Neon, Volcanic Igneous,
   Hawaiian Island (table + card backs)
 - Compact centered player bars; side seats level with AI/hero bars
+- Minimal 28px player icons; AI hand label only appears at reveal/showdown
+- Showdown stays visible longer before auto-deal
+- GitHub Pages cache-busting, boot fallback message, saved-state validation
 - Repo/module plan: `docs/ARCHITECTURE.md`
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`
