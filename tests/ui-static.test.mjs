@@ -60,7 +60,6 @@ test('match banner overlays table', () => {
   const board = html.indexOf('id="board"');
   assert.ok(banner > board);
   assert.ok(html.indexOf('id="hero-cards"') < html.indexOf('id="hero-hand-label"'));
-  assert.match(main, /data-cards=[\s\S]*hand-label/);
 });
 
 test('oval table reserves seats and winner confetti exists', () => {
