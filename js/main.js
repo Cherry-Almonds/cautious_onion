@@ -329,7 +329,6 @@ function render() {
   els.pot.textContent = `Blinds ${state.smallBlind}/${state.bigBlind} · ` + (state.street === 'complete' && state.result
     ? `Last pot ${state.result.pot}${state.result.returned ? ` (+${state.result.returned} returned)` : ''}`
     : `Pot ${potSize(state)}`);
-  renderChipStacks(state.street === 'complete' && state.result ? state.result.pot : potSize(state));
   els.message.textContent = state.message;
   renderPotAward();
   renderConfetti();
@@ -1060,19 +1059,6 @@ document.addEventListener('keydown', (event) => {
   else return;
   event.preventDefault();
 });
-
-function renderChipStacks(amount) {
-  if (!els['chip-stacks']) return;
-  let rest = amount;
-  const parts = [];
-  for (const value of [500, 100, 25, 5]) {
-    const count = Math.floor(rest / value);
-    rest -= count * value;
-    if (count) parts.push(`<span class="chip-stack chip-${value}">${value}×${count}</span>`);
-  }
-  if (rest > 0) parts.push(`<span class="chip-stack chip-5">+${rest}</span>`);
-  els['chip-stacks'].innerHTML = parts.join('');
-}
 
 function buzz(pattern) {
   if (settings.haptics !== false && navigator.vibrate) navigator.vibrate(pattern);

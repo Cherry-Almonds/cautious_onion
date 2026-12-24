@@ -1891,3 +1891,16 @@ body[data-theme="volcanic"] .table {
     0 14px 34px rgba(0,0,0,0.5);
   filter: none;
 }
+
+/* v0.8.3 gold pot, no chip stacks */
+.chip-stacks { display: none !important; }
+.pot {
+  display: inline-block;
+  background: linear-gradient(180deg, #ffe680, #ffb300);
+  color: #1c1304;
+  border: 2px solid #fff3b0;
+  border-radius: 999px;
+  padding: 5px 18px;
+  font-weight: 900;
+  box-shadow: 0 0 18px rgba(255,190,0,.75);
+}
