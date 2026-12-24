@@ -107,8 +107,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.6\.1/);
-  assert.match(html, /js\/main\.js\?v=0\.6\.1/);
+  assert.match(html, /styles\.css\?v=0\.6\.2/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.2/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -152,4 +152,10 @@ test('stable in-place rendering and wider table', () => {
   assert.match(main, /seat\.dataset\.signature/);
   assert.match(main, /ACTING/);
   assert.match(css, /aspect-ratio:\s*2\.05 \/ 1/);
+});
+
+
+test('AI seats do not rotate and board is centered', () => {
+  assert.equal((main.match(/container\.append\(seat\)/g) || []).length, 1);
+  assert.match(css, /\.center \{[^}]*left:\s*50%;[^}]*top:\s*50%;[^}]*transform:\s*translate\(-50%, -50%\);/s);
 });

@@ -342,7 +342,7 @@ export function resetStacks(state) {
 }
 
 export function rebuyPlayer(state, playerIndex) {
-  if (state.street !== 'complete' || state.matchWinner !== null || state.gameOver) return false;
+  if (state.mode === 'tournament' || state.street !== 'complete' || state.matchWinner !== null || state.gameOver) return false;
   const player = state.players[playerIndex];
   if (player.stack >= state.startingStack) return false;
   player.stack = state.startingStack;
@@ -547,6 +547,8 @@ function settle(state, foldWinners, type, evaluations = null) {
   let pot = 0;
   let returned = 0;
   const winnersSet = new Set();
+  const awards = {};
+  const returnedAwards = {};
 
   for (const level of levels) {
     const contributors = state.players.filter((p) => p.totalBet >= level);
@@ -558,6 +560,7 @@ function settle(state, foldWinners, type, evaluations = null) {
       // Sole contributor at this level: uncalled excess is returned, even
       // if that player later folded to a smaller matched amount.
       contributors[0].stack += amount;
+      returnedAwards[contributors[0].id] = (returnedAwards[contributors[0].id] || 0) + amount;
       returned += amount;
       continue;
     }
@@ -569,7 +572,9 @@ function settle(state, foldWinners, type, evaluations = null) {
       const share = Math.floor(amount / contributors.length);
       let remainder = amount - share * contributors.length;
       for (const contributor of contributors) {
-        contributor.stack += share + (remainder-- > 0 ? 1 : 0);
+        const award = share + (remainder-- > 0 ? 1 : 0);
+        contributor.stack += award;
+        returnedAwards[contributor.id] = (returnedAwards[contributor.id] || 0) + award;
       }
       returned += amount;
       continue;
@@ -593,7 +598,9 @@ function settle(state, foldWinners, type, evaluations = null) {
       return distance(a) - distance(b);
     });
     for (const winner of orderedWinners) {
-      winner.stack += share + (remainder-- > 0 ? 1 : 0);
+      const award = share + (remainder-- > 0 ? 1 : 0);
+      winner.stack += award;
+      awards[winner.id] = (awards[winner.id] || 0) + award;
       winnersSet.add(winner.id);
     }
   }
@@ -611,6 +618,10 @@ function settle(state, foldWinners, type, evaluations = null) {
   } else {
     description = `${state.players[winners[0]].name} wins ${pot} with ${handNames[winners[0]]}.`;
   }
+  const awardText = Object.entries(awards)
+    .map(([id, amount]) => `${state.players[id].name} +${amount}`)
+    .join(', ');
+  if (awardText) description += ` Awards: ${awardText}.`;
   if (returned > 0) description += ` ${returned} uncalled returned.`;
 
   state.result = {
@@ -618,6 +629,8 @@ function settle(state, foldWinners, type, evaluations = null) {
     winners,
     pot,
     returned,
+    awards,
+    returnedAwards,
     handNames,
     description,
   };
@@ -625,6 +638,10 @@ function settle(state, foldWinners, type, evaluations = null) {
   state.actorIndex = null;
   state.currentBet = 0;
   state.runoutNext = null;
+  for (const player of state.players) {
+    player.bet = 0;
+    player.totalBet = 0;
+  }
 
   const alive = aliveIndices(state);
   state.tournamentAdvance = false;

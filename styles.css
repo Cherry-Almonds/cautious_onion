@@ -1459,3 +1459,22 @@ body[data-theme="western"] .card.back {
     border-radius: 999px / 180px;
   }
 }
+
+/* v0.6.2 community cards dead-center of table */
+.table { position: relative; }
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 180px));
+  margin: 0;
+  z-index: 2;
+}
+.board {
+  justify-content: center;
+  margin-inline: auto;
+}
+@media (max-width: 680px) {
+  .center { width: calc(100% - 70px); }
+}

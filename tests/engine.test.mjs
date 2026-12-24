@@ -288,3 +288,25 @@ test('tournament stage advance and hero elimination game over', () => {
   assert.equal(eliminated.tournamentAdvance, false);
   assert.equal(eliminated.matchWinner, 1);
 });
+
+
+test('settlement itemizes awards and clears bets so chips are not double-counted', () => {
+  const state = createGame({ seed: 41, playerCount: 4, mode: 'tournament', startingStack: 100 });
+  startHand(state);
+  const totalBefore = state.players.reduce((sum, p) => sum + p.stack + p.totalBet, 0);
+  let guard = 0;
+  while (state.street !== 'complete' && guard++ < 100) {
+    if (state.street === 'runout') {
+      advanceRunout(state);
+      continue;
+    }
+    const actor = state.actorIndex;
+    const legal = legalActions(state, actor);
+    applyAction(state, actor, legal.find((a) => a.type === 'check') || legal.find((a) => a.type === 'call') || legal[0]);
+  }
+  assert.equal(state.street, 'complete');
+  assert.ok(state.result.awards);
+  assert.equal(Object.values(state.result.awards).reduce((a, b) => a + b, 0), state.result.pot);
+  assert.ok(state.players.every((p) => p.bet === 0 && p.totalBet === 0));
+  assert.equal(state.players.reduce((sum, p) => sum + p.stack, 0), totalBefore);
+});

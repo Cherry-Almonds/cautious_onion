@@ -85,6 +85,8 @@ const cardRenderCache = new WeakMap();
 let historyRenderKey = '';
 let statsRenderKey = '';
 
+settings.aiCount = Math.min(5, Math.max(1, state.players.length - 1));
+settings.mode = state.mode || settings.mode;
 els.difficulty.value = settings.difficulty;
 if (els.theme) els.theme.value = settings.theme;
 if (els['ai-count']) els['ai-count'].value = String(settings.aiCount);
@@ -249,7 +251,7 @@ const SPEED_DELAYS = {
 };
 
 function speedDelays() {
-  if (state.mode === 'tournament') return SPEED_DELAYS.fast;
+  if (state.mode === 'tournament') return { ...SPEED_DELAYS.fast, showdown: 5400, fold: 2200 };
   return SPEED_DELAYS[settings.speed] || SPEED_DELAYS.normal;
 }
 
@@ -297,7 +299,7 @@ function render() {
   els['hero-hand-label'].textContent = handLabel(hero);
   els['hero-bet'].textContent = betText(hero);
   els.pot.textContent = state.street === 'complete' && state.result
-    ? `Last pot ${state.result.pot}`
+    ? `Last pot ${state.result.pot}${state.result.returned ? ` (+${state.result.returned} returned)` : ''}`
     : `Pot ${potSize(state)}`;
   els.message.textContent = state.message;
   renderPotAward();
@@ -374,7 +376,6 @@ function renderAiSeats(revealAll, folders, winningCards) {
     renderCards(cards, player.hole, !revealAll || player.folded, 2, false, winningCards);
     cards.className = `cards hole-cards${folders.has(player.id) ? ' folding mucked' : ''}`;
     renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
-    container.append(seat);
   }
 }
 

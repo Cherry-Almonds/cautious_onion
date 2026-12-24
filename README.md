@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.6.1 — stable rendering, wider table, gentler blinds**
+**v0.6.2 — pot/seat bug fixes, centered board**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,9 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Fixed AI seats rotating/duplicating during in-place rendering
+- Pot awards/returned chips are itemized; bets clear after settlement
+- Community cards are absolutely centered on the table
 - In-place rendering: seats/cards update without rebuilding the page
 - Wider, longer-than-taller table; current actor clearly marked ACTING
 - Tournament blinds rise gently on eliminations only
