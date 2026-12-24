@@ -153,12 +153,12 @@ export function startHand(state) {
   }
 
   state.blindLevel = state.mode === 'tournament'
-    ? Math.min(6, Math.max(0, (state.initialPlayerCount ?? state.players.length) - alive.length)
-      + Math.floor((state.handNumber || 0) / 6))
+    ? Math.max(0, (state.initialPlayerCount ?? state.players.length) - alive.length)
     : 0;
-  const blindMultiplier = 2 ** state.blindLevel;
-  state.smallBlind = (state.baseSmallBlind ?? state.smallBlind) * blindMultiplier;
-  state.bigBlind = (state.baseBigBlind ?? state.bigBlind) * blindMultiplier;
+  const blindMultiplier = 1.5 ** state.blindLevel;
+  const roundBlind = (value) => Math.max(5, Math.round(value / 5) * 5);
+  state.smallBlind = roundBlind((state.baseSmallBlind ?? state.smallBlind) * blindMultiplier);
+  state.bigBlind = roundBlind((state.baseBigBlind ?? state.bigBlind) * blindMultiplier);
 
   for (const player of state.players) {
     const eliminated = player.stack <= 0;

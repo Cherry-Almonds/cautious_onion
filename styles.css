@@ -1403,3 +1403,59 @@ body[data-theme="western"] .card.back {
     repeating-linear-gradient(45deg, rgba(255,246,221,0.20) 0 5px, transparent 5px 11px),
     linear-gradient(135deg, #9b2226, #5b1a1a);
 }
+
+/* v0.6.1 stable page, wider table, one clear current action */
+.app { width: min(100%, 1040px); }
+.table {
+  width: 100%;
+  min-height: 470px;
+  aspect-ratio: 2.05 / 1;
+  border-radius: 999px / 235px;
+  padding-top: 104px;
+}
+.center { max-width: 560px; }
+.message {
+  height: 30px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.last-action {
+  height: 38px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.acting-now {
+  color: #111;
+  background: #ffe082;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.to-act.acting {
+  background: #ffe082;
+  color: #111;
+  font-weight: 900;
+  animation: none;
+}
+.player, .ai-seat, .card, .action-pill, .chip-bet {
+  transition: none;
+}
+.action-pill.pop,
+.chip-bet.chip-move,
+.board .card.dealt {
+  animation: none;
+}
+.ai-seat.active, .player.active {
+  outline: 3px solid #ffe082;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(255,224,130,0.22);
+}
+@media (max-width: 680px) {
+  .table {
+    min-height: 500px;
+    aspect-ratio: auto;
+    border-radius: 999px / 180px;
+  }
+}

@@ -107,8 +107,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.6\.0/);
-  assert.match(html, /js\/main\.js\?v=0\.6\.0/);
+  assert.match(html, /styles\.css\?v=0\.6\.1/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.1/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -144,4 +144,12 @@ test('celestial/western themes, speed setting, tournament difficulty', () => {
   assert.match(main, /effectiveDifficulty/);
   assert.match(css, /data-theme="celestial"/);
   assert.match(css, /data-theme="western"/);
+});
+
+
+test('stable in-place rendering and wider table', () => {
+  assert.match(main, /cardRenderCache/);
+  assert.match(main, /seat\.dataset\.signature/);
+  assert.match(main, /ACTING/);
+  assert.match(css, /aspect-ratio:\s*2\.05 \/ 1/);
 });

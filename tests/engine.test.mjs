@@ -242,12 +242,12 @@ test('tournament blinds rise as players are eliminated', () => {
   startHand(state);
   assert.equal(state.blindLevel, 1);
   assert.equal(state.smallBlind, 10);
-  assert.equal(state.bigBlind, 20);
+  assert.equal(state.bigBlind, 15);
   assert.deepEqual(state.players[1].hole, []);
   assert.equal(state.players[1].folded, true);
   assert.equal(state.dealerIndex, 0);
   assert.equal(state.players[2].bet, 10);
-  assert.equal(state.players[3].bet, 20);
+  assert.equal(state.players[3].bet, 15);
   assert.equal(state.actorIndex, 0);
 });
 

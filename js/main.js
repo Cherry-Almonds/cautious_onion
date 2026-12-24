@@ -81,6 +81,9 @@ let lastBetAmounts = {};
 let awardAnimationHand = 0;
 let confettiHand = 0;
 let matchSettingsOpenedHand = 0;
+const cardRenderCache = new WeakMap();
+let historyRenderKey = '';
+let statsRenderKey = '';
 
 els.difficulty.value = settings.difficulty;
 if (els.theme) els.theme.value = settings.theme;
@@ -191,6 +194,12 @@ function cardElement(card, faceDown = false) {
 }
 
 function renderCards(container, cards, faceDown = false, slots = 2, animate = false, highlightSet = null) {
+  const signature = JSON.stringify([
+    cards, faceDown, slots,
+    highlightSet ? [...highlightSet].sort((a, b) => a - b) : [],
+  ]);
+  if (cardRenderCache.get(container) === signature) return;
+  cardRenderCache.set(container, signature);
   container.replaceChildren();
   for (let i = 0; i < slots; i++) {
     const card = cardElement(cards[i] ?? null, faceDown && cards[i] !== undefined);
@@ -269,6 +278,7 @@ function render() {
   els['hero-panel'].classList.toggle('last-actor', lastActionEntry()?.player === 0);
   els['hero-panel'].classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(0)));
   els['hero-to-act'].hidden = !(state.actorIndex === 0 && state.street !== 'complete');
+  els['hero-to-act'].textContent = 'ACTING';
   renderActionPill(0, els['hero-action-pill']);
   renderChipBet(0, els['hero-chip-bet']);
   els['hero-fold-badge'].hidden = !folders.has(0);
@@ -311,16 +321,30 @@ function renderAiSeats(revealAll, folders, winningCards) {
   if (!container) return;
   const aiPlayers = state.players.slice(1);
   container.dataset.count = String(aiPlayers.length);
-  container.replaceChildren();
-  for (const player of aiPlayers) {
-    const seat = document.createElement('div');
+  if (container.children.length !== aiPlayers.length) container.replaceChildren();
+  for (const [index, player] of aiPlayers.entries()) {
+    let seat = container.children[index];
+    if (!seat || seat.dataset.playerId !== String(player.id)) {
+      seat = document.createElement('div');
+      seat.dataset.playerId = String(player.id);
+      if (container.children[index]) container.children[index].replaceWith(seat);
+      else container.append(seat);
+    }
     seat.className = 'ai-seat';
     seat.classList.toggle('active', state.actorIndex === player.id && state.street !== 'complete');
     seat.classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(player.id)));
     seat.classList.toggle('eliminated', player.stack <= 0 && state.street === 'complete');
     seat.classList.toggle('folded-seat', folders.has(player.id));
     seat.classList.toggle('last-actor', lastActionEntry()?.player === player.id);
-    seat.innerHTML = `
+    const seatSignature = JSON.stringify([
+      player.name, player.stack, player.bet, player.lastAction, player.allIn,
+      state.dealerIndex === player.id, state.actorIndex === player.id,
+      folders.has(player.id), revealAll && !player.folded ? handLabel(player) : '',
+      state.street,
+    ]);
+    if (seat.dataset.signature !== seatSignature) {
+      seat.dataset.signature = seatSignature;
+      seat.innerHTML = `
       <div class="player-row">
         <div class="avatar-column">
           <div class="avatar-wrap">
@@ -333,7 +357,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
           <div class="player-head">
             <span>${player.name}</span>
             ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${state.players.length === 2 ? 'Dealer / SB' : 'Dealer'}</span>` : ''}
-            ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act">To act</span>' : ''}
+            ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act acting">ACTING</span>' : ''}
           </div>
           <div class="stack">${player.stack} chips</div>
           <div class="bet-line">${betText(player)}</div>
@@ -345,6 +369,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
         </div>
         ${folders.has(player.id) ? '<span class="fold-badge">Folded</span>' : ''}
       </div>`;
+    }
     const cards = seat.querySelector(`[data-cards="${player.id}"]`);
     renderCards(cards, player.hole, !revealAll || player.folded, 2, false, winningCards);
     cards.className = `cards hole-cards${folders.has(player.id) ? ' folding mucked' : ''}`;
@@ -406,9 +431,10 @@ function renderLastAction() {
   }
   const latest = recent[recent.length - 1];
   banner.className = `last-action action-${latest.action}`;
-  banner.innerHTML = recent.map((entry, index) =>
-    `<span class="${index === recent.length - 1 ? 'latest' : 'recent'}">${actionText(entry)}</span>`,
-  ).join('<span class="action-arrow">→</span>');
+  const acting = state.actorIndex !== null && state.street !== 'complete'
+    ? `<span class="acting-now">${state.players[state.actorIndex].name} acting</span>`
+    : '';
+  banner.innerHTML = `${acting}<span class="latest">${actionText(latest)}</span>`;
 }
 
 function renderActionPill(playerIndex, pill) {
@@ -656,6 +682,9 @@ function renderStats() {
 }
 
 function renderHistory() {
+  const key = `${state.handNumber}:${state.history.length}`;
+  if (key === historyRenderKey) return;
+  historyRenderKey = key;
   const entries = state.history.filter((entry) => entry.hand === state.handNumber).slice(-9);
   els.history.replaceChildren(
     ...entries.map((entry) => {
