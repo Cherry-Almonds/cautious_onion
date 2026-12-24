@@ -22,9 +22,9 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
-    'ai-panel', 'ai-name', 'ai-dealer', 'ai-to-act', 'ai-stack', 'ai-cards', 'ai-bet', 'ai-chip-bet', 'ai-hand-label', 'ai-action-pill', 'ai-confetti', 'ai-fold-badge',
+    'ai-seats',
     'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
     'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
@@ -45,6 +45,8 @@ let profile = loadJson(PROFILE_KEY, {
 let settings = loadJson(SETTINGS_KEY, {
   difficulty: 'normal',
   theme: 'classic',
+  aiCount: 1,
+  mode: 'match',
   training: false,
   fourColor: false,
   sound: false,
@@ -73,14 +75,16 @@ let foldTimer = null;
 let autoDealTimer = null;
 let boardAnimationKey = '';
 let runoutTimer = null;
-let lastActionKeys = { 0: '', 1: '' };
-let lastBetAmounts = { 0: 0, 1: 0 };
+let lastActionKeys = {};
+let lastBetAmounts = {};
 let awardAnimationHand = 0;
 let confettiHand = 0;
 let matchSettingsOpenedHand = 0;
 
 els.difficulty.value = settings.difficulty;
 if (els.theme) els.theme.value = settings.theme;
+if (els['ai-count']) els['ai-count'].value = String(settings.aiCount);
+if (els.mode) els.mode.value = settings.mode;
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
@@ -104,12 +108,12 @@ function loadState() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.version === 1 && Array.isArray(parsed.players) && parsed.players.length === 2) {
+      if (parsed.version === 1 && Array.isArray(parsed.players) && parsed.players.length >= 2 && parsed.players.length <= 6) {
         if (!parsed.aiRngState) parsed.aiRngState = ((parsed.seed ^ 0x9e3779b9) >>> 0) || 1;
         if (parsed.matchWinner === undefined) parsed.matchWinner = null;
         if (parsed.runoutNext === undefined) parsed.runoutNext = null;
         const validStreets = ['preflop', 'flop', 'turn', 'river', 'runout', 'complete'];
-        const validPlayers = Array.isArray(parsed.players) && parsed.players.length === 2 &&
+        const validPlayers = Array.isArray(parsed.players) && parsed.players.length >= 2 && parsed.players.length <= 6 &&
           parsed.players.every((player) => Number.isFinite(player.stack) && Array.isArray(player.hole));
         if (!validPlayers || !Array.isArray(parsed.board) || !validStreets.includes(parsed.street)) {
           return createGame({ seed: Number(parsed.seed) || 1 });
@@ -121,6 +125,37 @@ function loadState() {
     // fall through to a fresh game
   }
   return createGame({ seed: (Date.now() % 2147483647) || 1 });
+}
+
+const TOURNAMENT_STAGES = [
+  { stack: 100, smallBlind: 5, bigBlind: 10 },
+  { stack: 200, smallBlind: 10, bigBlind: 20 },
+  { stack: 500, smallBlind: 25, bigBlind: 50 },
+];
+
+function createConfiguredGame(seed = state?.seed || 1, tournamentStage = 1) {
+  const aiCount = Math.min(5, Math.max(1, Number(settings.aiCount) || 1));
+  if (settings.mode === 'tournament') {
+    const stage = TOURNAMENT_STAGES[tournamentStage - 1] || TOURNAMENT_STAGES[0];
+    return createGame({
+      seed,
+      playerCount: aiCount + 1,
+      startingStack: stage.stack,
+      smallBlind: stage.smallBlind,
+      bigBlind: stage.bigBlind,
+      mode: 'tournament',
+      tournamentStage,
+    });
+  }
+  return createGame({
+    seed,
+    playerCount: aiCount + 1,
+    startingStack: 1000,
+    smallBlind: 5,
+    bigBlind: 10,
+    mode: 'match',
+    tournamentStage: 1,
+  });
 }
 
 function save() {
@@ -198,14 +233,15 @@ function lockInputBriefly() {
 
 function render() {
   const hero = state.players[0];
-  const ai = state.players[1];
-  const revealAi =
+  const revealAll =
     (state.street === 'complete' && state.result?.type === 'showdown') ||
-    state.street === 'runout' ||
-    (ai.allIn && hero.allIn && state.street !== 'complete');
-
-  const folderIndex = state.result?.type === 'fold' ? 1 - state.result.winners[0] : null;
-  if (folderIndex !== null && foldAnimation.hand !== state.handNumber) {
+    state.street === 'runout';
+  const folders = new Set(
+    state.street === 'complete'
+      ? state.players.filter((player) => player.folded).map((player) => player.id)
+      : [],
+  );
+  if (folders.size && foldAnimation.hand !== state.handNumber) {
     foldAnimation = { hand: state.handNumber, done: false };
     if (foldTimer) clearTimeout(foldTimer);
     foldTimer = setTimeout(() => {
@@ -218,35 +254,25 @@ function render() {
   document.body.classList.toggle('four-color', settings.fourColor);
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
-  els['ai-panel'].classList.toggle('active', state.actorIndex === 1 && state.street !== 'complete');
   els['hero-panel'].classList.toggle('active', state.actorIndex === 0 && state.street !== 'complete');
-  els['ai-panel'].classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(1)));
   els['hero-panel'].classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(0)));
-  els['ai-to-act'].hidden = !(state.actorIndex === 1 && state.street !== 'complete');
   els['hero-to-act'].hidden = !(state.actorIndex === 0 && state.street !== 'complete');
-  renderActionPill(0);
-  renderActionPill(1);
-  renderChipBet(0);
-  renderChipBet(1);
-  els['ai-fold-badge'].hidden = folderIndex !== 1;
-  els['hero-fold-badge'].hidden = folderIndex !== 0;
+  renderActionPill(0, els['hero-action-pill']);
+  renderChipBet(0, els['hero-chip-bet']);
+  els['hero-fold-badge'].hidden = !folders.has(0);
   els['shortcut-hint'].hidden = !settings.shortcuts;
-  els['ai-stack'].textContent = `${ai.stack} chips`;
   els['hero-stack'].textContent = `${hero.stack} chips`;
-  els['ai-dealer'].hidden = state.dealerIndex !== 1 || state.handNumber === 0;
   els['hero-dealer'].hidden = state.dealerIndex !== 0 || state.handNumber === 0;
+  els['hero-dealer'].textContent = state.players.length === 2 ? 'Dealer / SB' : 'Dealer';
   const winningCards = winningCardSet();
-  renderCards(els['ai-cards'], ai.hole, !revealAi, 2, false, winningCards);
+  renderAiSeats(revealAll, folders, winningCards);
   renderCards(els['hero-cards'], hero.hole, false, 2, false, winningCards);
-  els['ai-cards'].className = `cards hole-cards${folderIndex === 1 ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
-  els['hero-cards'].className = `cards hole-cards${folderIndex === 0 ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
+  els['hero-cards'].className = `cards hole-cards${folders.has(0) ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
   const nextBoardKey = `${state.handNumber}:${state.board.length}`;
   const animateBoard = boardAnimationKey !== nextBoardKey && state.board.length > 0;
   boardAnimationKey = nextBoardKey;
   renderCards(els.board, state.board, false, 5, animateBoard, winningCards);
   els['hero-hand-label'].textContent = handLabel(hero);
-  els['ai-hand-label'].textContent = revealAi ? handLabel(ai) : '';
-  els['ai-bet'].textContent = betText(ai);
   els['hero-bet'].textContent = betText(hero);
   els.pot.textContent = state.street === 'complete' && state.result
     ? `Last pot ${state.result.pot}`
@@ -267,6 +293,51 @@ function render() {
   scheduleAutoDeal();
 }
 
+function renderAiSeats(revealAll, folders, winningCards) {
+  const container = els['ai-seats'];
+  if (!container) return;
+  const aiPlayers = state.players.slice(1);
+  container.dataset.count = String(aiPlayers.length);
+  container.replaceChildren();
+  for (const player of aiPlayers) {
+    const seat = document.createElement('div');
+    seat.className = 'ai-seat';
+    seat.classList.toggle('active', state.actorIndex === player.id && state.street !== 'complete');
+    seat.classList.toggle('winner', state.street === 'complete' && Boolean(state.result?.winners.includes(player.id)));
+    seat.classList.toggle('eliminated', player.stack <= 0 && state.street === 'complete');
+    seat.innerHTML = `
+      <div class="player-row">
+        <div class="avatar-column">
+          <div class="avatar-wrap">
+            <div class="avatar ai-avatar" aria-hidden="true">AI</div>
+            <div class="confetti" data-confetti="${player.id}" aria-hidden="true"></div>
+          </div>
+          <div class="action-pill" data-action-pill="${player.id}" hidden></div>
+        </div>
+        <div class="player-info">
+          <div class="player-head">
+            <span>${player.name}</span>
+            ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${state.players.length === 2 ? 'Dealer / SB' : 'Dealer'}</span>` : ''}
+            ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act">To act</span>' : ''}
+          </div>
+          <div class="stack">${player.stack} chips</div>
+          <div class="bet-line">${betText(player)}</div>
+          ${player.bet > 0 && state.street !== 'complete' ? `<div class="chip-bet">${player.bet}</div>` : ''}
+        </div>
+        <div class="hole-wrap">
+          <div class="cards hole-cards" data-cards="${player.id}"></div>
+          <div class="hand-label">${revealAll && !player.folded ? handLabel(player) : ''}</div>
+        </div>
+        ${folders.has(player.id) ? '<span class="fold-badge">Folded</span>' : ''}
+      </div>`;
+    const cards = seat.querySelector(`[data-cards="${player.id}"]`);
+    renderCards(cards, player.hole, !revealAll || player.folded, 2, false, winningCards);
+    cards.className = `cards hole-cards${folders.has(player.id) ? (foldAnimation.done ? ' mucked' : ' folding') : ''}`;
+    renderActionPill(player.id, seat.querySelector(`[data-action-pill="${player.id}"]`));
+    container.append(seat);
+  }
+}
+
 function handLabel(player) {
   if (player.hole.length < 2) return '';
   if (state.board.length >= 3) return evaluateHand([...player.hole, ...state.board]).name;
@@ -285,8 +356,8 @@ function lastActionFor(playerIndex) {
   return actions[actions.length - 1] || null;
 }
 
-function renderActionPill(playerIndex) {
-  const pill = playerIndex === 0 ? els['hero-action-pill'] : els['ai-action-pill'];
+function renderActionPill(playerIndex, pill) {
+  if (!pill) return;
   const entry = lastActionFor(playerIndex);
   if (!entry || (state.street !== 'complete' && state.street !== 'runout' && entry.street !== state.street)) {
     pill.hidden = true;
@@ -312,8 +383,8 @@ function renderActionPill(playerIndex) {
   pill.hidden = false;
 }
 
-function renderChipBet(playerIndex) {
-  const chip = playerIndex === 0 ? els['hero-chip-bet'] : els['ai-chip-bet'];
+function renderChipBet(playerIndex, chip) {
+  if (!chip) return;
   const bet = state.players[playerIndex].bet;
   chip.hidden = bet <= 0 || state.street === 'complete';
   chip.textContent = bet > 0 ? `${bet}` : '';
@@ -351,14 +422,17 @@ function renderConfetti() {
   confettiHand = state.handNumber;
   const winner = state.result.winners[0];
   burstConfetti(
-    winner === 0 ? els['hero-confetti'] : els['ai-confetti'],
+    winner === 0
+      ? els['hero-confetti']
+      : document.querySelector(`[data-confetti="${winner}"]`),
     state.matchWinner !== null ? 46 : 24,
   );
 }
 
 function renderMatchBanner() {
   const banner = els['match-banner'];
-  if (state.matchWinner === null || state.matchWinner === undefined) {
+  const ended = state.matchWinner !== null && state.matchWinner !== undefined;
+  if (!ended) {
     banner.hidden = true;
     return;
   }
@@ -367,10 +441,26 @@ function renderMatchBanner() {
     matchSettingsOpenedHand = state.handNumber;
     if (els['settings-panel']) els['settings-panel'].open = true;
   }
-  els['match-banner-title'].textContent = state.matchWinner === 0 ? 'You win the match' : 'AI wins the match';
-  els['match-banner-text'].textContent = state.matchWinner === 0
-    ? 'The AI is busted. Start a new match when ready.'
-    : 'You are busted. Start a new match to run it back.';
+  const button = els['new-match'];
+  if (state.mode === 'tournament' && state.tournamentAdvance) {
+    els['match-banner-title'].textContent = `Tournament stage ${state.tournamentStage} won`;
+    els['match-banner-text'].textContent = `Advance to stage ${state.tournamentStage + 1}: ${TOURNAMENT_STAGES[state.tournamentStage].stack} chips, blinds ${TOURNAMENT_STAGES[state.tournamentStage].smallBlind}/${TOURNAMENT_STAGES[state.tournamentStage].bigBlind}.`;
+    button.textContent = 'Next tournament stage';
+  } else if (state.mode === 'tournament' && state.matchWinner === 0) {
+    els['match-banner-title'].textContent = 'Tournament champion';
+    els['match-banner-text'].textContent = 'You won all 3 tournament stages.';
+    button.textContent = 'New tournament';
+  } else if (state.mode === 'tournament') {
+    els['match-banner-title'].textContent = 'Game over';
+    els['match-banner-text'].textContent = 'You were knocked out of the tournament.';
+    button.textContent = 'New tournament';
+  } else {
+    els['match-banner-title'].textContent = state.matchWinner === 0 ? 'You win the match' : 'AI wins the match';
+    els['match-banner-text'].textContent = state.matchWinner === 0
+      ? 'All AI players are busted. Start a new match when ready.'
+      : 'You are busted. Start a new match to run it back.';
+    button.textContent = 'New match';
+  }
 }
 
 function scheduleRunout() {
@@ -386,7 +476,7 @@ function scheduleRunout() {
 
 function scheduleAutoDeal() {
   if (autoDealTimer) clearTimeout(autoDealTimer);
-  if (!settings.autoDeal || state.matchWinner !== null) return;
+  if (!settings.autoDeal || state.matchWinner !== null || state.gameOver || state.tournamentAdvance) return;
   if (state.handNumber === 0) {
     autoDealTimer = setTimeout(startNewHand, 350);
     return;
@@ -397,14 +487,16 @@ function scheduleAutoDeal() {
 }
 
 function turnStatusText() {
-  if (state.matchWinner === 0) return 'You win — AI busted';
-  if (state.matchWinner === 1) return 'AI wins — you busted';
-  if (state.handNumber === 0) return 'Dealing first hand…';
-  if (state.street === 'runout') return 'All-in — dealing runout…';
-  if (state.street === 'complete') return settings.autoDeal ? 'Next hand dealing…' : 'Hand complete';
-  if (state.actorIndex === 0) return isInputLocked() ? 'Your turn…' : 'Your turn';
-  if (state.actorIndex === 1) return 'AI thinking…';
-  return capitalize(state.street);
+  const stage = state.mode === 'tournament' ? `Tournament stage ${state.tournamentStage}/3 · blinds ${state.smallBlind}/${state.bigBlind} · ` : '';
+  if (state.tournamentAdvance) return `${stage}Stage won — advance when ready`;
+  if (state.matchWinner === 0) return state.mode === 'tournament' ? 'Tournament champion' : 'You win — AI busted';
+  if (state.matchWinner !== null && state.matchWinner !== undefined) return state.mode === 'tournament' ? 'Game over — knocked out' : 'AI wins — you busted';
+  if (state.handNumber === 0) return `${stage}Dealing first hand…`;
+  if (state.street === 'runout') return `${stage}All-in — dealing runout…`;
+  if (state.street === 'complete') return settings.autoDeal ? `${stage}Next hand dealing…` : `${stage}Hand complete`;
+  if (state.actorIndex === 0) return isInputLocked() ? `${stage}Your turn…` : `${stage}Your turn`;
+  if (state.actorIndex !== null) return `${stage}${state.players[state.actorIndex].name} thinking…`;
+  return stage + capitalize(state.street);
 }
 
 function renderActions() {
@@ -445,7 +537,7 @@ function renderActions() {
     updateRaiseControls(clamped);
   }
 
-  els['new-hand'].disabled = state.street !== 'complete' || state.matchWinner !== null;
+  els['new-hand'].disabled = state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance;
   els['new-hand'].textContent = state.handNumber === 0 ? 'Deal now' : 'Deal next hand now';
   els.rebuy.disabled = true;
   els.rebuy.title = 'Rebuy is disabled during a bust-out match; reset the match instead.';
@@ -575,10 +667,11 @@ function afterAction() {
 
 function scheduleAi() {
   if (aiTimer) clearTimeout(aiTimer);
-  if (state.actorIndex !== 1 || state.street === 'complete') return;
+  if (!state.actorIndex || state.street === 'complete') return;
+  const actor = state.actorIndex;
   aiTimer = setTimeout(() => {
-    if (state.actorIndex !== 1 || state.street === 'complete') return;
-    const view = viewForPlayer(state, 1); // no hero hole cards, no deck
+    if (state.actorIndex !== actor || state.street === 'complete') return;
+    const view = viewForPlayer(state, actor); // no other hole cards, no deck
     const rng = createRng(state.aiRngState || 1);
     const decision = chooseAiAction(view, {
       difficulty: settings.difficulty,
@@ -586,14 +679,14 @@ function scheduleAi() {
       rng,
     });
     state.aiRngState = rng.state;
-    applyAction(state, 1, decision);
+    applyAction(state, actor, decision);
     playTone(decision.type === 'fold' ? 196 : 392);
     afterAction();
   }, 650);
 }
 
 function startNewHand() {
-  if (state.street !== 'complete' || state.matchWinner !== null) return;
+  if (state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance) return;
   if (autoDealTimer) clearTimeout(autoDealTimer);
   currentHandFlags = { vpip: false, pfr: false };
   trainingCache = { key: '', html: '' };
@@ -602,8 +695,8 @@ function startNewHand() {
   boardAnimationKey = '';
   awardAnimationHand = 0;
   confettiHand = 0;
-  lastActionKeys = { 0: '', 1: '' };
-  lastBetAmounts = { 0: 0, 1: 0 };
+  lastActionKeys = {};
+  lastBetAmounts = {};
   startHand(state);
   handStartHeroStack = state.players[0].stack + state.players[0].totalBet;
   playTone(523);
@@ -618,46 +711,43 @@ els.rebuy.addEventListener('click', () => {
   render();
 });
 
-els['reset-stacks'].addEventListener('click', () => {
-  const midHand = state.street !== 'complete';
-  if (!confirm(midHand
-    ? 'Abandon this hand and reset both stacks to 1,000?'
-    : 'Reset both stacks to 1,000?')) return;
+function restartConfiguredGame(tournamentStage = 1, seed = state.seed) {
   if (aiTimer) clearTimeout(aiTimer);
   if (autoDealTimer) clearTimeout(autoDealTimer);
   if (runoutTimer) clearTimeout(runoutTimer);
   profile.countedHand = state.handNumber;
-  resetStacks(state);
+  state = createConfiguredGame(seed, tournamentStage);
+  handStartHeroStack = state.players[0].stack;
+  currentHandFlags = { vpip: false, pfr: false };
   raisePanelOpen = false;
+  matchSettingsOpenedHand = 0;
   render();
   startNewHand();
+}
+
+els['reset-stacks'].addEventListener('click', () => {
+  const label = settings.mode === 'tournament' ? 'Restart the tournament at stage 1?' : 'Reset the match?';
+  if (!confirm(label)) return;
+  restartConfiguredGame(1);
 });
 
 els['new-match'].addEventListener('click', () => {
-  if (autoDealTimer) clearTimeout(autoDealTimer);
-  if (runoutTimer) clearTimeout(runoutTimer);
-  profile.countedHand = state.handNumber;
-  resetStacks(state);
-  raisePanelOpen = false;
-  render();
-  startNewHand();
+  if (state.mode === 'tournament' && state.tournamentAdvance) {
+    restartConfiguredGame(state.tournamentStage + 1);
+  } else {
+    restartConfiguredGame(1);
+  }
 });
 
 els['new-session'].addEventListener('click', () => {
   if (!confirm('Reset stacks, session stats, and the current hand?')) return;
   const seed = Math.max(1, Math.floor(Number(els.seed.value) || (Date.now() % 2147483647)));
-  state = createGame({ seed });
   els.seed.value = seed;
   profile = {
     hands: 0, netChips: 0, vpipHands: 0, pfrHands: 0,
     facedBetDecisions: 0, foldsToBet: 0, countedHand: 0,
   };
-  handStartHeroStack = state.players[0].stack;
-  currentHandFlags = { vpip: false, pfr: false };
-  raisePanelOpen = false;
-  if (autoDealTimer) clearTimeout(autoDealTimer);
-  render();
-  startNewHand();
+  restartConfiguredGame(1, seed);
 });
 
 els.difficulty.addEventListener('change', () => {
@@ -667,6 +757,14 @@ els.difficulty.addEventListener('change', () => {
 if (els.theme) els.theme.addEventListener('change', () => {
   settings.theme = els.theme.value;
   render();
+});
+if (els['ai-count']) els['ai-count'].addEventListener('change', () => {
+  settings.aiCount = Number(els['ai-count'].value) || 1;
+  restartConfiguredGame(1);
+});
+if (els.mode) els.mode.addEventListener('change', () => {
+  settings.mode = els.mode.value;
+  restartConfiguredGame(1);
 });
 els.training.addEventListener('change', () => {
   settings.training = els.training.checked;

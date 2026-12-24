@@ -18,14 +18,14 @@ test('primary actions are adjacent and under the hero panel', () => {
 
 test('hole cards are adjacent to player avatars', () => {
   assert.match(html, /class="avatar hero-avatar"[\s\S]*id="hero-cards"/);
-  assert.match(html, /class="avatar ai-avatar"[\s\S]*id="ai-cards"/);
+  assert.match(main, /class="avatar ai-avatar"[\s\S]*data-cards=/);
 });
 
 test('fold throw-away animation and badge exist', () => {
   assert.match(css, /@keyframes fold-throw-up/);
   assert.match(css, /@keyframes fold-throw-down/);
   assert.match(html, /id="hero-fold-badge"/);
-  assert.match(html, /id="ai-fold-badge"/);
+  assert.match(main, /fold-badge/);
   assert.match(main, /foldAnimation/);
 });
 
@@ -46,7 +46,7 @@ test('sticky actions, accessibility modes, and match banner exist', () => {
 
 test('action pills, chip bets, pot award, and winning highlights exist', () => {
   assert.match(html, /id="hero-action-pill"/);
-  assert.match(html, /id="ai-action-pill"/);
+  assert.match(main, /data-action-pill=/);
   assert.match(html, /id="pot-chip"/);
   assert.match(css, /\.card\.winning/);
   assert.match(css, /@keyframes pot-to-hero/);
@@ -60,13 +60,13 @@ test('match banner lives in settings and hand labels sit under hole cards', () =
   const board = html.indexOf('id="board"');
   assert.ok(banner > settings && banner > board);
   assert.ok(html.indexOf('id="hero-cards"') < html.indexOf('id="hero-hand-label"'));
-  assert.ok(html.indexOf('id="ai-cards"') < html.indexOf('id="ai-hand-label"'));
+  assert.match(main, /data-cards=[\s\S]*hand-label/);
 });
 
 test('oval table reserves seats and winner confetti exists', () => {
   assert.match(css, /\.table\s*\{[^}]*border-radius:\s*999px \/ 240px;/s);
-  assert.match(html, /seat-placeholder seat-upper-left/);
-  assert.match(html, /seat-placeholder seat-lower-right/);
+  assert.match(html, /id="ai-seats"/);
+  assert.match(html, /id="ai-count"/);
   assert.match(html, /id="hero-confetti"/);
   assert.match(css, /@keyframes confetti-burst/);
   assert.match(main, /burstConfetti/);
@@ -100,19 +100,28 @@ test('volcanic and Hawaiian themes exist; Fontainebleau is deeper/warmer', () =>
 test('player bars are compact centered pills with side seats level', () => {
   assert.match(css, /\.player\s*\{[^}]*width:\s*fit-content;[^}]*margin-inline:\s*auto;/s);
   assert.match(css, /\.player\.hero\s*\{[^}]*width:\s*min\(430px, 100%\);/s);
-  assert.match(css, /\.seat-lower-left, \.seat-lower-right \{ bottom: 20px; \}/);
+  assert.match(css, /#ai-seats\[data-count="5"\]/);
 });
 
 test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () => {
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /state\.result\?\.type === 'showdown' \? 4300 : 1900/);
-  assert.match(html, /styles\.css\?v=0\.4\.3/);
-  assert.match(html, /js\/main\.js\?v=0\.4\.3/);
+  assert.match(html, /styles\.css\?v=0\.5\.0/);
+  assert.match(html, /js\/main\.js\?v=0\.5\.0/);
   assert.match(html, /__pokerBooted/);
 });
 
-test('hero bar is long and low with side actions and overlay raise panel', () => {
+test('hero bar is long and low; raise panel is below table not overlay', () => {
   assert.match(css, /\.player\.hero\s*\{[^}]*width:\s*min\(620px, 100%\);[^}]*grid-template-columns:\s*minmax\(250px, 1fr\) 218px;/s);
-  assert.match(css, /\.player\.hero \.raise-controls\s*\{[^}]*position:\s*absolute;[^}]*bottom:\s*calc\(100% \+ 8px\);/s);
+  assert.match(css, /\.actions \.raise-controls\s*\{[^}]*position:\s*static;/s);
+});
+
+
+test('actions are below table and tournament settings exist', () => {
+  assert.ok(html.indexOf('</section>', html.indexOf('class="table"')) < html.indexOf('class="actions"'));
+  assert.match(html, /id="mode"/);
+  assert.match(html, /Tournament/);
+  assert.match(main, /TOURNAMENT_STAGES/);
+  assert.match(css, /\.actions \{[^}]*position:\s*static;/s);
 });

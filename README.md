@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.4.3 — long low player bar**
+**v0.5.0 — multi-AI and tournament**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -44,7 +44,10 @@ Play money only.
 - Showdown stays visible longer before auto-deal
 - GitHub Pages cache-busting, boot fallback message, saved-state validation
 - Hero bar is long and low; actions sit on the right side under the hole cards
-- Raise slider opens as an overlay so it does not expand the player bar
+- Actions sit below the table; raise slider appears only when Raise is selected
+- Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Tournament mode: 3 stages starting 100 / 200 / 500 chips, blinds rise as
+  players are eliminated, stage win advances, knockout is game over
 - Repo/module plan: `docs/ARCHITECTURE.md`
 - Session stats: hands, net chips, VPIP, PFR, fold-to-bet
 - Autosave/resume in `localStorage`

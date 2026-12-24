@@ -66,8 +66,9 @@ function drawBonus(hole, board) {
 }
 
 function opponentContext(view) {
-  const opponent = 1 - view.playerIndex;
-  const actions = (view.history || []).filter((entry) => entry.player === opponent);
+  const actions = (view.history || []).filter(
+    (entry) => entry.player !== null && entry.player !== view.playerIndex,
+  );
   const last = actions[actions.length - 1] || null;
   return {
     lastAction: last?.action || null,
@@ -132,41 +133,68 @@ function weightedOpponentCombos(view) {
   return { combos, totalWeight, remaining };
 }
 
-function sampleCombo(combos, totalWeight, rng) {
-  const target = rng.next() * totalWeight;
-  let low = 0;
-  let high = combos.length - 1;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (combos[mid].cumulative < target) low = mid + 1;
-    else high = mid;
+function sampleCombo(combos, totalWeight, rng, excluded = new Set()) {
+  if (excluded.size === 0) {
+    const target = rng.next() * totalWeight;
+    let low = 0;
+    let high = combos.length - 1;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (combos[mid].cumulative < target) low = mid + 1;
+      else high = mid;
+    }
+    return combos[low].combo;
   }
-  return combos[low].combo;
+  let disjointWeight = 0;
+  for (const { combo, weight } of combos) {
+    if (!excluded.has(combo[0]) && !excluded.has(combo[1])) disjointWeight += weight;
+  }
+  let target = rng.next() * disjointWeight;
+  for (const { combo, weight } of combos) {
+    if (excluded.has(combo[0]) || excluded.has(combo[1])) continue;
+    target -= weight;
+    if (target <= 0) return combo;
+  }
+  return combos.find(({ combo }) => !excluded.has(combo[0]) && !excluded.has(combo[1])).combo;
 }
 
 export function estimateEquity(view, options = {}) {
   const simulations = options.simulations ?? 1500;
   const rng = options.rng ?? createRng(12345);
+  const activeOpponents = Math.min(5, Math.max(1, Math.floor(view.activeOpponents ?? 1)));
   const { combos, totalWeight, remaining } = weightedOpponentCombos(view);
   let win = 0;
   let tie = 0;
   let loss = 0;
+  let equitySum = 0;
   let weightSum = 0;
 
-  if (view.board.length === 5) {
-    // River: enumerate every opponent combo exactly, weighted by range.
+  if (view.board.length === 5 && activeOpponents === 1) {
+    // River heads-up: enumerate every opponent combo exactly, weighted.
     const heroScore = evaluateScore([...view.hole, ...view.board]);
     for (const { combo, weight } of combos) {
       const opponentScore = evaluateScore([...combo, ...view.board]);
       weightSum += weight;
-      if (heroScore > opponentScore) win += weight;
-      else if (heroScore === opponentScore) tie += weight;
-      else loss += weight;
+      if (heroScore > opponentScore) {
+        win += weight;
+        equitySum += weight;
+      } else if (heroScore === opponentScore) {
+        tie += weight;
+        equitySum += weight / 2;
+      } else {
+        loss += weight;
+      }
     }
   } else {
     for (let sim = 0; sim < simulations; sim++) {
-      const opponentHole = sampleCombo(combos, totalWeight, rng);
-      const used = new Set(opponentHole);
+      const used = new Set();
+      const opponentHoles = [];
+      for (let opponent = 0; opponent < activeOpponents; opponent++) {
+        const hole = sampleCombo(combos, totalWeight, rng, used);
+        opponentHoles.push(hole);
+        used.add(hole[0]);
+        used.add(hole[1]);
+      }
       const deck = remaining.filter((card) => !used.has(card));
       const board = [...view.board];
       while (board.length < 5) {
@@ -174,23 +202,30 @@ export function estimateEquity(view, options = {}) {
         board.push(deck.splice(index, 1)[0]);
       }
       const heroScore = evaluateScore([...view.hole, ...board]);
-      const opponentScore = evaluateScore([...opponentHole, ...board]);
+      const opponentScores = opponentHoles.map((hole) => evaluateScore([...hole, ...board]));
+      const bestOpponent = Math.max(...opponentScores);
       weightSum += 1;
-      if (heroScore > opponentScore) win++;
-      else if (heroScore === opponentScore) tie++;
-      else loss++;
+      if (heroScore > bestOpponent) {
+        win++;
+        equitySum += 1;
+      } else if (heroScore === bestOpponent) {
+        const tiedOpponents = opponentScores.filter((score) => score === heroScore).length;
+        tie++;
+        equitySum += 1 / (tiedOpponents + 1);
+      } else {
+        loss++;
+      }
     }
   }
 
-  const winRate = win / weightSum;
-  const tieRate = tie / weightSum;
   return {
-    equity: winRate + tieRate / 2,
-    win: winRate,
-    tie: tieRate,
+    equity: equitySum / weightSum,
+    win: win / weightSum,
+    tie: tie / weightSum,
     loss: loss / weightSum,
-    simulations: view.board.length === 5 ? combos.length : simulations,
-    exact: view.board.length === 5,
+    simulations: view.board.length === 5 && activeOpponents === 1 ? combos.length : simulations,
+    exact: view.board.length === 5 && activeOpponents === 1,
+    activeOpponents,
   };
 }
 
@@ -202,7 +237,9 @@ function estimateFoldProbability(view, additional, profile) {
   fold -= (profile.looseness ?? 0.5) * 0.06;
   if (view.street === 'river') fold += 0.04;
   if (view.toCall > 0) fold -= 0.06; // opponent already showed strength
-  return clamp(fold, 0.04, 0.68);
+  const singleFold = clamp(fold, 0.04, 0.68);
+  const activeOpponents = Math.min(5, Math.max(1, Math.floor(view.activeOpponents ?? 1)));
+  return Math.pow(singleFold, activeOpponents);
 }
 
 export function chooseAiAction(view, options = {}) {
@@ -252,7 +289,9 @@ export function chooseAiAction(view, options = {}) {
 
     for (const target of targets) {
       const additional = target - view.bet;
-      const opponentCall = Math.max(0, target - view.opponentBet);
+      const activeOpponents = Math.min(5, Math.max(1, Math.floor(view.activeOpponents ?? 1)));
+      const expectedCallers = 1 + (activeOpponents - 1) * 0.35;
+      const opponentCall = Math.max(0, target - view.opponentBet) * expectedCallers;
       const foldProbability = estimateFoldProbability(view, additional, profile);
       const calledEquity = clamp(equity - 0.12 - 0.16 * Math.min(1, additional / Math.max(pot, 1)), 0.02, 0.985);
       const baselineEv = Math.max(

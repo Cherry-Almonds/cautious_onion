@@ -170,3 +170,121 @@ test('reset stacks and rebuy work between hands', () => {
   assert.equal(rebuyPlayer(state, 0), true);
   assert.equal(state.players[0].stack, 1000);
 });
+
+test('four-player blinds, action order, folds, and street progression', () => {
+  const state = createGame({ seed: 19, playerCount: 4 });
+  assert.deepEqual(state.players.map((p) => p.name), ['You', 'AI 1', 'AI 2', 'AI 3']);
+  startHand(state);
+  assert.equal(state.dealerIndex, 0);
+  assert.equal(state.players[1].bet, 5);
+  assert.equal(state.players[2].bet, 10);
+  assert.equal(state.actorIndex, 3);
+
+  applyAction(state, 3, { type: 'call' });
+  applyAction(state, 0, { type: 'call' });
+  applyAction(state, 1, { type: 'call' });
+  applyAction(state, 2, { type: 'check' });
+  assert.equal(state.street, 'flop');
+  assert.equal(state.actorIndex, 1);
+
+  applyAction(state, 1, { type: 'raise', amount: 20 });
+  applyAction(state, 2, { type: 'fold' });
+  assert.equal(state.street, 'flop'); // hand continues with 3 players
+  applyAction(state, 3, { type: 'call' });
+  applyAction(state, 0, { type: 'fold' });
+  assert.equal(state.street, 'turn');
+  assert.equal(state.actorIndex, 1);
+  assert.equal(state.players[2].folded, true);
+  assert.equal(state.players[0].folded, true);
+});
+
+test('multiway side pots conserve chips and handNames align to seats', () => {
+  const state = createGame({ seed: 23, playerCount: 3, startingStack: 100 });
+  startHand(state);
+  state.street = 'river';
+  state.board = parseCards('Qs Js Ts 3c 2d');
+  state.players[0].hole = parseCards('As Ah');
+  state.players[1].hole = parseCards('7c 2h');
+  state.players[2].hole = parseCards('Kd Kh');
+  const totals = [100, 50, 100];
+  state.players.forEach((player, index) => {
+    player.totalBet = totals[index];
+    player.bet = 0;
+    player.stack = 100 - totals[index];
+    player.allIn = player.stack === 0;
+    player.folded = false;
+  });
+  state.currentBet = 0;
+  state.acted = [true, false, true];
+  state.actedSinceFullRaise = [true, false, true];
+  state.actorIndex = 1;
+  applyAction(state, 1, { type: 'check' });
+  finishRunout(state);
+  assert.equal(state.street, 'complete');
+  assert.deepEqual(state.result.winners, [0]);
+  assert.equal(state.result.pot, 250);
+  assert.equal(state.players.reduce((sum, p) => sum + p.stack, 0), 300);
+  assert.equal(state.result.handNames.length, 3);
+  assert.equal(state.players[0].stack, 250);
+});
+
+test('tournament blinds rise as players are eliminated', () => {
+  const state = createGame({
+    seed: 29,
+    playerCount: 4,
+    mode: 'tournament',
+    tournamentStage: 1,
+    startingStack: 100,
+    smallBlind: 5,
+    bigBlind: 10,
+  });
+  state.players[1].stack = 0;
+  startHand(state);
+  assert.equal(state.blindLevel, 1);
+  assert.equal(state.smallBlind, 10);
+  assert.equal(state.bigBlind, 20);
+  assert.deepEqual(state.players[1].hole, []);
+  assert.equal(state.players[1].folded, true);
+  assert.equal(state.dealerIndex, 0);
+  assert.equal(state.players[2].bet, 10);
+  assert.equal(state.players[3].bet, 20);
+  assert.equal(state.actorIndex, 0);
+});
+
+test('tournament stage advance and hero elimination game over', () => {
+  const advancing = createGame({
+    seed: 31,
+    playerCount: 2,
+    mode: 'tournament',
+    tournamentStage: 2,
+    startingStack: 100,
+  });
+  startHand(advancing);
+  advancing.players[0].hole = parseCards('As Ah');
+  advancing.players[1].hole = parseCards('7c 2d');
+  const board = parseCards('Ks Qs Js Ts 3c');
+  const used = new Set([...advancing.players[0].hole, ...advancing.players[1].hole, ...board]);
+  const rest = Array.from({ length: 52 }, (_, i) => i).filter((c) => !used.has(c));
+  advancing.deck = [...rest, board[4], board[3], board[2], board[1], board[0]];
+  applyAction(advancing, 0, { type: 'raise', amount: 100 });
+  applyAction(advancing, 1, { type: 'call' });
+  finishRunout(advancing);
+  assert.equal(advancing.matchWinner, 0);
+  assert.equal(advancing.tournamentAdvance, true);
+  assert.equal(advancing.gameOver, false);
+
+  const eliminated = createGame({
+    seed: 37,
+    playerCount: 3,
+    mode: 'tournament',
+    tournamentStage: 1,
+    startingStack: 100,
+  });
+  eliminated.players[0].stack = 0;
+  eliminated.players[1].stack = 150;
+  eliminated.players[2].stack = 50;
+  startHand(eliminated);
+  assert.equal(eliminated.gameOver, true);
+  assert.equal(eliminated.tournamentAdvance, false);
+  assert.equal(eliminated.matchWinner, 1);
+});

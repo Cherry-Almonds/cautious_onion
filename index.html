@@ -7,51 +7,22 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.4.3">
+  <link rel="stylesheet" href="styles.css?v=0.5.0">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div>
         <h1>Heads-Up Hold'em</h1>
-        <p class="subtitle">Bust the AI to win the match · play money · offline</p>
+        <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.4.3</span>
+      <span class="version" id="version">v0.5.0</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
 
     <section class="table" aria-label="Poker table">
-      <div class="seat-placeholder seat-upper-left" aria-hidden="true"><span>Seat</span></div>
-      <div class="seat-placeholder seat-upper-right" aria-hidden="true"><span>Seat</span></div>
-      <div class="seat-placeholder seat-lower-left" aria-hidden="true"><span>Seat</span></div>
-      <div class="seat-placeholder seat-lower-right" aria-hidden="true"><span>Seat</span></div>
-      <div class="player opponent" id="ai-panel">
-        <div class="player-row">
-          <div class="avatar-column">
-            <div class="avatar-wrap">
-              <div class="avatar ai-avatar" aria-hidden="true">AI</div>
-              <div class="confetti" id="ai-confetti" aria-hidden="true"></div>
-            </div>
-            <div class="action-pill" id="ai-action-pill" hidden></div>
-          </div>
-          <div class="player-info">
-            <div class="player-head">
-              <span id="ai-name">AI</span>
-              <span class="badge" id="ai-dealer" hidden>Dealer / SB</span>
-              <span class="to-act" id="ai-to-act" hidden>To act</span>
-            </div>
-            <div class="stack" id="ai-stack"></div>
-            <div class="bet-line" id="ai-bet"></div>
-            <div class="chip-bet" id="ai-chip-bet" hidden></div>
-          </div>
-          <div class="hole-wrap">
-            <div class="cards hole-cards" id="ai-cards"></div>
-            <div class="hand-label" id="ai-hand-label"></div>
-          </div>
-          <span class="fold-badge" id="ai-fold-badge" hidden>Folded</span>
-        </div>
-      </div>
+      <div id="ai-seats" aria-label="AI players"></div>
 
       <div class="center">
         <div class="pot-wrap">
@@ -89,38 +60,40 @@
           <span class="fold-badge" id="hero-fold-badge" hidden>Folded</span>
         </div>
 
-        <section class="actions" aria-label="Actions">
-          <div class="raise-controls" id="raise-controls" hidden>
-            <div class="preset-row">
-              <button type="button" data-preset="min">Min</button>
-              <button type="button" data-preset="half-pot">1/2 Pot</button>
-              <button type="button" data-preset="pot">Pot</button>
-              <button type="button" data-preset="allin" class="danger-outline">All-In</button>
-              <button type="button" id="raise-cancel" class="raise-cancel" aria-label="Cancel raise">×</button>
-            </div>
-            <label class="slider-label">
-              <span><span id="raise-label">Raise to</span> <strong id="raise-amount"></strong></span>
-              <input type="range" id="raise-slider" step="1">
-            </label>
-            <div class="raise-confirm-row">
-              <label>
-                Amount
-                <input id="raise-input" type="number" inputmode="numeric" step="1">
-              </label>
-              <span class="raise-hint">Press Raise again to confirm</span>
-            </div>
-          </div>
-          <div class="action-buttons" role="group" aria-label="Fold, check or call, bet or raise">
-            <button type="button" id="fold-button">Fold</button>
-            <button type="button" id="check-call-button" class="primary">Check</button>
-            <button type="button" id="bet-raise-button">Raise</button>
-          </div>
-          <p class="shortcut-hint" id="shortcut-hint">
-            Keys: F fold · C check/call · R raise/confirm · Esc cancel · N deal now
-          </p>
-        </section>
+
       </div>
     </section>
+
+      <section class="actions" aria-label="Actions">
+        <div class="raise-controls" id="raise-controls" hidden>
+          <div class="preset-row">
+            <button type="button" data-preset="min">Min</button>
+            <button type="button" data-preset="half-pot">1/2 Pot</button>
+            <button type="button" data-preset="pot">Pot</button>
+            <button type="button" data-preset="allin" class="danger-outline">All-In</button>
+            <button type="button" id="raise-cancel" class="raise-cancel" aria-label="Cancel raise">×</button>
+          </div>
+          <label class="slider-label">
+            <span><span id="raise-label">Raise to</span> <strong id="raise-amount"></strong></span>
+            <input type="range" id="raise-slider" step="1">
+          </label>
+          <div class="raise-confirm-row">
+            <label>
+              Amount
+              <input id="raise-input" type="number" inputmode="numeric" step="1">
+            </label>
+            <span class="raise-hint">Press Raise again to confirm</span>
+          </div>
+        </div>
+        <div class="action-buttons" role="group" aria-label="Fold, check or call, bet or raise">
+          <button type="button" id="fold-button">Fold</button>
+          <button type="button" id="check-call-button" class="primary">Check</button>
+          <button type="button" id="bet-raise-button">Raise</button>
+        </div>
+        <p class="shortcut-hint" id="shortcut-hint">
+          Keys: F fold · C check/call · R raise/confirm · Esc cancel · N deal now
+        </p>
+      </section>
 
     <details class="panel collapsible" id="settings-panel">
       <summary>Settings &amp; match controls</summary>
@@ -141,6 +114,23 @@
             <option value="cyberpunk">Cyberpunk Neon</option>
             <option value="volcanic">Volcanic Igneous</option>
             <option value="hawaiian">Hawaiian Island</option>
+          </select>
+        </label>
+        <label>
+          AI players
+          <select id="ai-count">
+            <option value="1" selected>1 AI</option>
+            <option value="2">2 AI</option>
+            <option value="3">3 AI</option>
+            <option value="4">4 AI</option>
+            <option value="5">5 AI</option>
+          </select>
+        </label>
+        <label>
+          Mode
+          <select id="mode">
+            <option value="match" selected>Match</option>
+            <option value="tournament">Tournament</option>
           </select>
         </label>
         <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
@@ -179,7 +169,7 @@
     </details>
 
     <footer>
-      Blinds 5/10 · 1,000-chip match · bust the AI to win · AI never sees your hole cards.
+      Match: 1,000 chips, blinds 5/10 · Tournament stages start 100 / 200 / 500 · AI never sees your hole cards.
     </footer>
   </main>
   <script>
@@ -190,6 +180,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.4.3"></script>
+  <script type="module" src="js/main.js?v=0.5.0"></script>
 </body>
 </html>

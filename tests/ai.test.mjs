@@ -110,3 +110,39 @@ test('AI can complete full hands through the engine', () => {
     assert.equal(state.players[0].stack + state.players[1].stack >= 2000, true);
   }
 });
+
+test('multiway equity samples multiple opponents and AI completes a 4-player hand', () => {
+  const headsUp = estimateEquity(fakeView({ activeOpponents: 1 }), {
+    simulations: 900,
+    rng: createRng(77),
+  });
+  const multiway = estimateEquity(fakeView({ activeOpponents: 3 }), {
+    simulations: 900,
+    rng: createRng(77),
+  });
+  assert.equal(multiway.activeOpponents, 3);
+  assert.ok(multiway.equity < headsUp.equity);
+  assert.ok(multiway.equity > 0.35);
+
+  const state = createGame({ seed: 41, playerCount: 4 });
+  const rng = createRng(43);
+  startHand(state);
+  let guard = 0;
+  while (state.street !== 'complete' && guard++ < 200) {
+    if (state.street === 'runout') {
+      finishRunout(state);
+      break;
+    }
+    const actor = state.actorIndex;
+    assert.notEqual(actor, null);
+    const view = viewForPlayer(state, actor);
+    assert.equal(view.playerCount, 4);
+    assert.ok(view.activeOpponents >= 1);
+    assert.equal(view.opponents.length, 3);
+    const decision = chooseAiAction(view, { difficulty: 'easy', rng });
+    applyAction(state, actor, decision);
+  }
+  assert.equal(state.street, 'complete');
+  assert.equal(state.players.reduce((sum, p) => sum + p.stack, 0), 4000);
+  assert.equal(state.result.handNames.length, 4);
+});

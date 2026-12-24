@@ -18,31 +18,49 @@ export const STREETS = ['preflop', 'flop', 'turn', 'river'];
 
 export function createGame(options = {}) {
   const startingStack = options.startingStack ?? 1000;
+  const playerCount = Math.min(6, Math.max(2, Math.floor(options.playerCount ?? 2)));
+  const baseSmallBlind = options.smallBlind ?? 5;
+  const baseBigBlind = options.bigBlind ?? 10;
+  const mode = options.mode === 'tournament' ? 'tournament' : 'match';
+  const tournamentStage = Math.min(3, Math.max(1, Math.floor(options.tournamentStage ?? 1)));
+  const players = Array.from({ length: playerCount }, (_, index) => {
+    const name = index === 0
+      ? (options.heroName ?? 'You')
+      : playerCount === 2
+        ? (options.aiName ?? 'AI')
+        : `AI ${index}`;
+    return makePlayer(index, name, index !== 0, startingStack);
+  });
   return {
     version: 1,
     seed: options.seed ?? 1,
     rngState: (options.seed ?? 1) >>> 0,
     aiRngState: (((options.seed ?? 1) ^ 0x9e3779b9) >>> 0) || 1,
     startingStack,
-    smallBlind: options.smallBlind ?? 5,
-    bigBlind: options.bigBlind ?? 10,
+    mode,
+    tournamentStage,
+    initialPlayerCount: playerCount,
+    baseSmallBlind,
+    baseBigBlind,
+    blindLevel: 0,
+    smallBlind: baseSmallBlind,
+    bigBlind: baseBigBlind,
     handNumber: 0,
-    dealerIndex: 1, // startHand flips this, so player 0 deals first
+    dealerIndex: playerCount - 1, // startHand advances, so player 0 deals first
     street: 'complete',
     board: [],
     deck: [],
-    players: [
-      makePlayer(0, options.heroName ?? 'You', false, startingStack),
-      makePlayer(1, options.aiName ?? 'AI', true, startingStack),
-    ],
+    players,
     currentBet: 0,
-    minRaise: options.bigBlind ?? 10,
+    minRaise: baseBigBlind,
     actorIndex: null,
-    acted: [false, false],
-    actedSinceFullRaise: [false, false],
+    acted: Array(playerCount).fill(false),
+    actedSinceFullRaise: Array(playerCount).fill(false),
     history: [],
     result: null,
     matchWinner: null,
+    tournamentAdvance: false,
+    gameOver: false,
     runoutNext: null,
     message: 'Press New hand to start.',
   };
@@ -72,56 +90,146 @@ export function toCall(state, playerIndex) {
   return Math.max(0, state.currentBet - state.players[playerIndex].bet);
 }
 
+function aliveIndices(state) {
+  return state.players.filter((p) => p.stack > 0).map((p) => p.id);
+}
+
+function nonFoldedIndices(state) {
+  return state.players.filter((p) => !p.folded && p.hole.length > 0).map((p) => p.id);
+}
+
+function canAct(state, playerIndex) {
+  const player = state.players[playerIndex];
+  return Boolean(player && !player.folded && !player.allIn && player.stack > 0 && player.hole.length > 0);
+}
+
+function nextIndex(state, fromIndex, predicate) {
+  const count = state.players.length;
+  for (let step = 1; step <= count; step++) {
+    const index = (fromIndex + step) % count;
+    if (predicate(index)) return index;
+  }
+  return null;
+}
+
+function nextAlive(state, fromIndex) {
+  return nextIndex(state, fromIndex, (index) => state.players[index].stack > 0);
+}
+
+function needsAction(state, playerIndex) {
+  const player = state.players[playerIndex];
+  return canAct(state, playerIndex) &&
+    (!state.acted[playerIndex] || player.bet < state.currentBet);
+}
+
+function nextActor(state, fromIndex) {
+  return nextIndex(state, fromIndex, (index) => needsAction(state, index));
+}
+
 export function startHand(state) {
-  if (state.matchWinner !== null && state.matchWinner !== undefined) {
+  if (state.gameOver || (state.matchWinner !== null && state.matchWinner !== undefined)) {
     throw new Error('Match is over; reset stacks to start a new match');
   }
-  if (state.players.some((player) => player.stack <= 0)) {
-    state.matchWinner = state.players[0].stack > 0 ? 0 : 1;
+  const alive = aliveIndices(state);
+  if (alive.length <= 1) {
+    state.matchWinner = alive[0] ?? null;
+    state.gameOver = true;
+    state.tournamentAdvance = false;
     state.street = 'complete';
     state.actorIndex = null;
-    state.message = `${state.players[state.matchWinner].name} wins the match.`;
+    state.message = state.matchWinner === null
+      ? 'Game over.'
+      : `${state.players[state.matchWinner].name} wins the match.`;
     return state;
   }
+  if (state.players[0].stack <= 0) {
+    state.gameOver = true;
+    state.tournamentAdvance = false;
+    state.matchWinner = chipLeader(state);
+    state.street = 'complete';
+    state.actorIndex = null;
+    state.message = 'You are eliminated. Game over.';
+    return state;
+  }
+
+  state.blindLevel = state.mode === 'tournament'
+    ? Math.max(0, (state.initialPlayerCount ?? state.players.length) - alive.length)
+    : 0;
+  const blindMultiplier = 2 ** state.blindLevel;
+  state.smallBlind = (state.baseSmallBlind ?? state.smallBlind) * blindMultiplier;
+  state.bigBlind = (state.baseBigBlind ?? state.bigBlind) * blindMultiplier;
+
   for (const player of state.players) {
+    const eliminated = player.stack <= 0;
     player.hole = [];
     player.bet = 0;
     player.totalBet = 0;
-    player.folded = false;
+    player.folded = eliminated;
     player.allIn = false;
-    player.lastAction = '';
+    player.lastAction = eliminated ? 'Eliminated' : '';
   }
 
   state.handNumber += 1;
-  state.dealerIndex = 1 - state.dealerIndex;
+  state.dealerIndex = nextAlive(state, state.dealerIndex);
   state.street = 'preflop';
   state.board = [];
   state.result = null;
   state.runoutNext = null;
   state.currentBet = 0;
   state.minRaise = state.bigBlind;
-  state.acted = [false, false];
-  state.actedSinceFullRaise = [false, false];
+  state.acted = Array(state.players.length).fill(false);
+  state.actedSinceFullRaise = Array(state.players.length).fill(false);
 
   const rng = createRng(state.rngState);
   const deck = shuffle(fullDeck(), rng);
   state.rngState = rng.state;
 
   const dealer = state.dealerIndex;
-  const other = 1 - dealer;
-  // Deal order heads-up: big blind first, dealer/small blind second, repeat.
-  state.players[other].hole.push(deck.pop());
-  state.players[dealer].hole.push(deck.pop());
-  state.players[other].hole.push(deck.pop());
-  state.players[dealer].hole.push(deck.pop());
+  // Deal two rounds to alive players only, starting left of the dealer.
+  let dealSeat = dealer;
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < alive.length; i++) {
+      dealSeat = nextAlive(state, dealSeat);
+      state.players[dealSeat].hole.push(deck.pop());
+    }
+  }
   state.deck = deck;
 
-  postBlind(state, dealer, state.smallBlind, 'small blind');
-  postBlind(state, other, state.bigBlind, 'big blind');
-  state.currentBet = Math.max(state.players[0].bet, state.players[1].bet);
-  state.actorIndex = dealer; // dealer/small blind acts first preflop heads-up
-  state.message = `Hand ${state.handNumber}. ${state.players[dealer].name} is dealer/small blind.`;
+  let smallBlindIndex;
+  let bigBlindIndex;
+  let firstActor;
+  if (alive.length === 2) {
+    smallBlindIndex = dealer;
+    bigBlindIndex = nextAlive(state, dealer);
+    firstActor = dealer;
+  } else {
+    smallBlindIndex = nextAlive(state, dealer);
+    bigBlindIndex = nextAlive(state, smallBlindIndex);
+    firstActor = nextAlive(state, bigBlindIndex);
+  }
+  postBlind(state, smallBlindIndex, state.smallBlind, 'small blind');
+  postBlind(state, bigBlindIndex, state.bigBlind, 'big blind');
+  state.currentBet = Math.max(...state.players.map((p) => p.bet));
+
+  if (bettingRoundComplete(state)) {
+    advanceStreet(state);
+  } else {
+    state.actorIndex = needsAction(state, firstActor)
+      ? firstActor
+      : nextActor(state, firstActor);
+    state.message = alive.length === 2
+      ? `Hand ${state.handNumber}. ${state.players[dealer].name} is dealer/small blind.`
+      : `Hand ${state.handNumber}. ${state.players[dealer].name} is dealer. ${state.players[state.actorIndex].name} to act.`;
+  }
   return state;
+}
+
+function chipLeader(state) {
+  let leader = null;
+  for (const player of state.players) {
+    if (leader === null || player.stack > state.players[leader].stack) leader = player.id;
+  }
+  return leader;
 }
 
 function postBlind(state, playerIndex, amount, label) {
@@ -148,9 +256,9 @@ function log(state, playerIndex, action, amount, text) {
 }
 
 export function legalActions(state, playerIndex) {
-  if (state.street === 'complete' || state.actorIndex !== playerIndex) return [];
+  if (state.street === 'complete' || state.street === 'runout' || state.actorIndex !== playerIndex) return [];
   const player = state.players[playerIndex];
-  const opponent = state.players[1 - playerIndex];
+  if (!canAct(state, playerIndex)) return [];
   const call = toCall(state, playerIndex);
   const actions = [];
 
@@ -162,9 +270,13 @@ export function legalActions(state, playerIndex) {
   }
 
   const maxRaiseTo = player.bet + player.stack;
-  const facingShortAllIn =
-    opponent.allIn && state.currentBet > 0 && state.actedSinceFullRaise[playerIndex];
-  if (!opponent.allIn && !facingShortAllIn && maxRaiseTo > state.currentBet) {
+  const opponentCanAct = state.players.some(
+    (p) => p.id !== playerIndex && canAct(state, p.id),
+  );
+  // A short all-in does not reopen betting for a player who already acted
+  // since the last full raise.
+  const bettingReopened = !state.actedSinceFullRaise[playerIndex];
+  if (opponentCanAct && bettingReopened && maxRaiseTo > state.currentBet) {
     actions.push({
       type: 'raise',
       minRaiseTo: Math.min(state.currentBet + state.minRaise, maxRaiseTo),
@@ -208,6 +320,12 @@ export function resetStacks(state) {
   state.actorIndex = null;
   state.result = null;
   state.matchWinner = null;
+  state.tournamentAdvance = false;
+  state.gameOver = false;
+  state.blindLevel = 0;
+  state.smallBlind = state.baseSmallBlind ?? state.smallBlind;
+  state.bigBlind = state.baseBigBlind ?? state.bigBlind;
+  state.minRaise = state.bigBlind;
   state.runoutNext = null;
   for (const player of state.players) {
     player.stack = state.startingStack;
@@ -223,7 +341,7 @@ export function resetStacks(state) {
 }
 
 export function rebuyPlayer(state, playerIndex) {
-  if (state.street !== 'complete' || state.matchWinner !== null) return false;
+  if (state.street !== 'complete' || state.matchWinner !== null || state.gameOver) return false;
   const player = state.players[playerIndex];
   if (player.stack >= state.startingStack) return false;
   player.stack = state.startingStack;
@@ -233,22 +351,24 @@ export function rebuyPlayer(state, playerIndex) {
 
 export function applyAction(state, playerIndex, action) {
   if (state.street === 'complete') throw new Error('Hand is complete');
+  if (state.street === 'runout') throw new Error('Hand is in all-in runout');
   if (state.actorIndex !== playerIndex) throw new Error('Not this player\'s turn');
   const player = state.players[playerIndex];
-  const opponentIndex = 1 - playerIndex;
-  const opponent = state.players[opponentIndex];
   const call = toCall(state, playerIndex);
 
   if (action.type === 'fold') {
     if (call <= 0) throw new Error('Cannot fold when checking is free');
     player.folded = true;
     player.lastAction = 'Fold';
+    state.acted[playerIndex] = true;
+    state.actedSinceFullRaise[playerIndex] = true;
     log(state, playerIndex, 'fold', 0, `${player.name} folds.`);
-    settle(state, [opponentIndex], 'fold');
-    return state;
-  }
-
-  if (action.type === 'check') {
+    const remaining = nonFoldedIndices(state);
+    if (remaining.length === 1) {
+      settle(state, remaining, 'fold');
+      return state;
+    }
+  } else if (action.type === 'check') {
     if (call !== 0) throw new Error('Cannot check facing a bet');
     player.lastAction = 'Check';
     state.acted[playerIndex] = true;
@@ -279,7 +399,7 @@ export function applyAction(state, playerIndex, action) {
     const isFullRaise = raiseSize >= state.minRaise;
     if (isFullRaise) {
       state.minRaise = raiseSize;
-      state.actedSinceFullRaise = [false, false];
+      state.actedSinceFullRaise = Array(state.players.length).fill(false);
     }
     state.currentBet = raiseTo;
     player.lastAction = player.allIn
@@ -287,7 +407,7 @@ export function applyAction(state, playerIndex, action) {
       : previousBet === 0
         ? `Bet ${raiseTo}`
         : `Raise to ${raiseTo}`;
-    state.acted = [false, false];
+    state.acted = Array(state.players.length).fill(false);
     state.acted[playerIndex] = true;
     state.actedSinceFullRaise[playerIndex] = true;
     log(
@@ -304,8 +424,12 @@ export function applyAction(state, playerIndex, action) {
   if (bettingRoundComplete(state)) {
     advanceStreet(state);
   } else {
-    state.actorIndex = opponentIndex;
-    state.message = `${opponent.name} to act.`;
+    state.actorIndex = nextActor(state, playerIndex);
+    if (state.actorIndex === null) {
+      advanceStreet(state);
+    } else {
+      state.message = `${state.players[state.actorIndex].name} to act.`;
+    }
   }
   return state;
 }
@@ -318,13 +442,22 @@ function moveChips(player, amount) {
 }
 
 function bettingRoundComplete(state) {
-  const [a, b] = state.players;
-  if (!state.acted[0] || !state.acted[1]) return false;
-  return a.bet === b.bet || a.allIn || b.allIn;
+  const active = nonFoldedIndices(state);
+  if (active.length <= 1) return true;
+  return active.every((index) => {
+    const player = state.players[index];
+    return player.allIn || (state.acted[index] && player.bet === state.currentBet);
+  });
 }
 
 function advanceStreet(state) {
-  const someoneAllIn = state.players.some((p) => p.allIn);
+  const active = nonFoldedIndices(state);
+  if (active.length === 1) {
+    settle(state, active, 'fold');
+    return;
+  }
+  const canActCount = active.filter((index) => canAct(state, index)).length;
+  const someoneAllIn = active.some((index) => state.players[index].allIn);
   if (state.street === 'river') {
     if (someoneAllIn) {
       state.street = 'runout';
@@ -338,7 +471,7 @@ function advanceStreet(state) {
   }
 
   const nextStreet = STREETS[STREETS.indexOf(state.street) + 1];
-  if (someoneAllIn) {
+  if (canActCount <= 1) {
     state.street = 'runout';
     state.runoutNext = nextStreet;
     state.actorIndex = null;
@@ -347,7 +480,7 @@ function advanceStreet(state) {
   }
 
   dealStreet(state, nextStreet);
-  state.actorIndex = 1 - state.dealerIndex; // big blind acts first postflop heads-up
+  state.actorIndex = nextIndex(state, state.dealerIndex, (index) => canAct(state, index));
   state.message = `${capitalize(nextStreet)}: ${formatCards(state.board)}. ${state.players[state.actorIndex].name} to act.`;
 }
 
@@ -357,12 +490,13 @@ function dealStreet(state, nextStreet) {
   if (nextStreet === 'turn' || nextStreet === 'river') state.board.push(state.deck.pop());
   for (const player of state.players) {
     player.bet = 0;
-    player.lastAction = player.allIn ? 'All-in' : '';
+    if (player.folded) player.lastAction = player.hole.length ? 'Fold' : 'Eliminated';
+    else player.lastAction = player.allIn ? 'All-in' : '';
   }
   state.currentBet = 0;
   state.minRaise = state.bigBlind;
-  state.acted = [false, false];
-  state.actedSinceFullRaise = [false, false];
+  state.acted = Array(state.players.length).fill(false);
+  state.actedSinceFullRaise = Array(state.players.length).fill(false);
   log(state, null, 'street', 0, `${capitalize(nextStreet)} dealt.`);
 }
 
@@ -397,42 +531,92 @@ export function finishRunout(state) {
 
 function showdown(state) {
   while (state.board.length < 5) state.board.push(state.deck.pop());
-  const evaluations = state.players.map((p) => evaluateHand([...p.hole, ...state.board]));
-  const best = Math.max(evaluations[0].score, evaluations[1].score);
-  const winners = evaluations
-    .map((evaluation, index) => (evaluation.score === best ? index : -1))
-    .filter((index) => index >= 0);
-  settle(state, winners, 'showdown', evaluations);
+  const evaluations = state.players.map((player) =>
+    !player.folded && player.hole.length > 0
+      ? evaluateHand([...player.hole, ...state.board])
+      : null,
+  );
+  settle(state, null, 'showdown', evaluations);
 }
 
-function settle(state, winners, type, evaluations = null) {
-  const totals = state.players.map((p) => p.totalBet);
-  const matched = Math.min(totals[0], totals[1]);
-  const excess = Math.abs(totals[0] - totals[1]);
-  const excessPlayer = totals[0] > totals[1] ? 0 : 1;
-  if (excess > 0) state.players[excessPlayer].stack += excess;
+function settle(state, foldWinners, type, evaluations = null) {
+  const levels = [...new Set(state.players.map((p) => p.totalBet).filter((n) => n > 0))]
+    .sort((a, b) => a - b);
+  let previousLevel = 0;
+  let pot = 0;
+  let returned = 0;
+  const winnersSet = new Set();
 
-  const pot = matched * 2;
-  const share = Math.floor(pot / winners.length);
-  for (const winner of winners) state.players[winner].stack += share;
+  for (const level of levels) {
+    const contributors = state.players.filter((p) => p.totalBet >= level);
+    const amount = (level - previousLevel) * contributors.length;
+    previousLevel = level;
+    if (amount <= 0) continue;
 
-  const handNames = evaluations ? evaluations.map((e) => e.name) : null;
+    if (contributors.length === 1) {
+      // Sole contributor at this level: uncalled excess is returned, even
+      // if that player later folded to a smaller matched amount.
+      contributors[0].stack += amount;
+      returned += amount;
+      continue;
+    }
+
+    const eligible = contributors.filter((p) => !p.folded && p.hole.length > 0);
+    if (eligible.length === 0) {
+      // Dead money with no eligible winner at this level is returned
+      // proportionally to its contributors rather than disappearing.
+      const share = Math.floor(amount / contributors.length);
+      let remainder = amount - share * contributors.length;
+      for (const contributor of contributors) {
+        contributor.stack += share + (remainder-- > 0 ? 1 : 0);
+      }
+      returned += amount;
+      continue;
+    }
+
+    let potWinners;
+    if (type === 'fold') {
+      potWinners = eligible.filter((p) => foldWinners.includes(p.id));
+    } else {
+      const best = Math.max(...eligible.map((p) => evaluations[p.id].score));
+      potWinners = eligible.filter((p) => evaluations[p.id].score === best);
+    }
+    if (potWinners.length === 0) potWinners = eligible;
+
+    pot += amount;
+    const share = Math.floor(amount / potWinners.length);
+    let remainder = amount - share * potWinners.length;
+    // Odd chips go to the first winner(s) after the dealer.
+    const orderedWinners = [...potWinners].sort((a, b) => {
+      const distance = (p) => (p.id - state.dealerIndex + state.players.length) % state.players.length;
+      return distance(a) - distance(b);
+    });
+    for (const winner of orderedWinners) {
+      winner.stack += share + (remainder-- > 0 ? 1 : 0);
+      winnersSet.add(winner.id);
+    }
+  }
+
+  const winners = [...winnersSet].sort((a, b) => a - b);
+  const handNames = state.players.map((player) =>
+    evaluations && evaluations[player.id] ? evaluations[player.id].name : null,
+  );
   let description;
   if (type === 'fold') {
     description = `${state.players[winners[0]].name} wins ${pot} by fold.`;
-  } else if (winners.length === 2) {
-    description = `Split pot ${pot}. Both have ${handNames[0]}.`;
+  } else if (winners.length > 1) {
+    const names = winners.map((index) => state.players[index].name).join(' and ');
+    description = `Split pot ${pot}. ${names} win with ${handNames[winners[0]]}.`;
   } else {
-    const loser = 1 - winners[0];
-    description = `${state.players[winners[0]].name} wins ${pot} with ${handNames[winners[0]]} vs ${handNames[loser]}.`;
+    description = `${state.players[winners[0]].name} wins ${pot} with ${handNames[winners[0]]}.`;
   }
-  if (excess > 0) description += ` ${excess} uncalled returned.`;
+  if (returned > 0) description += ` ${returned} uncalled returned.`;
 
   state.result = {
     type,
     winners,
     pot,
-    returned: excess,
+    returned,
     handNames,
     description,
   };
@@ -440,11 +624,31 @@ function settle(state, winners, type, evaluations = null) {
   state.actorIndex = null;
   state.currentBet = 0;
   state.runoutNext = null;
-  if (state.players[0].stack <= 0 || state.players[1].stack <= 0) {
-    state.matchWinner = state.players[0].stack > 0 ? 0 : 1;
-    description += ` ${state.players[state.matchWinner].name} wins the match — ${state.players[1 - state.matchWinner].name} is busted.`;
-    state.result.description = description;
+
+  const alive = aliveIndices(state);
+  state.tournamentAdvance = false;
+  if (state.players[0].stack <= 0) {
+    state.gameOver = true;
+    state.matchWinner = alive.length === 1 ? alive[0] : chipLeader(state);
+    description += ' You are eliminated. Game over.';
+  } else if (alive.length === 1) {
+    state.matchWinner = alive[0];
+    if (state.mode === 'tournament' && alive[0] === 0 && state.tournamentStage < 3) {
+      state.tournamentAdvance = true;
+      state.gameOver = false;
+      description += ` You win tournament stage ${state.tournamentStage} and advance.`;
+    } else if (state.mode === 'tournament' && alive[0] === 0) {
+      state.gameOver = true;
+      description += ' You win the tournament.';
+    } else {
+      state.gameOver = true;
+      description += ` ${state.players[alive[0]].name} wins the match.`;
+    }
+  } else {
+    state.matchWinner = null;
+    state.gameOver = false;
   }
+  state.result.description = description;
   state.message = description;
   log(state, null, 'result', pot, description);
 }
@@ -453,20 +657,47 @@ function settle(state, winners, type, evaluations = null) {
 // It deliberately excludes the opponent's hole cards and the undealt deck.
 export function viewForPlayer(state, playerIndex) {
   const player = state.players[playerIndex];
-  const opponent = state.players[1 - playerIndex];
+  const opponents = state.players
+    .filter((p) => p.id !== playerIndex)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      isAI: p.isAI,
+      stack: p.stack,
+      bet: p.bet,
+      totalBet: p.totalBet,
+      folded: p.folded,
+      allIn: p.allIn,
+      lastAction: p.lastAction,
+    }));
+  const activeOpponents = opponents.filter((p) => !p.folded).length;
+  const alive = aliveIndices(state);
+  const dealerPosition = alive.indexOf(state.dealerIndex);
+  const playerPosition = alive.indexOf(playerIndex);
+  const positionFromDealer = dealerPosition >= 0 && playerPosition >= 0
+    ? (playerPosition - dealerPosition + alive.length) % alive.length
+    : null;
+  const inPosition = playerIndex === state.dealerIndex ||
+    (alive.length >= 4 && positionFromDealer === alive.length - 1);
   return {
     playerIndex,
+    playerCount: state.players.length,
+    mode: state.mode,
+    tournamentStage: state.tournamentStage,
+    blindLevel: state.blindLevel,
     dealerIndex: state.dealerIndex,
-    inPosition: playerIndex === state.dealerIndex, // heads-up dealer is in position postflop
+    inPosition,
     street: state.street,
     board: [...state.board],
     hole: [...player.hole],
     stack: player.stack,
-    opponentStack: opponent.stack,
+    opponentStack: opponents.length ? Math.max(...opponents.map((p) => p.stack)) : 0,
     bet: player.bet,
-    opponentBet: opponent.bet,
+    opponentBet: opponents.length ? Math.max(...opponents.map((p) => p.bet)) : 0,
     totalBet: player.totalBet,
-    opponentTotalBet: opponent.totalBet,
+    opponentTotalBet: opponents.length ? Math.max(...opponents.map((p) => p.totalBet)) : 0,
+    opponents,
+    activeOpponents,
     pot: potSize(state),
     currentBet: state.currentBet,
     minRaise: state.minRaise,

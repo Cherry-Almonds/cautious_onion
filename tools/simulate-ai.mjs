@@ -1,5 +1,5 @@
 // Usage:
-//   node tools/simulate-ai.mjs [hands] [difficultyA] [difficultyB|calling-station|tight-passive|random] [seed]
+//   node tools/simulate-ai.mjs [hands] [difficultyA] [difficultyB|calling-station|tight-passive|random] [seed] [playerCount]
 // Examples:
 //   node tools/simulate-ai.mjs 200 normal normal
 //   node tools/simulate-ai.mjs 200 hard calling-station
@@ -16,9 +16,10 @@ const hands = Number(process.argv[2] || 100);
 const kindA = process.argv[3] || 'normal';
 const kindB = process.argv[4] || 'normal';
 const seed = Number(process.argv[5] || 20261224);
+const playerCount = Math.min(6, Math.max(2, Number(process.argv[6] || 2)));
 const baselines = new Set(['calling-station', 'tight-passive', 'random']);
 
-const state = createGame({ seed });
+const state = createGame({ seed, playerCount });
 const rng = createRng(seed ^ 0x9e3779b9);
 let netA = 0;
 let showdowns = 0;
@@ -48,6 +49,6 @@ for (let hand = 0; hand < hands; hand++) {
 
 const bbPer100 = (netA / state.bigBlind / hands) * 100;
 console.log(
-  `hands=${hands} A=${kindA} B=${kindB} seed=${seed} netA=${netA} chips ` +
+  `hands=${hands} players=${playerCount} A=${kindA} B=${kindB} seed=${seed} netA=${netA} chips ` +
   `bb/100=${bbPer100.toFixed(1)} showdowns=${showdowns} folds=${folds}`,
 );
