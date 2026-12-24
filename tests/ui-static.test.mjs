@@ -106,9 +106,9 @@ test('player bars are compact centered pills with side seats level', () => {
 test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () => {
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
-  assert.match(main, /state\.result\?\.type === 'showdown' \? 4300 : 1900/);
-  assert.match(html, /styles\.css\?v=0\.5\.1/);
-  assert.match(html, /js\/main\.js\?v=0\.5\.1/);
+  assert.match(main, /speedDelays\(\)\.showdown/);
+  assert.match(html, /styles\.css\?v=0\.6\.0/);
+  assert.match(html, /js\/main\.js\?v=0\.6\.0/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -133,4 +133,15 @@ test('folded cards muck, buttons above raise slider, action banner tracks player
   assert.match(main, /renderLastAction/);
   assert.match(css, /\.folded-seat/);
   assert.match(css, /\.hole-cards\.mucked \.card/);
+});
+
+
+test('celestial/western themes, speed setting, tournament difficulty', () => {
+  assert.match(html, /value="celestial"/);
+  assert.match(html, /value="western"/);
+  assert.match(html, /id="speed"/);
+  assert.match(main, /SPEED_DELAYS/);
+  assert.match(main, /effectiveDifficulty/);
+  assert.match(css, /data-theme="celestial"/);
+  assert.match(css, /data-theme="western"/);
 });

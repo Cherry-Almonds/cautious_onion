@@ -153,7 +153,8 @@ export function startHand(state) {
   }
 
   state.blindLevel = state.mode === 'tournament'
-    ? Math.max(0, (state.initialPlayerCount ?? state.players.length) - alive.length)
+    ? Math.min(6, Math.max(0, (state.initialPlayerCount ?? state.players.length) - alive.length)
+      + Math.floor((state.handNumber || 0) / 6))
     : 0;
   const blindMultiplier = 2 ** state.blindLevel;
   state.smallBlind = (state.baseSmallBlind ?? state.smallBlind) * blindMultiplier;

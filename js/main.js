@@ -22,7 +22,7 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'speed', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -46,6 +46,7 @@ let settings = loadJson(SETTINGS_KEY, {
   difficulty: 'normal',
   theme: 'classic',
   aiCount: 1,
+  speed: 'normal',
   mode: 'match',
   training: false,
   fourColor: false,
@@ -55,7 +56,7 @@ let settings = loadJson(SETTINGS_KEY, {
   largeText: false,
   highContrast: false,
 });
-if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian'].includes(settings.theme)) {
+if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western'].includes(settings.theme)) {
   settings.theme = 'classic';
 }
 if (!settings.autoDealMigrated) {
@@ -85,6 +86,7 @@ els.difficulty.value = settings.difficulty;
 if (els.theme) els.theme.value = settings.theme;
 if (els['ai-count']) els['ai-count'].value = String(settings.aiCount);
 if (els.mode) els.mode.value = settings.mode;
+if (els.speed) els.speed.value = settings.speed;
 els.training.checked = settings.training;
 els['four-color'].checked = settings.fourColor;
 els.sound.checked = settings.sound;
@@ -229,6 +231,22 @@ function lockInputBriefly() {
   inputLockedUntil = Date.now() + 350;
   if (unlockTimer) clearTimeout(unlockTimer);
   unlockTimer = setTimeout(render, 370);
+}
+
+const SPEED_DELAYS = {
+  slow: { ai: 1700, showdown: 6800, fold: 2800, runout: 1250 },
+  normal: { ai: 1150, showdown: 5400, fold: 2200, runout: 1000 },
+  fast: { ai: 550, showdown: 3800, fold: 1400, runout: 650 },
+};
+
+function speedDelays() {
+  if (state.mode === 'tournament') return SPEED_DELAYS.fast;
+  return SPEED_DELAYS[settings.speed] || SPEED_DELAYS.normal;
+}
+
+function effectiveDifficulty() {
+  if (state.mode !== 'tournament') return settings.difficulty;
+  return ['easy', 'normal', 'hard'][state.tournamentStage - 1] || 'hard';
 }
 
 function render() {
@@ -508,7 +526,7 @@ function scheduleRunout() {
     advanceRunout(state);
     playTone(state.street === 'complete' ? 660 : 523);
     afterAction();
-  }, 950);
+  }, speedDelays().runout);
 }
 
 function scheduleAutoDeal() {
@@ -519,12 +537,12 @@ function scheduleAutoDeal() {
     return;
   }
   if (state.street !== 'complete') return;
-  const delay = state.result?.type === 'showdown' ? 4300 : 1900;
+  const delay = state.result?.type === 'showdown' ? speedDelays().showdown : speedDelays().fold;
   autoDealTimer = setTimeout(startNewHand, delay);
 }
 
 function turnStatusText() {
-  const stage = state.mode === 'tournament' ? `Tournament stage ${state.tournamentStage}/3 · blinds ${state.smallBlind}/${state.bigBlind} · ` : '';
+  const stage = state.mode === 'tournament' ? `Tournament table ${state.tournamentStage}/3 · ${effectiveDifficulty()} AI · blinds ${state.smallBlind}/${state.bigBlind} · ` : '';
   if (state.tournamentAdvance) return `${stage}Stage won — advance when ready`;
   if (state.matchWinner === 0) return state.mode === 'tournament' ? 'Tournament champion' : 'You win — AI busted';
   if (state.matchWinner !== null && state.matchWinner !== undefined) return state.mode === 'tournament' ? 'Game over — knocked out' : 'AI wins — you busted';
@@ -711,7 +729,7 @@ function scheduleAi() {
     const view = viewForPlayer(state, actor); // no other hole cards, no deck
     const rng = createRng(state.aiRngState || 1);
     const decision = chooseAiAction(view, {
-      difficulty: settings.difficulty,
+      difficulty: effectiveDifficulty(),
       profile: opponentProfileForAi(),
       rng,
     });
@@ -719,7 +737,7 @@ function scheduleAi() {
     applyAction(state, actor, decision);
     playTone(decision.type === 'fold' ? 196 : 392);
     afterAction();
-  }, 1150);
+  }, speedDelays().ai);
 }
 
 function startNewHand() {
@@ -793,6 +811,10 @@ els.difficulty.addEventListener('change', () => {
 });
 if (els.theme) els.theme.addEventListener('change', () => {
   settings.theme = els.theme.value;
+  render();
+});
+if (els.speed) els.speed.addEventListener('change', () => {
+  settings.speed = els.speed.value;
   render();
 });
 if (els['ai-count']) els['ai-count'].addEventListener('change', () => {

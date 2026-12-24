@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.5.1 — action clarity**
+**v0.6.0 — themes, speed, tournament difficulty**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,9 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Celestial Nebula and Western Saloon themes
+- Slow / Normal / Fast game speed; showdown pause is longer
+- Tournament tables ascend Easy → Normal → Hard and play fast
 - Folded cards throw away and grey out; action banner/pills track each player
 - Fold/Check/Raise sit above the optional raise presets/slider
 - Tournament mode: 3 stages starting 100 / 200 / 500 chips, blinds rise as

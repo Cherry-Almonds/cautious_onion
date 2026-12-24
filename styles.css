@@ -1319,3 +1319,87 @@ body[data-theme="hawaiian"] .card.back {
 .last-action.action-raise .latest { background: rgba(180,125,20,0.9); }
 .last-action .recent { opacity: 0.72; }
 .action-arrow { opacity: 0.55; }
+
+/* v0.6.0 Celestial Nebula + Western Saloon */
+body[data-theme="celestial"] {
+  --bg: #030014;
+  --felt: #1b1040;
+  --felt-dark: #07021f;
+  --panel: #150b36;
+  --text: #f4f0ff;
+  --muted: #c4b5fd;
+  --gold: #f0abfc;
+  --primary: #7c3aed;
+  --button: #251254;
+  --card-bg: #f5f3ff;
+  --card-back: #4c1d95;
+  --rail: rgba(240,171,252,0.55);
+  --accent: #22d3ee;
+}
+body[data-theme="celestial"] {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(34,211,238,0.28), transparent 26%),
+    radial-gradient(circle at 82% 18%, rgba(217,70,239,0.30), transparent 30%),
+    radial-gradient(circle at 50% 92%, rgba(124,58,237,0.34), transparent 38%),
+    #030014;
+}
+body[data-theme="celestial"] .table {
+  background:
+    radial-gradient(circle at 24% 30%, rgba(34,211,238,0.42), transparent 27%),
+    radial-gradient(circle at 76% 24%, rgba(217,70,239,0.44), transparent 30%),
+    radial-gradient(circle at 58% 82%, rgba(251,191,36,0.28), transparent 26%),
+    radial-gradient(circle at 12% 78%, rgba(124,58,237,0.52), transparent 34%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.10) 0 1px, transparent 1px 26px),
+    linear-gradient(135deg, #12082f, #2e1065 48%, #07021f);
+  box-shadow:
+    inset 0 0 0 8px rgba(10,4,36,0.92),
+    inset 0 0 0 11px rgba(240,171,252,0.62),
+    inset 0 0 70px rgba(124,58,237,0.48),
+    0 0 42px rgba(124,58,237,0.38);
+}
+body[data-theme="celestial"] .card.back {
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95) 0 3%, transparent 5%),
+    radial-gradient(circle at 72% 62%, rgba(34,211,238,0.95) 0 6%, transparent 10%),
+    radial-gradient(circle at 48% 82%, rgba(217,70,239,0.9) 0 8%, transparent 13%),
+    conic-gradient(from 210deg, #1e1b4b, #7c3aed, #db2777, #0891b2, #1e1b4b);
+}
+
+body[data-theme="western"] {
+  --bg: #1a0f08;
+  --felt: #31572c;
+  --felt-dark: #1e3a1c;
+  --panel: #2b1a10;
+  --text: #fff3d6;
+  --muted: #d6b48c;
+  --gold: #d9a441;
+  --primary: #9b2226;
+  --button: #4a2c17;
+  --card-bg: #fff6dd;
+  --card-back: #7f1d1d;
+  --rail: rgba(101,67,33,0.95);
+  --accent: #e9c46a;
+}
+body[data-theme="western"] {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(233,196,106,0.24), transparent 34%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.20) 0 2px, transparent 2px 72px),
+    linear-gradient(180deg, #2b1a10, #120904);
+}
+body[data-theme="western"] .table {
+  background:
+    radial-gradient(ellipse at center, rgba(255,243,214,0.10), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 18px),
+    linear-gradient(180deg, #386641, #1e3a1c);
+  box-shadow:
+    inset 0 0 0 10px #5b3a1e,
+    inset 0 0 0 13px rgba(233,196,106,0.72),
+    inset 0 0 58px rgba(0,0,0,0.48),
+    0 16px 36px rgba(0,0,0,0.52);
+}
+body[data-theme="western"] .card.back {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(233,196,106,0.95) 0 12%, transparent 14%),
+    repeating-linear-gradient(45deg, rgba(255,246,221,0.20) 0 5px, transparent 5px 11px),
+    linear-gradient(135deg, #9b2226, #5b1a1a);
+}
