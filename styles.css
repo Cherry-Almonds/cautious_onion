@@ -1844,3 +1844,33 @@ body[data-card-back="gold"] .card.back { background: repeating-linear-gradient(4
 .chip-stack { font-size:11px; font-weight:800; color:#fff; border:2px dashed #fff; border-radius:999px; padding:2px 7px; box-shadow:0 3px 0 rgba(0,0,0,.35); }
 .chip-5 { background:#e8e8e8; color:#111; } .chip-25 { background:#00a85a; }
 .chip-100 { background:#151515; } .chip-500 { background:#8b3dff; }
+
+/* v0.8.1 sharp volcanic, ACTING outside */
+.table { filter: none; }
+body[data-theme="volcanic"] .table {
+  background:
+    repeating-linear-gradient(37deg, transparent 0 46px, #ff5a00 47px 50px, #ffd700 51px 52px, transparent 53px 96px),
+    repeating-linear-gradient(-24deg, transparent 0 58px, #ff3000 59px 62px, #ffb300 63px 64px, transparent 65px 118px),
+    repeating-linear-gradient(81deg, transparent 0 74px, #ff7a00 75px 77px, transparent 78px 140px),
+    #050505;
+  box-shadow: inset 0 0 0 3px #1a1a1a;
+}
+body[data-theme="volcanic"][data-felt] .table { background-color: #050505; }
+body:not([data-theme="volcanic"])[data-felt="green"] .table { background: radial-gradient(circle, #00a85a, #045c32); }
+body:not([data-theme="volcanic"])[data-felt="blue"] .table { background: radial-gradient(circle, #0077e6, #003a75); }
+body:not([data-theme="volcanic"])[data-felt="black"] .table { background: radial-gradient(circle, #2a2f36, #05070a); }
+.to-act.acting, #hero-to-act {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #ffd23f;
+  color: #111;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.player-row, .ai-seat { overflow: visible; }

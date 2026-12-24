@@ -8,7 +8,7 @@ Play money only.
 
 ## Current version
 
-**v0.8.0 — color pop, chips, sound, haptics**
+**v0.8.1 — sharp volcanic, ACTING outside**
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy
@@ -46,6 +46,7 @@ Play money only.
 - Hero bar is long and low; actions sit on the right side under the hole cards
 - Actions sit below the table; raise slider appears only when Raise is selected
 - Setting for 1-5 AI players (2-6 total seats) with dynamic AI seat bars
+- Sharp black Volcanic lava cracks, no blur; ACTING outside box
 - Card-back/felt pickers, chip stacks 5/25/100/500, sound pack + volume, haptics
 - Color pop on all themes; Volcanic incandescent lava/embers
 - Transitions animate once: no deal/fold replay on refresh or later actions

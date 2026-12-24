@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.8\.0/);
-  assert.match(html, /js\/main\.js\?v=0\.8\.0/);
+  assert.match(html, /styles\.css\?v=0\.8\.1/);
+  assert.match(html, /js\/main\.js\?v=0\.8\.1/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -229,4 +229,11 @@ test('color pop chips sound haptics', () => {
   assert.match(html, /id="volume"/);
   assert.match(main, /renderChipStacks/);
   assert.match(css, /incandescent|255,220,0/);
+});
+
+
+test('sharp volcanic acting outside', () => {
+  assert.match(css, /repeating-linear-gradient\(37deg/);
+  assert.match(css, /\.table \{ filter: none; \}/);
+  assert.match(main, /restoredRenderDone/);
 });

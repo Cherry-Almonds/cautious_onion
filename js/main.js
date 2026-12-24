@@ -84,6 +84,7 @@ let dealAnimationPending = false;
 let foldAnimatedKeys = new Set(state.players.filter((p) => p.folded).map((p) => `${state.handNumber}:${p.id}`));
 let runoutTimer = null;
 let lastActionKeys = {};
+let restoredRenderDone = false;
 let lastBetAmounts = {};
 let awardAnimationHand = state.handNumber;
 let confettiHand = state.handNumber;
@@ -342,6 +343,7 @@ function render() {
   save();
   for (const id of folders) foldAnimatedKeys.add(`${state.handNumber}:${id}`);
   dealAnimationPending = false;
+  restoredRenderDone = true;
   scheduleAi();
   scheduleRunout();
   scheduleAutoDeal();
@@ -485,7 +487,7 @@ function renderActionPill(playerIndex, pill) {
   pill.textContent = isAllIn ? `ALL-IN ${player.bet || entry.amount}` : labels[entry.action];
   pill.className = `action-pill action-${isAllIn ? 'allin' : entry.action}`;
   const key = `${state.handNumber}:${state.history.length}:${entry.action}:${entry.amount}`;
-  if (lastActionKeys[playerIndex] !== key) {
+  if (restoredRenderDone && lastActionKeys[playerIndex] !== key) {
     pill.classList.add('pop');
     lastActionKeys[playerIndex] = key;
   }
@@ -1068,6 +1070,7 @@ function renderChipStacks(amount) {
     rest -= count * value;
     if (count) parts.push(`<span class="chip-stack chip-${value}">${value}×${count}</span>`);
   }
+  if (rest > 0) parts.push(`<span class="chip-stack chip-5">+${rest}</span>`);
   els['chip-stacks'].innerHTML = parts.join('');
 }
 
