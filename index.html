@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
+  <title>Heads-Up Hold'em</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>Heads-Up Hold'em</h1>
+        <p class="subtitle">Texas Hold'em vs AI · play money · offline</p>
+      </div>
+      <span class="version" id="version">v0.1.0</span>
+    </header>
+
+    <section class="controls" aria-label="Game controls">
+      <label>
+        AI difficulty
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="normal" selected>Normal</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+      <label class="check-label">
+        <input type="checkbox" id="training">
+        Training odds
+      </label>
+      <button id="new-session" type="button" class="secondary">New session</button>
+    </section>
+
+    <section class="table" aria-label="Poker table">
+      <div class="player opponent">
+        <div class="player-head">
+          <span id="ai-name">AI</span>
+          <span class="badge" id="ai-dealer" hidden>Dealer / SB</span>
+          <span class="stack" id="ai-stack"></span>
+        </div>
+        <div class="cards" id="ai-cards"></div>
+        <div class="bet-line" id="ai-bet"></div>
+      </div>
+
+      <div class="center">
+        <div class="pot" id="pot">Pot 0</div>
+        <div class="board" id="board"></div>
+        <div class="message" id="message" aria-live="polite"></div>
+        <div class="training" id="training-panel" hidden></div>
+      </div>
+
+      <div class="player hero">
+        <div class="bet-line" id="hero-bet"></div>
+        <div class="cards" id="hero-cards"></div>
+        <div class="player-head">
+          <span>You</span>
+          <span class="badge" id="hero-dealer" hidden>Dealer / SB</span>
+          <span class="stack" id="hero-stack"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions" aria-label="Actions">
+      <div class="action-buttons" id="action-buttons"></div>
+      <div class="raise-controls" id="raise-controls" hidden>
+        <div class="preset-row">
+          <button type="button" data-preset="0.33">1/3 pot</button>
+          <button type="button" data-preset="0.66">2/3 pot</button>
+          <button type="button" data-preset="1">Pot</button>
+          <button type="button" data-preset="allin">All-in</button>
+        </div>
+        <label class="slider-label">
+          Raise to <strong id="raise-amount"></strong>
+          <input type="range" id="raise-slider" step="5">
+        </label>
+        <button type="button" id="raise-button" class="primary">Raise</button>
+      </div>
+      <button type="button" id="new-hand" class="primary wide">New hand</button>
+    </section>
+
+    <section class="panel">
+      <h2>Session</h2>
+      <div id="session-stats" class="stats"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Hand log</h2>
+      <ol id="history" class="history"></ol>
+    </section>
+
+    <footer>
+      Blinds 5/10 · stacks reset/rebuy at 1,000 · AI never sees your hole cards.
+    </footer>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

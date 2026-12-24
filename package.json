@@ -1,0 +1,1 @@
+{"name":"heads-up-holdem","private":true,"scripts":{"simulate":"node tools/simulate-ai.mjs","test":"node --test tests/*.test.mjs"},"type":"module","version":"0.1.0"}
