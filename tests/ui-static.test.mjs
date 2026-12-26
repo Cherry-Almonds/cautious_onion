@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.1/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.1/);
+  assert.match(html, /styles\.css\?v=0\.9\.2/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.2/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -257,7 +257,7 @@ test("v0.8.5 avatar left actions right card gap dynamic call", () => {
   assert.match(css, /v0\.8\.5 avatar left/);
   assert.match(css, /min-aspect-ratio: 4\/3/);
   assert.match(css, /\.card \.corner \{ line-height: 1\.18; \}/);
-  assert.match(main, /summary\.canCheck \? 'Check' : `Call \$\{summary\.callAmount\}`/);
+  assert.match(main, /summary\.canCheck \|\| summary\.callAmount <= 0 \? 'Check' : `Call \$\{summary\.callAmount\}`/);
 });
 
 test("v0.8.6 raise panel above fixed actions", () => {
@@ -318,5 +318,15 @@ test("v0.9.1 desktop seats random theme toggle", () => {
   assert.match(js, /randomTheme: false/);
   assert.match(js, /if \(settings\.randomTheme\)/);
   assert.match(css, /data-count="5"[^}]*nth-child\(3\)[^}]*left: 50%/s);
-  assert.match(html, /v0\.9\.1/);
+  assert.match(css, /v0\.9\.1 desktop/);
+});
+
+test("v0.9.2 landscape fold box call label", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(css, /backdrop-filter: none !important/);
+  assert.match(css, /\.folded-seat[^}]*filter: none !important/s);
+  assert.match(js, /summary\.callAmount <= 0 \? 'Check'/);
+  assert.match(html, /v0\.9\.2/);
 });

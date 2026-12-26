@@ -2104,3 +2104,19 @@ body[data-theme="volcanic"] .table {
 @media (min-width: 700px) {
   .actions { width: min(540px, 52vw) !important; margin-left: auto !important; margin-right: 0 !important; }
 }
+
+/* v0.9.2 landscape no grey fold box */
+.ai-seat, .player.hero { backdrop-filter: none !important; filter: none !important; }
+.folded-seat, .ai-seat.eliminated { filter: none !important; opacity: 1 !important; background: transparent !important; }
+.folded-seat .avatar, .folded-seat .player-info, .ai-seat.eliminated .avatar, .ai-seat.eliminated .player-info { opacity: .55; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .table { height: calc(100dvh - 76px); }
+  .center { top: 55%; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(1) { bottom: 4%; left: 2%; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(2) { top: 4%; left: 5%; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(3) { top: 0; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(4) { top: 4%; right: 5%; }
+  #ai-seats[data-count="5"] .ai-seat:nth-child(5) { bottom: 4%; right: 2%; }
+  .actions { margin-top: 2px; }
+  .action-buttons button { min-height: 42px; }
+}

@@ -650,7 +650,7 @@ function renderActions() {
 
   const checkCall = els['check-call-button'];
   checkCall.disabled = !heroTurn || (!summary.canCheck && summary.callAmount <= 0);
-  checkCall.textContent = summary.canCheck ? 'Check' : `Call ${summary.callAmount}`;
+  checkCall.textContent = summary.canCheck || summary.callAmount <= 0 ? 'Check' : `Call ${summary.callAmount}`;
   checkCall.classList.toggle(
     'danger',
     summary.callAmount > 0 && summary.callAmount >= state.players[0].stack,
