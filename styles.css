@@ -2007,3 +2007,43 @@ body[data-theme="volcanic"] .table {
 @media (max-aspect-ratio: 4/3) {
   .actions .raise-controls { left: 12px; right: 12px; width: auto; }
 }
+
+/* v0.8.8 clean seats no boxes label once */
+.ai-seat, .player.hero {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; overflow: visible;
+}
+.ai-seat { width: 120px; }
+.player.hero { width: 150px; }
+.player-row {
+  display: flex !important; flex-direction: column; align-items: center; gap: 3px;
+  width: 100% !important; min-height: 0 !important; padding: 0 !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+.avatar-column { display: contents; }
+.hole-wrap { order: 1; margin: 0 !important; align-self: center; }
+.avatar-wrap { order: 2; position: relative; display: grid; place-items: center; }
+.player-info {
+  order: 3; position: static !important; left: auto !important; top: auto !important;
+  min-width: 0 !important; text-align: center; pointer-events: auto;
+}
+.action-pill { order: 4; position: static !important; margin: 0 !important; }
+.player-head { display: none !important; }
+.player-info .stack {
+  display: inline-block; min-width: 64px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.28); color: #fff;
+}
+.hole-cards { justify-content: center !important; min-height: 0 !important; gap: 4px; }
+.avatar { width: 52px; height: 52px; flex-basis: 52px; font-size: .78rem; }
+.ai-seat .avatar { width: 46px; height: 46px; flex-basis: 46px; }
+.player.hero .hole-cards .card { width: 44px; height: 62px; }
+.ai-seat .hole-cards .card { width: 34px; height: 48px; }
+.badge { position: absolute; top: -8px; right: -8px; }
+@media (max-width: 680px) {
+  .ai-seat { width: 96px; }
+  .player.hero { width: 128px; }
+  .avatar { width: 46px; height: 46px; flex-basis: 46px; }
+  .ai-seat .avatar { width: 40px; height: 40px; flex-basis: 40px; }
+  .player.hero .hole-cards .card { width: 38px; height: 54px; }
+  .ai-seat .hole-cards .card { width: 28px; height: 40px; }
+}

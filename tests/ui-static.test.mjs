@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.8\.7/);
-  assert.match(html, /js\/main\.js\?v=0\.8\.7/);
+  assert.match(html, /styles\.css\?v=0\.8\.8/);
+  assert.match(html, /js\/main\.js\?v=0\.8\.8/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -278,5 +278,15 @@ test("v0.8.7 hero center raise popup", () => {
   assert.match(css, /\.actions \.raise-controls \{[^}]*position: fixed;/s);
   assert.match(css, /\.player\.hero \{ left: 50%; transform: translateX\(-50%\);/);
   assert.match(css, /\.player\.hero \.hole-wrap \{ order: 1; \}/);
-  assert.match(html, /v0\.8\.7/);
+  assert.match(css, /v0\.8\.7 hero/);
+});
+
+test("v0.8.8 clean seats no boxes", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(css, /v0\.8\.8 clean seats no boxes label once/);
+  assert.match(css, /\.avatar-column \{ display: contents; \}/);
+  assert.match(css, /\.player-info \{[^}]*position: static !important;/s);
+  assert.match(css, /\.player-head \{ display: none !important; \}/);
+  assert.match(html, /v0\.8\.8/);
 });
