@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.1\.1/);
-  assert.match(html, /js\/main\.js\?v=1\.1\.1/);
+  assert.match(html, /styles\.css\?v=1\.1\.2/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.2/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -466,7 +466,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.1\.1/);
+  assert.match(html, /v1\.1\.2/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -477,7 +477,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.1\.1/);
+  assert.match(html, /v1\.1\.2/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -509,4 +509,11 @@ test("v1.1.1 ai watchdog crimson golden back", () => {
   assert.match(js, /aiTimerKey && aiTimer/);
   assert.match(js, /aiTimer = null; aiTimerKey = ''/);
   assert.match(css, /crimson.*#ffd700/s);
+});
+
+test("v1.1.2 card back styles", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /Theme icons/); assert.match(html, /Classic stripes/); assert.match(html, /Minimal emblem/);
+  assert.match(css, /data-card-back-style="icons"/); assert.match(css, /crimson.*✹/s);
 });
