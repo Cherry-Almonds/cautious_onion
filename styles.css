@@ -2063,3 +2063,30 @@ body[data-theme="volcanic"] .table {
 .ai-seat.active .avatar, .player.hero.active .avatar {
   outline: 3px solid var(--gold); outline-offset: 2px;
 }
+
+/* v0.9.0 mobile landscape compact */
+.ai-seat, .player.hero, .player-row { outline: 0 !important; box-shadow: none !important; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .app { padding: 2px 6px calc(4px + env(safe-area-inset-bottom)); }
+  .topbar { margin: 0; } .topbar h1 { font-size: .9rem; } .subtitle { display: none; }
+  .turn-status { padding: 2px 8px; font-size: .8rem; }
+  .table { height: calc(100dvh - 92px); min-height: 0 !important; padding: 4px 12px; }
+  .center { top: 47%; width: min(360px, calc(100% - 220px)); }
+  .board .card { width: 30px; height: 42px; }
+  .pot { font-size: .78rem; padding: 2px 8px; }
+  .message { height: 18px; font-size: .72rem; }
+  .ai-seat { width: 84px; }
+  .player.hero { width: 110px; bottom: 0; }
+  .avatar, .ai-seat .avatar { width: 34px; height: 34px; flex-basis: 34px; font-size: .62rem; }
+  .player.hero .hole-cards .card { width: 32px; height: 45px; }
+  .ai-seat .hole-cards .card { width: 24px; height: 34px; }
+  .player-info .stack { min-width: 48px; padding: 1px 7px; font-size: .8rem; }
+  .action-pill { min-height: 16px; padding: 1px 6px; font-size: .68rem; }
+  #ai-seats[data-count="1"] .ai-seat, #ai-seats[data-count="3"] .ai-seat:nth-child(1),
+  #ai-seats[data-count="5"] .ai-seat:nth-child(1) { top: 2px; }
+  .actions { width: min(430px, 46vw); margin-top: 4px; }
+  .action-buttons button { min-height: 44px; }
+  .actions .raise-controls { width: min(360px, 92vw); padding: 8px; font-size: .85rem; }
+  .preset-row button { min-height: 36px; padding: 4px 6px; }
+  .raise-confirm-row input { height: 34px; }
+}

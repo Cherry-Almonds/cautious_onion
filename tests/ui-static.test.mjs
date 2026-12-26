@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.8\.9/);
-  assert.match(html, /js\/main\.js\?v=0\.8\.9/);
+  assert.match(html, /styles\.css\?v=0\.9\.0/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.0/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -298,5 +298,14 @@ test("v0.8.9 raise anchored above actions not viewport", () => {
   assert.match(block, /\.actions \{ position: relative !important; \}/);
   assert.match(block, /position: absolute !important;[^}]*bottom: calc\(100% \+ 8px\) !important;/s);
   assert.doesNotMatch(block, /position: fixed/);
-  assert.match(html, /v0\.8\.9/);
+  assert.match(css, /v0\.8\.9 raise/);
+});
+
+test("v0.9.0 mobile landscape compact", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(css, /v0\.9\.0 mobile landscape compact/);
+  assert.match(css, /orientation: landscape[^}]*max-height: 500px/s);
+  assert.match(css, /height: calc\(100dvh - 92px\)/);
+  assert.match(html, /v0\.9\.0/);
 });
