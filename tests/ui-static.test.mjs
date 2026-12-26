@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.8\.6/);
-  assert.match(html, /js\/main\.js\?v=0\.8\.6/);
+  assert.match(html, /styles\.css\?v=0\.8\.7/);
+  assert.match(html, /js\/main\.js\?v=0\.8\.7/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -268,5 +268,15 @@ test("v0.8.6 raise panel above fixed actions", () => {
   assert.match(css, /\.raise-controls \{[^}]*position: absolute;[^}]*bottom: calc\(100% \+ 8px\)/s);
   assert.doesNotMatch(css, /flex-direction: column-reverse/);
   assert.match(main, /Raise to/);
-  assert.match(html, /v0\.8\.6/);
+  assert.match(css, /v0\.8\.6 simple/);
+});
+
+test("v0.8.7 hero center raise popup", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(css, /v0\.8\.7 hero center icon/);
+  assert.match(css, /\.actions \.raise-controls \{[^}]*position: fixed;/s);
+  assert.match(css, /\.player\.hero \{ left: 50%; transform: translateX\(-50%\);/);
+  assert.match(css, /\.player\.hero \.hole-wrap \{ order: 1; \}/);
+  assert.match(html, /v0\.8\.7/);
 });

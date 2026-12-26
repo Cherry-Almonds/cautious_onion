@@ -1977,3 +1977,33 @@ body[data-theme="volcanic"] .table {
   #ai-seats[data-count="5"] .ai-seat:nth-child(3),
   #ai-seats[data-count="5"] .ai-seat:nth-child(5) { right: 18px; }
 }
+
+/* v0.8.7 hero center icon, raise popup above actions */
+.actions .raise-controls {
+  position: fixed; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 90;
+  width: min(430px, calc(100vw - 24px)); box-shadow: 0 16px 38px rgba(0,0,0,.45);
+}
+.actions .raise-controls[hidden] { display: none !important; }
+.player.hero { width: 190px; margin-inline: auto; }
+.player.hero .player-row {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%;
+}
+.player.hero .hole-wrap { order: 1; }
+.player.hero .avatar-column { order: 2; width: auto; min-width: 0; }
+.player.hero .player-info { order: 3; min-width: 0; text-align: center; }
+.player.hero .player-head { justify-content: center; }
+.player.hero .hole-cards { justify-content: center; }
+.ai-seat { width: 118px; }
+.ai-seat .player-row {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 0;
+}
+.ai-seat .hole-wrap { order: 1; }
+.ai-seat .avatar-column { order: 2; width: auto; min-width: 0; }
+.ai-seat .player-info { order: 3; min-width: 0; text-align: center; }
+.ai-seat .player-head { justify-content: center; }
+@media (min-aspect-ratio: 4/3) {
+  .player.hero { left: 50%; transform: translateX(-50%); bottom: 4px; }
+}
+@media (max-aspect-ratio: 4/3) {
+  .actions .raise-controls { left: 12px; right: 12px; width: auto; }
+}
