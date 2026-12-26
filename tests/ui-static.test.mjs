@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.1\.6/);
-  assert.match(html, /js\/main\.js\?v=1\.1\.6/);
+  assert.match(html, /styles\.css\?v=1\.1\.7/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.7/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -256,7 +256,7 @@ test("v0.8.5 avatar left actions right card gap dynamic call", () => {
   const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(css, /v0\.8\.5 avatar left/);
   assert.match(css, /min-aspect-ratio: 4\/3/);
-  assert.match(css, /\.card \.corner \{ line-height: 1\.18; \}/);
+  assert.match(css, /\.card \.corner \{ line-height: 1\.05;/);
   assert.match(main, /summary\.canCheck \|\| summary\.callAmount <= 0 \? 'Check' : `Call \$\{summary\.callAmount\}`/);
 });
 
@@ -466,7 +466,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.1\.6/);
+  assert.match(html, /v1\.1\.7/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -477,7 +477,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.1\.6/);
+  assert.match(html, /v1\.1\.7/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -540,4 +540,9 @@ test("v1.1.6 card front applies table settings", () => {
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.ok(html.indexOf('data-settings-group="table"') < html.indexOf('id="card-front"') && html.indexOf('id="card-front"') < html.indexOf('data-settings-group="display"'));
   assert.match(js, /dataset\.cardFront/); assert.match(js, /settings\.cardFront = els/);
+});
+
+test("v1.1.7 holographic glass pip fix", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /hole-cards \.card \.pip/); assert.doesNotMatch(css, /repeating-linear-gradient\(90deg, rgba\(0,229,255/);
 });
