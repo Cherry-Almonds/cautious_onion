@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.1\.3/);
-  assert.match(html, /js\/main\.js\?v=1\.1\.3/);
+  assert.match(html, /styles\.css\?v=1\.1\.4/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.4/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -466,7 +466,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.1\.3/);
+  assert.match(html, /v1\.1\.4/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -477,7 +477,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.1\.3/);
+  assert.match(html, /v1\.1\.4/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -522,4 +522,9 @@ test("v1.1.3 pirate gradient backs", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(js, /pirate/); assert.match(css, /pirate.*#0369a1/s); assert.doesNotMatch(css, /content:"♛"/);
+});
+
+test("v1.1.4 burst gradient backs", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /crimson.*#ff2e63/s); assert.match(css, /pirate.*#facc15/s); assert.doesNotMatch(css, /repeating-linear-gradient\(96deg/);
 });
