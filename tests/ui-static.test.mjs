@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.0\.2/);
-  assert.match(html, /js\/main\.js\?v=1\.0\.2/);
+  assert.match(html, /styles\.css\?v=1\.0\.3/);
+  assert.match(html, /js\/main\.js\?v=1\.0\.3/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -180,7 +180,7 @@ test('readable cyberpunk cards, random confirmed start', () => {
 test('table overlay and compact chip numbers', () => {
   assert.match(css, /\.match-banner \{[^}]*position: absolute/s);
   assert.match(main, /Blinds \$\{state\.smallBlind\}/);
-  assert.match(main, /hero-stack.*\$\{hero\.stack\}/);
+  assert.match(main, /hero-stack.*formatStack\(hero\.stack\)/);
 });
 
 
@@ -404,7 +404,7 @@ test("v1.0.0 theme polish all", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(css, /v1\.0\.0 theme polish all/);
-  assert.match(html, /theme-swatches/); assert.match(html, /theme-favorites/);
+  assert.match(html, /theme-swatches/);
   assert.match(js, /renderThemeControls/); assert.match(js, /randomThemes/);
   assert.match(css, /v1\.0\.0 theme/);
 });
@@ -423,5 +423,16 @@ test("v1.0.2 settings organized", () => {
   for (const g of ["Game","Table","Display","Sound &amp; Feel","Session"]) assert.match(html, new RegExp(g));
   assert.doesNotMatch(html, /id="theme"/);
   assert.match(js, /tournament-note/); assert.match(js, /reset-settings/);
-  assert.match(html, /v1\.0\.2/);
+  assert.match(css, /v1\.0\.2 settings/);
+});
+
+test("v1.0.3 compact settings tabs no random pool", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(html, /data-settings-tab="table"/);
+  assert.doesNotMatch(html, /theme-favorites|Random pool/);
+  assert.match(html, /id="stack-display"/);
+  assert.match(js, /formatStack/);
+  assert.match(html, /v1\.0\.3/);
 });

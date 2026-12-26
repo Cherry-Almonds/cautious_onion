@@ -9,7 +9,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.0.2">
+  <link rel="stylesheet" href="styles.css?v=1.0.3">
 </head>
 <body>
   <main class="app">
@@ -17,7 +17,7 @@
       <div>
         <h1>Heads-Up Hold'em</h1>
       </div>
-      <span class="version" id="version">v1.0.2</span>
+      <span class="version" id="version">v1.0.3</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -108,7 +108,14 @@
       <details class="panel collapsible" id="settings-panel">
       <summary>Settings &amp; match controls</summary>
       <section class="controls settings-groups" aria-label="Game settings">
-        <fieldset><legend>Game</legend>
+        <nav class="settings-tabs" aria-label="Settings categories">
+          <button type="button" data-settings-tab="game" class="selected">Game</button>
+          <button type="button" data-settings-tab="table">Table</button>
+          <button type="button" data-settings-tab="display">Display</button>
+          <button type="button" data-settings-tab="sound">Sound</button>
+          <button type="button" data-settings-tab="session">Session</button>
+        </nav>
+        <fieldset data-settings-group="game"><legend>Game</legend>
           <label>Mode <select id="mode"><option value="match" selected>Match</option><option value="tournament">Tournament</option></select></label>
           <label>AI players <select id="ai-count"><option value="1" selected>1 AI</option><option value="2">2 AI</option><option value="3">3 AI</option><option value="4">4 AI</option><option value="5">5 AI</option></select></label>
           <label>AI difficulty <select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label>
@@ -116,33 +123,33 @@
           <label class="check-label"><input type="checkbox" id="auto-deal" checked> Auto-deal next hand</label>
           <p class="settings-note" id="tournament-note" hidden>Tournament controls AI count, difficulty, and rebuy.</p>
         </fieldset>
-        <fieldset><legend>Table</legend>
+        <fieldset data-settings-group="table"><legend>Table</legend>
           <div>Theme: <strong id="theme-name">Classic</strong></div>
           <div id="theme-swatches" class="theme-swatches" aria-label="Theme previews"></div>
           <label class="check-label"><input type="checkbox" id="random-theme"> Randomize theme on new game</label>
-          <div id="theme-favorites" class="theme-favorites" aria-label="Random theme favorites"></div>
           <label>Card back <select id="card-back"><option value="theme">Theme</option><option value="classic">Classic red</option><option value="neon">Neon</option><option value="gold">Gold</option></select></label>
           <label>Felt <select id="felt"><option value="theme">Theme</option><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black</option></select></label>
         </fieldset>
-        <fieldset><legend>Display</legend>
+        <fieldset data-settings-group="display"><legend>Display</legend>
           <label class="check-label"><input type="checkbox" id="four-color"> Four-color deck</label>
           <label class="check-label"><input type="checkbox" id="large-text"> Large text</label>
           <label class="check-label"><input type="checkbox" id="high-contrast"> High contrast</label>
           <label>Deal animation <select id="deal-animation"><option value="animated" selected>Animated</option><option value="instant">Instant</option></select></label>
           <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
+          <label>Stack display <select id="stack-display"><option value="chips">Chips</option><option value="bb">Big blinds</option></select></label>
         </fieldset>
-        <fieldset><legend>Sound &amp; Feel</legend>
+        <fieldset data-settings-group="sound"><legend>Sound &amp; Feel</legend>
           <label class="check-label"><input type="checkbox" id="sound"> Sound</label>
           <label>Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
           <label class="check-label"><input type="checkbox" id="haptics" checked> Haptics</label>
           <label class="check-label"><input type="checkbox" id="emotes" checked> AI emotes</label>
           <label class="check-label"><input type="checkbox" id="shortcuts" checked> Keys</label>
         </fieldset>
-        <fieldset><legend>Session</legend>
+        <fieldset data-settings-group="session"><legend>Session</legend>
           <div class="quick-controls">
-            <button id="new-hand" type="button" class="primary">Deal now</button>
+            <button id="new-hand" type="button" class="primary">Deal</button>
             <button id="rebuy" type="button">Rebuy</button>
-            <button id="reset-stacks" type="button">Reset match</button>
+            <button id="reset-stacks" type="button">Reset</button>
           </div>
           <button id="new-session" type="button" class="secondary">New session</button>
           <details><summary>Advanced</summary>
@@ -175,6 +182,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=1.0.2"></script>
+  <script type="module" src="js/main.js?v=1.0.3"></script>
 </body>
 </html>
