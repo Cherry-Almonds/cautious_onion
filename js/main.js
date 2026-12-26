@@ -696,7 +696,7 @@ function updateRaiseControls(amount) {
   const betRaise = els['bet-raise-button'];
   betRaise.textContent = isAllIn
     ? `ALL-IN ${clamped}`
-    : `${summary.canBet ? 'Bet' : 'Raise'} ${clamped}`;
+    : `${summary.canBet ? 'Bet' : 'Raise to'} ${clamped}`;
   betRaise.classList.toggle('danger', isAllIn || isLarge);
   betRaise.classList.add('confirming');
 }
