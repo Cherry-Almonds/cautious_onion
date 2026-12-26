@@ -2143,3 +2143,6 @@ body[data-theme="volcanic"] .table {
 .player-info, .avatar-column { overflow: visible !important; }
 .hole-cards .card.empty { visibility: hidden; border-color: transparent; background: transparent; }
 button:disabled { opacity: .55; }
+
+/* v0.9.6 hidden action pill stays hidden */
+.action-pill[hidden] { display: none !important; }

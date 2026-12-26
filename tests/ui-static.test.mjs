@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.5/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.5/);
+  assert.match(html, /styles\.css\?v=0\.9\.6/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.6/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -354,5 +354,12 @@ test("v0.9.5 action pill fits text", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(css, /width: max-content !important/);
   assert.match(css, /\.hole-cards \.card\.empty \{ visibility: hidden;/);
-  assert.match(html, /v0\.9\.5/);
+  assert.match(css, /v0\.9\.5 action/);
+});
+
+test("v0.9.6 previous hand action pill hidden", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(css, /\.action-pill\[hidden\] \{ display: none !important; \}/);
+  assert.match(html, /v0\.9\.6/);
 });
