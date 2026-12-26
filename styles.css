@@ -2411,3 +2411,15 @@ body[data-theme="firefly"][data-card-back="theme"] .card.back { background:radia
   .settings-tabs button{flex:1 0 auto; text-align:center;}
   .theme-swatches{grid-template-columns:repeat(7,minmax(34px,1fr));}
 }
+
+/* v1.0.4 card felt suits helper */
+.card:not(.back):not(.empty) { background:#fff !important; color:#111 !important; }
+.card.suit-hearts:not(.back), .card.suit-diamonds:not(.back), .card.red:not(.back) { color:#c62828 !important; }
+.card.suit-spades:not(.back), .card.suit-clubs:not(.back) { color:#111 !important; }
+body.theme-card-colors .card.red:not(.back) { color:var(--accent) !important; }
+body[data-felt="green"] .table { background:radial-gradient(ellipse at center,#00a85a,#045c32 72%) !important; }
+body[data-felt="blue"] .table { background:radial-gradient(ellipse at center,#0077e6,#003a75 72%) !important; }
+body[data-felt="black"] .table { background:radial-gradient(ellipse at center,#2a2f36,#05070a 72%) !important; }
+body[data-card-back="classic"] .card.back { background:repeating-linear-gradient(45deg,#c4001d 0 8px,#7d0012 8px 16px) !important; }
+body[data-card-back="neon"] .card.back { background:repeating-linear-gradient(45deg,#ff00aa 0 8px,#00e5ff 8px 16px) !important; }
+body[data-card-back="gold"] .card.back { background:repeating-linear-gradient(45deg,#ffd700 0 8px,#b8860b 8px 16px) !important; }

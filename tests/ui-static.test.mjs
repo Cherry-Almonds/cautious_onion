@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.0\.3/);
-  assert.match(html, /js\/main\.js\?v=1\.0\.3/);
+  assert.match(html, /styles\.css\?v=1\.0\.4/);
+  assert.match(html, /js\/main\.js\?v=1\.0\.4/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -434,5 +434,18 @@ test("v1.0.3 compact settings tabs no random pool", () => {
   assert.doesNotMatch(html, /theme-favorites|Random pool/);
   assert.match(html, /id="stack-display"/);
   assert.match(js, /formatStack/);
-  assert.match(html, /v1\.0\.3/);
+  assert.match(css, /v1\.0\.3 compact/);
+});
+
+test("v1.0.4 card felt suits helper defaults", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /four-color|Four-color/);
+  assert.match(html, /id="theme-card-colors"/); assert.match(html, /id="helper-mode"/);
+  assert.match(html, /Move to tournament/);
+  assert.match(js, /aiCount: 5/); assert.match(js, /helperAction/);
+  assert.match(js, /card-back.*addEventListener/);
+  assert.match(css, /suit-hearts/);
+  assert.match(html, /v1\.0\.4/);
 });
