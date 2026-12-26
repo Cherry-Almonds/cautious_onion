@@ -9,7 +9,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.0.1">
+  <link rel="stylesheet" href="styles.css?v=1.0.2">
 </head>
 <body>
   <main class="app">
@@ -17,7 +17,7 @@
       <div>
         <h1>Heads-Up Hold'em</h1>
       </div>
-      <span class="version" id="version">v1.0.1</span>
+      <span class="version" id="version">v1.0.2</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -107,91 +107,49 @@
       <summary>Menu</summary>
       <details class="panel collapsible" id="settings-panel">
       <summary>Settings &amp; match controls</summary>
-      <section class="controls" aria-label="Game settings">
-        <label>
-          AI difficulty
-          <select id="difficulty">
-            <option value="easy">Easy</option>
-            <option value="normal" selected>Normal</option>
-            <option value="hard">Hard</option>
-          </select>
-        </label>
-        <label>
-          Table &amp; cards theme
-          <select id="theme">
-            <option value="classic" selected>Classic Casino</option>
-            <option value="fontainebleau">Fontainebleau Blue</option>
-            <option value="cyberpunk">Cyberpunk Neon</option>
-            <option value="volcanic">Volcanic Igneous</option>
-            <option value="hawaiian">Hawaiian Island</option>
-            <option value="celestial">Celestial Nebula</option>
-            <option value="western">Western Saloon</option>
-            <option value="velvet">Royal Velvet</option>
-            <option value="tokyo">Neon Tokyo</option>
-            <option value="aurora">Aurora</option>
-            <option value="abyss">Bioluminescent Abyss</option>
-            <option value="firefly">Firefly Forest</option>
-            <option value="crimson">Crimson Nebula</option>
-            <option value="sakura">Electric Sakura</option>
-          </select>
-        </label>
-        <div id="theme-swatches" class="theme-swatches" aria-label="Theme previews"></div>
-        <label class="check-label"><input type="checkbox" id="random-theme"> Randomize theme on new game</label>
-        <div id="theme-favorites" class="theme-favorites" aria-label="Random theme favorites"></div>
-        <label>
-          Game speed
-          <select id="speed">
-            <option value="slow">Slow</option>
-            <option value="normal" selected>Normal</option>
-            <option value="fast">Fast</option>
-          </select>
-        </label>
-        <label>
-          Deal animation
-          <select id="deal-animation">
-            <option value="animated" selected>Animated</option>
-            <option value="instant">Instant</option>
-          </select>
-        </label>
-        <label>
-          AI players
-          <select id="ai-count">
-            <option value="1" selected>1 AI</option>
-            <option value="2">2 AI</option>
-            <option value="3">3 AI</option>
-            <option value="4">4 AI</option>
-            <option value="5">5 AI</option>
-          </select>
-        </label>
-        <label>
-          Mode
-          <select id="mode">
-            <option value="match" selected>Match</option>
-            <option value="tournament">Tournament</option>
-          </select>
-        </label>
-        <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
-        <label class="check-label"><input type="checkbox" id="four-color"> Four-color deck</label>
-        <label>Card back <select id="card-back"><option value="theme">Theme</option><option value="classic">Classic red</option><option value="neon">Neon</option><option value="gold">Gold</option></select></label>
-        <label>Felt <select id="felt"><option value="theme">Theme</option><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black</option></select></label>
-        <label class="check-label"><input type="checkbox" id="sound"> Sound</label>
-        <label>Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
-        <label class="check-label"><input type="checkbox" id="haptics" checked> Haptics</label>
-        <label class="check-label"><input type="checkbox" id="emotes" checked> AI emotes</label>
-        <label class="check-label"><input type="checkbox" id="shortcuts" checked> Keys</label>
-        <label class="check-label"><input type="checkbox" id="auto-deal" checked> Auto-deal next hand</label>
-        <label class="check-label"><input type="checkbox" id="large-text"> Large text</label>
-        <label class="check-label"><input type="checkbox" id="high-contrast"> High contrast</label>
-        <label class="seed-label">
-          Seed
-          <input id="seed" type="number" inputmode="numeric" min="1" step="1">
-        </label>
-        <button id="new-session" type="button" class="secondary">New session</button>
-      </section>
-      <section class="quick-controls" aria-label="Quick controls">
-        <button id="new-hand" type="button" class="primary">Deal now</button>
-        <button id="rebuy" type="button">Rebuy</button>
-        <button id="reset-stacks" type="button">Reset match</button>
+      <section class="controls settings-groups" aria-label="Game settings">
+        <fieldset><legend>Game</legend>
+          <label>Mode <select id="mode"><option value="match" selected>Match</option><option value="tournament">Tournament</option></select></label>
+          <label>AI players <select id="ai-count"><option value="1" selected>1 AI</option><option value="2">2 AI</option><option value="3">3 AI</option><option value="4">4 AI</option><option value="5">5 AI</option></select></label>
+          <label>AI difficulty <select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label>
+          <label>Game speed <select id="speed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></label>
+          <label class="check-label"><input type="checkbox" id="auto-deal" checked> Auto-deal next hand</label>
+          <p class="settings-note" id="tournament-note" hidden>Tournament controls AI count, difficulty, and rebuy.</p>
+        </fieldset>
+        <fieldset><legend>Table</legend>
+          <div>Theme: <strong id="theme-name">Classic</strong></div>
+          <div id="theme-swatches" class="theme-swatches" aria-label="Theme previews"></div>
+          <label class="check-label"><input type="checkbox" id="random-theme"> Randomize theme on new game</label>
+          <div id="theme-favorites" class="theme-favorites" aria-label="Random theme favorites"></div>
+          <label>Card back <select id="card-back"><option value="theme">Theme</option><option value="classic">Classic red</option><option value="neon">Neon</option><option value="gold">Gold</option></select></label>
+          <label>Felt <select id="felt"><option value="theme">Theme</option><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black</option></select></label>
+        </fieldset>
+        <fieldset><legend>Display</legend>
+          <label class="check-label"><input type="checkbox" id="four-color"> Four-color deck</label>
+          <label class="check-label"><input type="checkbox" id="large-text"> Large text</label>
+          <label class="check-label"><input type="checkbox" id="high-contrast"> High contrast</label>
+          <label>Deal animation <select id="deal-animation"><option value="animated" selected>Animated</option><option value="instant">Instant</option></select></label>
+          <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
+        </fieldset>
+        <fieldset><legend>Sound &amp; Feel</legend>
+          <label class="check-label"><input type="checkbox" id="sound"> Sound</label>
+          <label>Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
+          <label class="check-label"><input type="checkbox" id="haptics" checked> Haptics</label>
+          <label class="check-label"><input type="checkbox" id="emotes" checked> AI emotes</label>
+          <label class="check-label"><input type="checkbox" id="shortcuts" checked> Keys</label>
+        </fieldset>
+        <fieldset><legend>Session</legend>
+          <div class="quick-controls">
+            <button id="new-hand" type="button" class="primary">Deal now</button>
+            <button id="rebuy" type="button">Rebuy</button>
+            <button id="reset-stacks" type="button">Reset match</button>
+          </div>
+          <button id="new-session" type="button" class="secondary">New session</button>
+          <details><summary>Advanced</summary>
+            <label class="seed-label">Seed <input id="seed" type="number" inputmode="numeric" min="1" step="1"></label>
+            <button id="reset-settings" type="button" class="secondary">Reset settings</button>
+          </details>
+        </fieldset>
       </section>
     </details>
 
@@ -217,6 +175,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=1.0.1"></script>
+  <script type="module" src="js/main.js?v=1.0.2"></script>
 </body>
 </html>

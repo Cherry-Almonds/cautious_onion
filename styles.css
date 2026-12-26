@@ -2382,3 +2382,11 @@ body[data-theme="firefly"][data-card-back="theme"] .card.back { background:radia
 
 /* v1.0.1 restore seat positions */
 .center, .ai-seat, .player.hero, .match-banner { position:absolute !important; z-index:2; }
+
+/* v1.0.2 settings organized */
+.settings-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.settings-groups fieldset { border:1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.settings-groups legend { font-weight:900; padding:0 8px; }
+.settings-groups label, .settings-groups button, .settings-groups select, .settings-groups input { min-height:44px; }
+.settings-note { margin:0; opacity:.85; font-size:.88rem; }
+@media (max-width:680px){ .settings-groups{grid-template-columns:1fr;} }

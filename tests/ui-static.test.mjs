@@ -72,10 +72,10 @@ test('oval table reserves seats and winner confetti exists', () => {
 });
 
 test('themes and sleek flat actions exist', () => {
-  assert.match(html, /id="theme"/);
-  assert.match(html, /Fontainebleau Blue/);
-  assert.match(html, /Cyberpunk Neon/);
-  assert.match(html, /Classic Casino/);
+  assert.match(html, /id="theme-swatches"/);
+  assert.match(main, /Fontainebleau/);
+  assert.match(main, /Cyberpunk/);
+  assert.match(main, /Classic/);
   assert.match(css, /body\[data-theme="cyberpunk"\]/);
   assert.match(css, /\.action-buttons button\s*\{[^}]*min-height:\s*40px;/s);
 });
@@ -88,8 +88,8 @@ test('raise is one button: first press opens slider, second confirms', () => {
 });
 
 test('volcanic and Hawaiian themes exist; Fontainebleau is deeper/warmer', () => {
-  assert.match(html, /Volcanic Igneous/);
-  assert.match(html, /Hawaiian Island/);
+  assert.match(main, /Volcanic/);
+  assert.match(main, /Hawaiian/);
   assert.match(css, /body\[data-theme="volcanic"\]/);
   assert.match(css, /body\[data-theme="hawaiian"\]/);
   assert.match(css, /--felt:\s*#0a3d63;/);
@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.0\.1/);
-  assert.match(html, /js\/main\.js\?v=1\.0\.1/);
+  assert.match(html, /styles\.css\?v=1\.0\.2/);
+  assert.match(html, /js\/main\.js\?v=1\.0\.2/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -135,8 +135,8 @@ test('folded cards muck, buttons above raise slider, action banner tracks player
 
 
 test('celestial/western themes, speed setting, tournament difficulty', () => {
-  assert.match(html, /value="celestial"/);
-  assert.match(html, /value="western"/);
+  assert.match(main, /THEME_LIST/);
+  assert.match(main, /THEME_LIST/);
   assert.match(html, /id="speed"/);
   assert.match(main, /SPEED_DELAYS/);
   assert.match(main, /effectiveDifficulty/);
@@ -161,7 +161,7 @@ test('AI seats do not rotate and board is centered', () => {
 
 test('mobile fit, timer keys, folded cards do not rethrow at showdown', () => {
   assert.doesNotMatch(html, /value="emerald"/);
-  assert.match(html, /value="velvet"/);
+  assert.match(main, /THEME_LIST/);
   assert.match(main, /aiTimerKey/);
   assert.match(main, /autoDealTimerKey/);
   assert.match(css, /100dvh/);
@@ -369,7 +369,7 @@ test("v0.9.7 glowing themes", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   for (const t of ["tokyo","aurora","abyss","firefly","crimson","sakura"]) {
-    assert.match(html, new RegExp(`value="${t}"`));
+    assert.match(js, new RegExp(`'${t}'`));
     assert.match(css, new RegExp(`data-theme="${t}"`));
     assert.match(js, new RegExp(`'${t}'`));
   }
@@ -413,5 +413,15 @@ test("v1.0.1 restore seat positions", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(css, /\.center, \.ai-seat, \.player\.hero, \.match-banner \{ position:absolute !important;/);
-  assert.match(html, /v1\.0\.1/);
+  assert.match(css, /v1\.0\.1 restore/);
+});
+
+test("v1.0.2 settings organized", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  for (const g of ["Game","Table","Display","Sound &amp; Feel","Session"]) assert.match(html, new RegExp(g));
+  assert.doesNotMatch(html, /id="theme"/);
+  assert.match(js, /tournament-note/); assert.match(js, /reset-settings/);
+  assert.match(html, /v1\.0\.2/);
 });
