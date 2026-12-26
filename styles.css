@@ -2379,3 +2379,6 @@ body[data-theme="firefly"][data-card-back="theme"] .card.back { background:radia
 .card:not(.back):not(.empty) { background:#fff; color:#111; }
 .card.red:not(.back):not(.empty) { color:#be123c; }
 .action-pill, .stack { text-shadow:none; }
+
+/* v1.0.1 restore seat positions */
+.center, .ai-seat, .player.hero, .match-banner { position:absolute !important; z-index:2; }
