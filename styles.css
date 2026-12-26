@@ -2124,3 +2124,11 @@ body[data-theme="volcanic"] .table {
 /* v0.9.3 fold stays mucked */
 .hole-cards.mucked .card { opacity: 0 !important; visibility: hidden; pointer-events: none; }
 .hole-cards.folding .card { visibility: visible; }
+
+/* v0.9.4 folded cards greyed visible */
+.hole-cards.mucked .card {
+  opacity: .38 !important; visibility: visible !important; filter: grayscale(1);
+  transform: none !important; pointer-events: none;
+}
+.hole-cards.folding .card { animation: fold-grey .35s ease-out forwards; }
+@keyframes fold-grey { to { opacity: .38; filter: grayscale(1); transform: translateY(4px) scale(.96); } }

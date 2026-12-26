@@ -9,16 +9,15 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.9.3">
+  <link rel="stylesheet" href="styles.css?v=0.9.4">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div>
         <h1>Heads-Up Hold'em</h1>
-        <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.9.3</span>
+      <span class="version" id="version">v0.9.4</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -172,7 +171,6 @@
         <label>Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
         <label class="check-label"><input type="checkbox" id="haptics" checked> Haptics</label>
         <label class="check-label"><input type="checkbox" id="emotes" checked> AI emotes</label>
-        <p class="install-hint">iPhone offline: Safari Share → Add to Home Screen, open once online to cache.</p>
         <label class="check-label"><input type="checkbox" id="shortcuts" checked> Keys</label>
         <label class="check-label"><input type="checkbox" id="auto-deal" checked> Auto-deal next hand</label>
         <label class="check-label"><input type="checkbox" id="large-text"> Large text</label>
@@ -202,7 +200,6 @@
     </details>
 
     <footer>
-      Match: 1,000 chips, blinds 5/10 · Tournament stages start 100 / 200 / 500 · AI never sees your hole cards.
     </footer>
   </main>
   <script>
@@ -213,6 +210,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.9.3"></script>
+  <script type="module" src="js/main.js?v=0.9.4"></script>
 </body>
 </html>

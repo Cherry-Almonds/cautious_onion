@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.3/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.3/);
+  assert.match(html, /styles\.css\?v=0\.9\.4/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.4/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -242,7 +242,7 @@ test('sharp volcanic acting outside', () => {
 test('ai emotes and ios offline', () => {
   assert.match(main, /maybeEliminationEmote/);
   assert.match(html, /apple-mobile-web-app-capable/);
-  assert.match(html, /Add to Home Screen/);
+  assert.doesNotMatch(html, /Add to Home Screen/);
 });
 
 
@@ -335,7 +335,16 @@ test("v0.9.3 fold mucked tournament advance button", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
-  assert.match(css, /\.hole-cards\.mucked \.card \{ opacity: 0 !important; visibility: hidden;/);
+  assert.match(css, /v0\.9\.3 fold/);
   assert.match(js, /if \(!advancingTournament\) button\.disabled = false;/);
-  assert.match(html, /v0\.9\.3/);
+  assert.match(css, /v0\.9\.3 fold/);
+});
+
+test("v0.9.4 folded greyed remove comments", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(css, /v0\.9\.4 folded cards greyed visible/);
+  assert.match(css, /opacity: \.38 !important; visibility: visible !important; filter: grayscale\(1\)/);
+  assert.doesNotMatch(html, /AI never sees your hole cards|Heads-up, multi-AI/);
+  assert.match(html, /v0\.9\.4/);
 });
