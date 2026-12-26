@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.2/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.2/);
+  assert.match(html, /styles\.css\?v=0\.9\.3/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.3/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -328,5 +328,14 @@ test("v0.9.2 landscape fold box call label", () => {
   assert.match(css, /backdrop-filter: none !important/);
   assert.match(css, /\.folded-seat[^}]*filter: none !important/s);
   assert.match(js, /summary\.callAmount <= 0 \? 'Check'/);
-  assert.match(html, /v0\.9\.2/);
+  assert.match(css, /v0\.9\.2 landscape/);
+});
+
+test("v0.9.3 fold mucked tournament advance button", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(css, /\.hole-cards\.mucked \.card \{ opacity: 0 !important; visibility: hidden;/);
+  assert.match(js, /if \(!advancingTournament\) button\.disabled = false;/);
+  assert.match(html, /v0\.9\.3/);
 });

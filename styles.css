@@ -2120,3 +2120,7 @@ body[data-theme="volcanic"] .table {
   .actions { margin-top: 2px; }
   .action-buttons button { min-height: 42px; }
 }
+
+/* v0.9.3 fold stays mucked */
+.hole-cards.mucked .card { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+.hole-cards.folding .card { visibility: visible; }

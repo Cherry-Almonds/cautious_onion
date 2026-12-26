@@ -559,6 +559,7 @@ function renderMatchBanner() {
   banner.hidden = false;
   const button = els['new-match'];
   const startButton = els['start-game'];
+  if (!advancingTournament) button.disabled = false;
   if (pendingStart) {
     banner.hidden = false;
     els['match-banner-title'].textContent = state.mode === 'tournament'
@@ -877,8 +878,8 @@ function dealDelayFor(playerId) {
 }
 
 function startNewHand() {
+  if (!pendingStart && (state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance)) return;
   pendingStart = false;
-  if (state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance) return;
   if (autoDealTimer) clearTimeout(autoDealTimer);
   currentHandFlags = { vpip: false, pfr: false };
   trainingCache = { key: '', html: '' };
