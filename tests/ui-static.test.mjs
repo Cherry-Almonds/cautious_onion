@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.7/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.7/);
+  assert.match(html, /styles\.css\?v=0\.9\.8/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.8/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -160,7 +160,7 @@ test('AI seats do not rotate and board is centered', () => {
 
 
 test('mobile fit, timer keys, folded cards do not rethrow at showdown', () => {
-  assert.match(html, /value="emerald"/);
+  assert.doesNotMatch(html, /value="emerald"/);
   assert.match(html, /value="velvet"/);
   assert.match(main, /aiTimerKey/);
   assert.match(main, /autoDealTimerKey/);
@@ -368,11 +368,24 @@ test("v0.9.7 glowing themes", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
-  for (const t of ["tokyo","aurora","solar","abyss","ember","firefly","crimson","sakura"]) {
+  for (const t of ["tokyo","aurora","abyss","firefly","crimson","sakura"]) {
     assert.match(html, new RegExp(`value="${t}"`));
     assert.match(css, new RegExp(`data-theme="${t}"`));
     assert.match(js, new RegExp(`'${t}'`));
   }
   assert.doesNotMatch(html, /Laser Arcade|Ultraviolet/);
-  assert.match(html, /v0\.9\.7/);
+  assert.match(css, /v0\.9\.7 glowing/);
+});
+
+test("v0.9.8 geometric textures removed themes acid sakura", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(css, /v0\.9\.8 geometric table textures sharp/);
+  assert.match(css, /repeating-linear-gradient/);
+  assert.match(css, /#a3ff00/);
+  assert.match(css, /#ff2e9a/);
+  assert.doesNotMatch(html, /Solar Flare|Ember Gold|Emerald Noir/);
+  assert.doesNotMatch(js, /'solar'|'ember'|'emerald'/);
+  assert.match(html, /v0\.9\.8/);
 });
