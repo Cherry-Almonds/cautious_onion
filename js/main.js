@@ -20,7 +20,7 @@ const PROFILE_KEY = 'heads-up-holdem-profile-v1';
 const SETTINGS_KEY = 'heads-up-holdem-settings-v1';
 const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs'];
 
-const THEME_LIST = [['classic','Classic'],['fontainebleau','Fontainebleau'],['cyberpunk','Cyberpunk'],['volcanic','Volcanic'],['hawaiian','Hawaiian'],['celestial','Celestial'],['western','Western'],['velvet','Velvet'],['tokyo','Tokyo'],['aurora','Aurora'],['abyss','Abyss'],['firefly','Firefly'],['crimson','Crimson'],['sakura','Sakura']];
+const THEME_LIST = [['classic','Classic'],['fontainebleau','Fontainebleau'],['cyberpunk','Cyberpunk'],['volcanic','Volcanic'],['hawaiian','Hawaiian'],['celestial','Celestial'],['western','Western'],['pirate','Pirate'],['tokyo','Tokyo'],['aurora','Aurora'],['abyss','Abyss'],['firefly','Firefly'],['crimson','Crimson'],['sakura','Sakura']];
 const els = Object.fromEntries(
   [
     'difficulty', 'theme', 'random-theme', 'theme-swatches', 'theme-name', 'tournament-note', 'reset-settings', 'stack-display', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'theme-card-colors', 'helper-mode', 'sound', 'card-back', 'card-back-style', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
@@ -65,7 +65,8 @@ let settings = loadJson(SETTINGS_KEY, {
   largeText: false,
   highContrast: false,
 });
-if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'velvet', 'tokyo', 'aurora', 'abyss', 'firefly', 'crimson', 'sakura'].includes(settings.theme)) {
+if (settings.theme === 'velvet') settings.theme = 'pirate';
+if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'pirate', 'tokyo', 'aurora', 'abyss', 'firefly', 'crimson', 'sakura'].includes(settings.theme)) {
   settings.theme = 'classic';
 }
 if (!settings.autoDealMigrated) {
@@ -105,7 +106,7 @@ let advancingTournament = false;
 settings.aiCount = Math.min(5, Math.max(1, state.players.length - 1));
 settings.mode = state.mode || settings.mode;
 els.difficulty.value = settings.difficulty;
-if (!Array.isArray(settings.randomThemes) || !settings.randomThemes.length) settings.randomThemes = ['classic','fontainebleau','cyberpunk','volcanic','hawaiian','celestial','western','velvet','tokyo','aurora','abyss','firefly','crimson','sakura'];
+if (!Array.isArray(settings.randomThemes) || !settings.randomThemes.length) settings.randomThemes = ['classic','fontainebleau','cyberpunk','volcanic','hawaiian','celestial','western','pirate','tokyo','aurora','abyss','firefly','crimson','sakura'];
 if (els.theme) els.theme.value = settings.theme;
 if (els['stack-display']) els['stack-display'].value = settings.stackDisplay || 'chips';
 renderThemeControls();
@@ -119,7 +120,7 @@ els['theme-card-colors'].checked = settings.themeCardColors === true;
 if (els['helper-mode']) els['helper-mode'].checked = settings.helperMode === true;
 els.sound.checked = settings.sound;
 if (els['card-back']) els['card-back'].value = settings.cardBack || 'theme';
-  if (els['card-back-style']) els['card-back-style'].value = settings.cardBackStyle || 'icons';
+  if (els['card-back-style']) els['card-back-style'].value = settings.cardBackStyle === 'icons' ? 'gradient' : settings.cardBackStyle || 'gradient';
 if (els.felt) els.felt.value = settings.felt || 'theme';
 if (els.volume) els.volume.value = settings.volume ?? 70;
 if (els.haptics) els.haptics.checked = settings.haptics !== false;
@@ -325,7 +326,7 @@ function render() {
 
   document.body.dataset.theme = settings.theme;
   document.body.dataset.cardBack = settings.cardBack || 'theme';
-  document.body.dataset.cardBackStyle = settings.cardBackStyle || 'icons';
+  document.body.dataset.cardBackStyle = settings.cardBackStyle === 'icons' ? 'gradient' : settings.cardBackStyle || 'gradient';
   document.body.dataset.felt = settings.felt || 'theme';
   document.body.classList.toggle('theme-card-colors', settings.themeCardColors === true);
   document.body.classList.toggle('large-text', settings.largeText);
