@@ -417,7 +417,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
             ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${'D'}</span>` : ''}
             ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act acting">ACTING</span>' : ''}
           </div>
-          <div class="stack">${formatStack(player.stack)}</div>${effectiveDifficulty(player.id) === 'normal' ? '' : `<div class="difficulty-label">${effectiveDifficulty(player.id)}</div>`}
+          <div class="stack">${formatStack(player.stack)}</div>
           <div class="bet-line">${betText(player)}</div>
         </div>
         <div class="hole-wrap">

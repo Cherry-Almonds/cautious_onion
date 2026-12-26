@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.0\.9/);
-  assert.match(html, /js\/main\.js\?v=1\.0\.9/);
+  assert.match(html, /styles\.css\?v=1\.1\.0/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.0/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -466,7 +466,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.0\.9/);
+  assert.match(html, /v1\.1\.0/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -474,10 +474,10 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(html, /data-pre-action="call-any"/);
   assert.match(html, /data-preset="third-pot"/);
-  assert.match(js, /difficulty-label/);
+  assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.0\.9/);
+  assert.match(html, /v1\.1\.0/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -491,7 +491,14 @@ test("v1.0.9 weak themes volcanic random special no normal label", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(js, /tournamentSpecialSeat/);
-  assert.match(js, /=== 'normal' \? ''/);
+  assert.doesNotMatch(js, /difficulty-label/);
   assert.match(css, /255,45,0,0\.95/);
   assert.match(css, /hibiscus|255,105,150/);
+});
+
+test("v1.1.0 aurora flat labels hidden", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.doesNotMatch(js, /difficulty-label/);
+  assert.match(css, /aurora.*0b2b3a/s);
 });
