@@ -290,11 +290,15 @@ function speedDelays() {
   return SPEED_DELAYS[settings.speed] || SPEED_DELAYS.normal;
 }
 
+function tournamentSpecialSeat() {
+  const count = Math.max(1, state.players.length - 1);
+  return 1 + (Math.abs((state.seed || 1) + state.tournamentStage * 97) % count);
+}
 function effectiveDifficulty(playerIndex = 1) {
   if (state.mode !== 'tournament') return settings.difficulty || 'normal';
   if (state.tournamentStage === 1) return 'easy';
-  if (state.tournamentStage === 2) return playerIndex === 1 ? 'hard' : 'normal';
-  return playerIndex === 1 ? 'normal' : 'hard';
+  if (state.tournamentStage === 2) return playerIndex === tournamentSpecialSeat() ? 'hard' : 'normal';
+  return playerIndex === tournamentSpecialSeat() ? 'normal' : 'hard';
 }
 
 function renderThemeControls() { if (els['theme-name']) els['theme-name'].textContent = THEME_LIST.find(([id])=>id===settings.theme)?.[1] || settings.theme;
@@ -413,7 +417,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
             ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${'D'}</span>` : ''}
             ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act acting">ACTING</span>' : ''}
           </div>
-          <div class="stack">${formatStack(player.stack)}</div><div class="difficulty-label">${effectiveDifficulty(player.id)}</div>
+          <div class="stack">${formatStack(player.stack)}</div>${effectiveDifficulty(player.id) === 'normal' ? '' : `<div class="difficulty-label">${effectiveDifficulty(player.id)}</div>`}
           <div class="bet-line">${betText(player)}</div>
         </div>
         <div class="hole-wrap">

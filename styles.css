@@ -1016,7 +1016,7 @@ body[data-theme="volcanic"] .table {
     radial-gradient(circle at 78% 24%, rgba(255,193,7,0.30), transparent 22%),
     repeating-linear-gradient(128deg, rgba(255,87,34,0.13) 0 2px, transparent 2px 34px),
     repeating-linear-gradient(38deg, rgba(0,0,0,0.36) 0 8px, transparent 8px 28px),
-    linear-gradient(180deg, #2b160f, #120806);
+    linear-gradient(180deg, #1a0500, #000000);
   box-shadow:
     inset 0 0 0 8px #17100d,
     inset 0 0 0 11px rgba(255,87,34,0.55),
@@ -1878,16 +1878,16 @@ body:not([data-theme="volcanic"])[data-felt="black"] .table { background: radial
 /* v0.8.2 original volcanic, fluid radial gradation */
 body[data-theme="volcanic"] .table {
   background:
-    radial-gradient(ellipse 90% 75% at 22% 78%, rgba(255,87,34,0.72), rgba(255,61,0,0.38) 34%, rgba(255,61,0,0.12) 58%, transparent 78%),
-    radial-gradient(ellipse 85% 70% at 78% 24%, rgba(255,193,7,0.58), rgba(255,143,0,0.32) 36%, rgba(255,143,0,0.10) 60%, transparent 80%),
+    radial-gradient(ellipse 90% 75% at 22% 78%, rgba(255,45,0,0.95), rgba(255,61,0,0.38) 34%, rgba(255,61,0,0.12) 58%, transparent 78%),
+    radial-gradient(ellipse 85% 70% at 78% 24%, rgba(255,140,0,0.9), rgba(255,143,0,0.32) 36%, rgba(255,143,0,0.10) 60%, transparent 80%),
     radial-gradient(ellipse 70% 60% at 52% 52%, rgba(255,110,0,0.30), rgba(255,61,0,0.10) 55%, transparent 78%),
     repeating-linear-gradient(128deg, rgba(255,87,34,0.13) 0 2px, transparent 2px 34px),
     repeating-linear-gradient(38deg, rgba(0,0,0,0.36) 0 8px, transparent 8px 28px),
-    linear-gradient(180deg, #2b160f, #120806);
+    linear-gradient(180deg, #1a0500, #000000);
   box-shadow:
     inset 0 0 0 8px #17100d,
     inset 0 0 0 11px rgba(255,87,34,0.75),
-    inset 0 0 62px rgba(255,61,0,0.42),
+    inset 0 0 78px rgba(255,45,0,0.75), 0 0 52px rgba(255,69,0,0.55),
     0 14px 34px rgba(0,0,0,0.5);
   filter: none;
 }
@@ -2294,13 +2294,13 @@ body[data-theme="sakura"] .card.back { background: radial-gradient(circle at 35%
 /* v0.9.9 subtle tables smooth gradients sakura blossom */
 body[data-theme="volcanic"][data-felt] .table {
   background:
-    radial-gradient(ellipse 90% 75% at 22% 78%, rgba(255,87,34,0.72), rgba(255,61,0,0.38) 34%, rgba(255,61,0,0.12) 58%, transparent 78%),
-    radial-gradient(ellipse 85% 70% at 78% 24%, rgba(255,193,7,0.58), rgba(255,143,0,0.32) 36%, rgba(255,143,0,0.10) 60%, transparent 80%),
+    radial-gradient(ellipse 90% 75% at 22% 78%, rgba(255,45,0,0.95), rgba(255,61,0,0.38) 34%, rgba(255,61,0,0.12) 58%, transparent 78%),
+    radial-gradient(ellipse 85% 70% at 78% 24%, rgba(255,140,0,0.9), rgba(255,143,0,0.32) 36%, rgba(255,143,0,0.10) 60%, transparent 80%),
     radial-gradient(ellipse 70% 60% at 52% 52%, rgba(255,110,0,0.30), rgba(255,61,0,0.10) 55%, transparent 78%),
     repeating-linear-gradient(128deg, rgba(255,87,34,0.13) 0 2px, transparent 2px 34px),
     repeating-linear-gradient(38deg, rgba(0,0,0,0.36) 0 8px, transparent 8px 28px),
-    linear-gradient(180deg, #2b160f, #120806);
-  box-shadow: inset 0 0 0 8px #17100d, inset 0 0 0 11px rgba(255,87,34,0.75), inset 0 0 62px rgba(255,61,0,0.42), 0 14px 34px rgba(0,0,0,0.5);
+    linear-gradient(180deg, #1a0500, #000000);
+  box-shadow: inset 0 0 0 8px #17100d, inset 0 0 0 11px rgba(255,87,34,0.75), inset 0 0 78px rgba(255,45,0,0.75), 0 0 52px rgba(255,69,0,0.55), 0 14px 34px rgba(0,0,0,0.5);
   filter: none;
 }
 body[data-theme="celestial"][data-felt] .table {
@@ -2317,22 +2317,22 @@ body[data-theme="celestial"][data-felt] .table {
 /* traditional smooth felt */
 body[data-theme="classic"][data-felt] .table { background: radial-gradient(ellipse at center, #0f7a45, #064e2e 62%, #032d1b); filter:none; }
 body[data-theme="fontainebleau"][data-felt] .table { background: radial-gradient(ellipse at center, #1256b8, #072f6e 62%, #031a42); filter:none; }
-body[data-theme="western"][data-felt] .table { background: radial-gradient(ellipse at center, #7a4a1f, #4a2a10 62%, #241105); filter:none; }
-body[data-theme="hawaiian"][data-felt] .table { background: radial-gradient(ellipse at center, #14a3a8, #0b6b7a 58%, #063f5c); filter:none; }
-body[data-theme="velvet"][data-felt] .table { background: radial-gradient(ellipse at center, #7e22ce, #4a1078 62%, #22063d); filter:none; }
+body[data-theme="western"][data-felt] .table { background: radial-gradient(circle at 12% 18%, rgba(255,193,7,.35) 0 5px, transparent 7px), radial-gradient(circle at 88% 18%, rgba(255,193,7,.35) 0 5px, transparent 7px), radial-gradient(ellipse 58% 46% at center, #147a45 0 72%, transparent 100%), linear-gradient(135deg,#5b3413,#2a1607 55%,#120801); box-shadow:inset 0 0 0 10px #3b2110,inset 0 0 0 13px #c9a227,0 14px 34px rgba(0,0,0,.55); filter:none; }
+body[data-theme="hawaiian"][data-felt] .table { background: radial-gradient(circle at 14% 20%, rgba(255,105,150,.8) 0 8px, rgba(255,183,77,.7) 9px 15px, transparent 17px), radial-gradient(circle at 86% 80%, rgba(255,105,150,.75) 0 7px, rgba(255,183,77,.65) 8px 14px, transparent 16px), radial-gradient(ellipse 58% 46% at center, #0e7490 0 72%, transparent 100%), linear-gradient(135deg,#14b8a6,#0369a1 58%,#082f49); box-shadow:inset 0 0 0 9px #f5d6a0,inset 0 0 54px rgba(45,212,191,.45); filter:none; }
+body[data-theme="velvet"][data-felt] .table { background: radial-gradient(ellipse at 22% 18%, rgba(212,175,55,.35), transparent 42%), radial-gradient(ellipse 58% 46% at center, #581c87 0 72%, transparent 100%), linear-gradient(135deg,#7e22ce,#3b0764 58%,#16031f); box-shadow:inset 0 0 0 9px #2e1065,inset 0 0 0 12px #d4af37,inset 0 0 64px rgba(168,85,247,.5); filter:none; }
 body[data-theme="cyberpunk"][data-felt] .table {
   background:
     radial-gradient(ellipse 62% 48% at center, transparent 0 96%, rgba(0,240,255,.55) 97%, transparent 99%),
-    radial-gradient(ellipse at center, #2a0a4a, #12041f 68%, #05010f);
+    radial-gradient(circle at 12% 18%, rgba(0,240,255,.5), transparent 34%), radial-gradient(circle at 88% 82%, rgba(255,0,170,.5), transparent 34%), radial-gradient(ellipse at center, #2a0a4a, #12041f 68%, #05010f);
   box-shadow: 0 0 42px rgba(255,0,170,.55), inset 0 0 44px rgba(0,240,255,.22);
   filter:none;
 }
 /* abstract subtle edge pattern, clear center, smooth gradient */
 body[data-theme="tokyo"][data-felt] .table { background: radial-gradient(ellipse 58% 46% at center, #102a63 0 72%, transparent 100%), repeating-linear-gradient(90deg, rgba(0,229,255,.16) 0 1px, transparent 1px 44px), repeating-linear-gradient(0deg, rgba(255,0,170,.14) 0 1px, transparent 1px 44px), radial-gradient(ellipse at center, #123a8a, #020617 78%); filter:none; }
-body[data-theme="aurora"][data-felt] .table { background: radial-gradient(ellipse 58% 46% at center, #075e4b 0 72%, transparent 100%), repeating-linear-gradient(60deg, rgba(0,255,163,.15) 0 1px, transparent 1px 48px), radial-gradient(ellipse at 25% 20%, rgba(167,139,250,.35), transparent 48%), radial-gradient(ellipse at center, #08765c, #01131a 80%); filter:none; }
+body[data-theme="aurora"][data-felt] .table { background: radial-gradient(ellipse 58% 46% at center, #064e3b 0 72%, transparent 100%), radial-gradient(ellipse 70% 28% at 25% 8%, rgba(0,255,163,.75), transparent 70%), radial-gradient(ellipse 70% 28% at 78% 10%, rgba(167,139,250,.7), transparent 70%), linear-gradient(180deg,#042f2e,#01131a); box-shadow:inset 0 0 64px rgba(0,255,163,.45),0 0 44px rgba(167,139,250,.4); filter:none; }
 body[data-theme="abyss"][data-felt] .table { background: radial-gradient(ellipse 58% 46% at center, #064e73 0 72%, transparent 100%), repeating-linear-gradient(60deg, rgba(0,212,255,.15) 0 1px, transparent 1px 42px), repeating-linear-gradient(-60deg, rgba(0,255,200,.12) 0 1px, transparent 1px 42px), radial-gradient(ellipse at center, #075985, #00040d 80%); filter:none; }
 body[data-theme="firefly"][data-felt] .table { background: radial-gradient(ellipse 58% 46% at center, #166534 0 72%, transparent 100%), repeating-radial-gradient(ellipse at center, transparent 0 70px, rgba(163,255,0,.18) 71px 72px, transparent 73px 140px), radial-gradient(ellipse at center, #1a7a3a, #021207 80%); filter:none; }
-body[data-theme="crimson"][data-felt] .table { background: radial-gradient(ellipse 58% 46% at center, #7f1d3a 0 72%, transparent 100%), repeating-linear-gradient(36deg, rgba(255,46,99,.16) 0 1px, transparent 1px 48px), repeating-linear-gradient(-36deg, rgba(255,140,0,.13) 0 1px, transparent 1px 48px), radial-gradient(ellipse at center, #991b45, #160008 80%); filter:none; }
+body[data-theme="crimson"][data-felt] .table { background: radial-gradient(circle at 16% 20%, rgba(249,115,22,.8) 0 4px, transparent 8px), radial-gradient(circle at 84% 24%, rgba(255,46,99,.85) 0 5px, transparent 9px), radial-gradient(ellipse 58% 46% at center, #7f1d3a 0 72%, transparent 100%), linear-gradient(135deg,#991b1b,#450a0a 58%,#0d0007); box-shadow:inset 0 0 64px rgba(255,46,99,.5),0 0 44px rgba(249,115,22,.4); filter:none; }
 /* sakura cherry blossom white pinks transitions */
 body[data-theme="sakura"] { --bg:#2a0218; --felt:#f9a8d4; --felt-dark:#831843; --panel:#4a0630; --text:#fff0f7; --muted:#ffc2dd; --gold:#ff2e9a; --primary:#ff2e9a; --button:#7a0c4a; --card-bg:#ffffff; --card-back:#ff2e9a; --rail:rgba(255,46,154,.95); --accent:#ff2e9a; }
 body[data-theme="sakura"][data-felt] .table {
