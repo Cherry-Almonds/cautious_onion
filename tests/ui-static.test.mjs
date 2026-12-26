@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.1\.5/);
-  assert.match(html, /js\/main\.js\?v=1\.1\.5/);
+  assert.match(html, /styles\.css\?v=1\.1\.6/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.6/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -466,7 +466,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.1\.5/);
+  assert.match(html, /v1\.1\.6/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -477,7 +477,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.1\.5/);
+  assert.match(html, /v1\.1\.6/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -533,4 +533,11 @@ test("v1.1.5 card front styles", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   assert.match(html, /Card front/); assert.match(html, /Theme edge only/); assert.match(css, /data-card-front="gradient"/);
+});
+
+test("v1.1.6 card front applies table settings", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.ok(html.indexOf('data-settings-group="table"') < html.indexOf('id="card-front"') && html.indexOf('id="card-front"') < html.indexOf('data-settings-group="display"'));
+  assert.match(js, /dataset\.cardFront/); assert.match(js, /settings\.cardFront = els/);
 });

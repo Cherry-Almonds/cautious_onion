@@ -116,7 +116,7 @@ if (els.mode) els.mode.value = settings.mode;
 if (els.speed) els.speed.value = settings.speed;
 if (els['deal-animation']) els['deal-animation'].value = settings.dealAnimation || 'animated';
 els.training.checked = settings.training;
-els['card-front'].checked = settings.themeCardColors === true;
+if (els['card-front']) els['card-front'].value = settings.cardFront || (settings.themeCardColors ? 'gradient' : 'plain');
 if (els['helper-mode']) els['helper-mode'].checked = settings.helperMode === true;
 els.sound.checked = settings.sound;
 if (els['card-back']) els['card-back'].value = settings.cardBack || 'theme';
@@ -328,7 +328,7 @@ function render() {
   document.body.dataset.cardBack = settings.cardBack || 'theme';
   document.body.dataset.cardBackStyle = settings.cardBackStyle === 'icons' ? 'gradient' : settings.cardBackStyle || 'gradient';
   document.body.dataset.felt = settings.felt || 'theme';
-  document.body.classList.toggle('card-front', settings.themeCardColors === true);
+  document.body.dataset.cardFront = settings.cardFront || (settings.themeCardColors ? 'gradient' : 'plain');
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
   els['hero-panel'].classList.toggle('active', state.actorIndex === 0 && state.street !== 'complete');
@@ -1072,7 +1072,7 @@ els.training.addEventListener('change', () => {
   settings.training = els.training.checked;
   render();
 });
-els['card-front'].addEventListener('change', () => { settings.themeCardColors = els['card-front'].checked; render(); });
+if (els['card-front']) els['card-front'].addEventListener('change', () => { settings.cardFront = els['card-front'].value; settings.themeCardColors = settings.cardFront !== 'plain'; render(); });
 if (els['helper-mode']) els['helper-mode'].addEventListener('change', () => { settings.helperMode = els['helper-mode'].checked; trainingCache = { key: '', html: '' }; render(); });
 if (els['card-back']) els['card-back'].addEventListener('change', () => { settings.cardBack = els['card-back'].value; render(); });
 if (els['card-back-style']) els['card-back-style'].addEventListener('change', () => { settings.cardBackStyle = els['card-back-style'].value; render(); });
