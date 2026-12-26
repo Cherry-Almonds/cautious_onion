@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.8\.8/);
-  assert.match(html, /js\/main\.js\?v=0\.8\.8/);
+  assert.match(html, /styles\.css\?v=0\.8\.9/);
+  assert.match(html, /js\/main\.js\?v=0\.8\.9/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -288,5 +288,15 @@ test("v0.8.8 clean seats no boxes", () => {
   assert.match(css, /\.avatar-column \{ display: contents; \}/);
   assert.match(css, /\.player-info \{[^}]*position: static !important;/s);
   assert.match(css, /\.player-head \{ display: none !important; \}/);
-  assert.match(html, /v0\.8\.8/);
+  assert.match(css, /v0\.8\.8 clean/);
+});
+
+test("v0.8.9 raise anchored above actions not viewport", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const block = css.slice(css.indexOf("v0.8.9 raise anchored"));
+  assert.match(block, /\.actions \{ position: relative !important; \}/);
+  assert.match(block, /position: absolute !important;[^}]*bottom: calc\(100% \+ 8px\) !important;/s);
+  assert.doesNotMatch(block, /position: fixed/);
+  assert.match(html, /v0\.8\.9/);
 });

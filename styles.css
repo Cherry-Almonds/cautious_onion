@@ -2047,3 +2047,19 @@ body[data-theme="volcanic"] .table {
   .player.hero .hole-cards .card { width: 38px; height: 54px; }
   .ai-seat .hole-cards .card { width: 28px; height: 40px; }
 }
+
+/* v0.8.9 raise anchored to actions */
+.actions { position: relative !important; }
+.actions .raise-controls {
+  position: absolute !important; right: 0; left: auto;
+  bottom: calc(100% + 8px) !important; width: min(430px, 100%);
+}
+@media (max-aspect-ratio: 4/3) {
+  .actions .raise-controls { left: 0; right: 0; width: 100%; }
+}
+.ai-seat.active, .player.hero.active, .ai-seat.winner, .player.hero.winner {
+  box-shadow: none !important; outline: 0 !important;
+}
+.ai-seat.active .avatar, .player.hero.active .avatar {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
