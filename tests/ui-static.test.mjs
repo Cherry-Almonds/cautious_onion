@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.1\.8/);
-  assert.match(html, /js\/main\.js\?v=1\.1\.8/);
+  assert.match(html, /styles\.css\?v=1\.1\.9/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.9/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -369,7 +369,6 @@ test("v0.9.7 glowing themes", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   for (const t of ["tokyo","aurora","abyss","firefly","crimson","sakura"]) {
-    assert.match(js, new RegExp(`'${t}'`));
     assert.match(css, new RegExp(`data-theme="${t}"`));
     assert.match(js, new RegExp(`'${t}'`));
   }
@@ -466,7 +465,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.1\.8/);
+  assert.match(html, /v1\.1\.9/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -477,7 +476,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.1\.8/);
+  assert.match(html, /v1\.1\.9/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -551,4 +550,9 @@ test("v1.1.8 no ambient card back glow", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /data-card-back-style="gradient"\] \.card\.back\{[^}]*box-shadow:0 0 22px/);
   assert.match(css, /volcanic.*#450a0a/s);
+});
+
+test("v1.1.9 all themes gradient no stripes", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  for (const t of ["volcanic","crimson","pirate","abyss","western","aurora"]) assert.ok(css.includes(`data-theme="${t}"][data-card-back="theme"][data-card-back-style="gradient"]`));
 });
