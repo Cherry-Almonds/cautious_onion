@@ -911,21 +911,23 @@ function scheduleAi() {
   }
   const actor = state.actorIndex;
   const key = `${state.handNumber}:${state.history.length}:${actor}:${settings.speed}:${state.mode}`;
-  if (key === aiTimerKey) return;
+  if (key === aiTimerKey && aiTimer) return;
   aiTimerKey = key;
   if (aiTimer) clearTimeout(aiTimer);
   aiTimer = setTimeout(() => {
+    aiTimer = null; aiTimerKey = '';
     if (state.actorIndex !== actor || state.street === 'complete') return;
-    const view = viewForPlayer(state, actor); // no other hole cards, no deck
-    const rng = createRng(state.aiRngState || 1);
-    const decision = chooseAiAction(view, {
-      difficulty: effectiveDifficulty(actor),
-      profile: opponentProfileForAi(),
-      rng,
-    });
-    state.aiRngState = rng.state;
-    applyAction(state, actor, decision);
-    playSound(decision.type === 'fold' ? 'fold' : decision.type === 'check' ? 'check' : 'chip');
+    try {
+      const view = viewForPlayer(state, actor);
+      const rng = createRng(state.aiRngState || 1);
+      const decision = chooseAiAction(view, { difficulty: effectiveDifficulty(actor), profile: opponentProfileForAi(), rng });
+      state.aiRngState = rng.state;
+      applyAction(state, actor, decision);
+      playSound(decision.type === 'fold' ? 'fold' : decision.type === 'check' ? 'check' : 'chip');
+    } catch {
+      const summary = legalActionSummary(state, actor);
+      applyAction(state, actor, summary.canCheck ? { type: 'check' } : { type: 'fold' });
+    }
     afterAction();
   }, speedDelays().ai);
 }

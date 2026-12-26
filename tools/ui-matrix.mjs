@@ -9,7 +9,7 @@ const checks = [
   ["suits red black", "#c62828 !important"],
   ["card back listener", "card-back"],
   ["felt listener", "felt"],
-  ["visible version", "v1.1.0"],
+  ["visible version", "v1.1.1"],
 ];
 let failed = 0;
 for (const [name, text] of checks) {
