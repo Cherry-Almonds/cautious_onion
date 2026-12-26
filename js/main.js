@@ -29,7 +29,7 @@ const els = Object.fromEntries(
     'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'match-tournament', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
     'fold-button', 'check-call-button', 'bet-raise-button',
     'raise-controls', 'raise-label', 'raise-slider', 'raise-amount', 'raise-input',
-    'raise-cancel', 'shortcut-hint', 'session-stats', 'history',
+    'raise-cancel', 'shortcut-hint', 'pre-actions', 'session-stats', 'history',
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -413,7 +413,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
             ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${'D'}</span>` : ''}
             ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act acting">ACTING</span>' : ''}
           </div>
-          <div class="stack">${formatStack(player.stack)}</div>
+          <div class="stack">${formatStack(player.stack)}</div><div class="difficulty-label">${effectiveDifficulty(player.id)}</div>
           <div class="bet-line">${betText(player)}</div>
         </div>
         <div class="hole-wrap">
@@ -662,7 +662,22 @@ function turnStatusText() {
   return stage + capitalize(state.street);
 }
 
+let preAction = null;
+function executePreAction() {
+  if (!preAction || state.actorIndex !== 0 || state.street === 'complete' || pendingStart) return;
+  const summary = legalActionSummary(state, 0);
+  const action = preAction; preAction = null;
+  if (action === 'fold' && summary.canFold) heroAction({ type: 'fold' });
+  else if (action === 'check-fold') heroAction(summary.canCheck ? { type: 'check' } : { type: 'fold' });
+  else if (action === 'call-any' && summary.callAmount > 0) heroAction({ type: 'call' });
+  else if (action === 'call-any' && summary.canCheck) heroAction({ type: 'check' });
+}
 function renderActions() {
+  if (els['pre-actions']) {
+    els['pre-actions'].hidden = state.actorIndex === 0 || state.street === 'complete' || pendingStart;
+    els['pre-actions'].querySelectorAll('[data-pre-action]').forEach((b)=>b.classList.toggle('selected', b.dataset.preAction===preAction));
+  }
+  setTimeout(executePreAction, 0);
   const summary = legalActionSummary(state, 0);
   const locked = isInputLocked();
   const heroTurn = summary.isTurn && !locked;
@@ -725,6 +740,16 @@ function updateRaiseControls(amount) {
   betRaise.classList.add('confirming');
 }
 
+function helperDrawText(view) {
+  const cards = [...view.hole, ...view.board];
+  const suits = {}; for (const c of cards) suits[suitOf(c)] = (suits[suitOf(c)] || 0) + 1;
+  const flushDraw = Object.values(suits).some((n) => n === 4);
+  const ranks = [...new Set(cards.map(rankOf))].sort((a,b)=>a-b);
+  let straightDraw = false;
+  for (let i=0;i<ranks.length;i++) if (ranks.filter(r=>r>=ranks[i]&&r<ranks[i]+5).length===4) straightDraw=true;
+  const made = view.board.length>=3 ? evaluateHand(cards).name : 'preflop';
+  return `${made}${flushDraw?' - flush draw, about 9 outs':''}${straightDraw?' - straight draw':''}.`;
+}
 function helperAction(equity, potOdds, view) {
   if (view.toCall > 0) {
     if (equity < potOdds) return `Fold - equity ${percent(equity)} is below pot odds ${percent(potOdds)}.`;
@@ -753,7 +778,7 @@ function renderTraining() {
       html: `Estimated equity <strong>${percent(info.equity)}</strong>` +
         (view.toCall > 0 ? ` · pot odds to call <strong>${percent(potOdds)}</strong>` : '') +
         (settings.helperMode ? `<br><strong>Helper: ${helperAction(info.equity, potOdds, view)}</strong>` : '') +
-        `<br><span>Estimate vs likely range, not actual AI cards.</span>`,
+        `<br><span>${helperDrawText(view)} Estimate vs likely range, not actual AI cards.</span>`,
     };
   }
   panel.innerHTML = trainingCache.html;
@@ -1109,7 +1134,7 @@ document.querySelectorAll('[data-preset]').forEach((button) => {
     if (button.dataset.preset === 'min') target = summary.minRaise;
     else if (button.dataset.preset === 'allin') target = summary.maxRaise;
     else {
-      const fraction = button.dataset.preset === 'half-pot' ? 0.5 : 1;
+      const fraction = { 'third-pot': 0.33, 'half-pot': 0.5, 'three-quarter-pot': 0.75, pot: 1 }[button.dataset.preset] || 1;
       target = state.currentBet === 0
         ? Math.round(pot * fraction)
         : state.currentBet + Math.round((pot + toCall) * fraction);
@@ -1184,7 +1209,20 @@ function capitalize(text) {
 }
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('service-worker.js')
+  navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update();
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          const bar = document.createElement('div'); bar.className = 'update-bar';
+          bar.innerHTML = 'Update available <button type="button">Refresh</button>';
+          bar.querySelector('button').addEventListener('click', () => location.reload());
+          document.body.append(bar);
+        }
+      });
+    });
+  })
     .then((registration) => registration.update())
     .catch(() => {});
 }
@@ -1201,3 +1239,8 @@ document.querySelectorAll('[data-settings-tab]').forEach((button) => button.addE
 }));
 document.querySelectorAll('[data-settings-group]').forEach((group) => { group.hidden = group.dataset.settingsGroup !== 'game'; });
 if (els['stack-display']) els['stack-display'].addEventListener('change', () => { settings.stackDisplay = els['stack-display'].value; render(); });
+
+document.querySelectorAll('[data-pre-action]').forEach((button) => button.addEventListener('click', () => {
+  preAction = preAction === button.dataset.preAction ? null : button.dataset.preAction;
+  render();
+}));

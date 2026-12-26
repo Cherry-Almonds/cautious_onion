@@ -2427,3 +2427,10 @@ body[data-card-back="gold"] .card.back { background:repeating-linear-gradient(45
 /* v1.0.5 helper small tournament mix showdown */
 .center .training { font-size:.78rem; line-height:1.35; padding:6px 10px; margin-top:6px; max-width:min(520px,92%); }
 .center .message { font-size:.92rem; font-weight:700; }
+
+/* v1.0.7 preaction presets labels helper update */
+.pre-actions { display:flex; gap:8px; align-items:center; justify-content:flex-end; margin-top:8px; font-size:.85rem; }
+.pre-actions[hidden]{display:none!important;}
+.pre-actions button.selected{outline:3px solid var(--accent); font-weight:900;}
+.difficulty-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;opacity:.85;text-align:center;}
+.update-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:999;background:#111;color:#fff;border:2px solid var(--accent);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}

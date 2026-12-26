@@ -9,7 +9,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.0.6">
+  <link rel="stylesheet" href="styles.css?v=1.0.7">
 </head>
 <body>
   <main class="app">
@@ -17,7 +17,7 @@
       <div>
         <h1>Heads-Up Hold'em</h1>
       </div>
-      <span class="version" id="version">v1.0.6</span>
+      <span class="version" id="version">v1.0.7</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -82,7 +82,9 @@
         <div class="raise-controls" id="raise-controls" hidden>
           <div class="preset-row">
             <button type="button" data-preset="min">Min</button>
-            <button type="button" data-preset="half-pot">1/2 Pot</button>
+            <button type="button" data-preset="third-pot">33%</button>
+            <button type="button" data-preset="half-pot">50%</button>
+            <button type="button" data-preset="three-quarter-pot">75%</button>
             <button type="button" data-preset="pot">Pot</button>
             <button type="button" data-preset="allin" class="danger-outline">All-In</button>
             <button type="button" id="raise-cancel" class="raise-cancel" aria-label="Cancel raise">×</button>
@@ -98,6 +100,12 @@
             </label>
             <span class="raise-hint">Press Raise again to confirm</span>
           </div>
+        </div>
+        <div class="pre-actions" id="pre-actions" hidden>
+          <span>Pre-action:</span>
+          <button type="button" data-pre-action="fold">Fold</button>
+          <button type="button" data-pre-action="check-fold">Check/Fold</button>
+          <button type="button" data-pre-action="call-any">Call any</button>
         </div>
         <p class="shortcut-hint" id="shortcut-hint">
           Keys: F fold · C check/call · R raise/confirm · Esc cancel · N deal now
@@ -184,6 +192,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=1.0.6"></script>
+  <script type="module" src="js/main.js?v=1.0.7"></script>
 </body>
 </html>
