@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.6/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.6/);
+  assert.match(html, /styles\.css\?v=0\.9\.7/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.7/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -361,5 +361,18 @@ test("v0.9.6 previous hand action pill hidden", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(css, /\.action-pill\[hidden\] \{ display: none !important; \}/);
-  assert.match(html, /v0\.9\.6/);
+  assert.match(css, /v0\.9\.6 hidden/);
+});
+
+test("v0.9.7 glowing themes", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  for (const t of ["tokyo","aurora","solar","abyss","ember","firefly","crimson","sakura"]) {
+    assert.match(html, new RegExp(`value="${t}"`));
+    assert.match(css, new RegExp(`data-theme="${t}"`));
+    assert.match(js, new RegExp(`'${t}'`));
+  }
+  assert.doesNotMatch(html, /Laser Arcade|Ultraviolet/);
+  assert.match(html, /v0\.9\.7/);
 });

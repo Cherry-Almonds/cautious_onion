@@ -63,7 +63,7 @@ let settings = loadJson(SETTINGS_KEY, {
   largeText: false,
   highContrast: false,
 });
-if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet'].includes(settings.theme)) {
+if (!['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet', 'tokyo', 'aurora', 'solar', 'abyss', 'ember', 'firefly', 'crimson', 'sakura'].includes(settings.theme)) {
   settings.theme = 'classic';
 }
 if (!settings.autoDealMigrated) {
@@ -919,7 +919,7 @@ function restartConfiguredGame(tournamentStage = 1, seed = randomSeed(), confirm
   aiTimerKey = ''; autoDealTimerKey = ''; runoutTimerKey = '';
   profile.countedHand = state.handNumber;
   if (settings.randomTheme) {
-    const themes = ['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet'].filter((t) => t !== settings.theme);
+    const themes = ['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet', 'tokyo', 'aurora', 'solar', 'abyss', 'ember', 'firefly', 'crimson', 'sakura'].filter((t) => t !== settings.theme);
     settings.theme = themes[Math.floor(Math.random() * themes.length)];
     if (els.theme) els.theme.value = settings.theme;
   }
