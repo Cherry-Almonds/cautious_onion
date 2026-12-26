@@ -2434,7 +2434,9 @@ body[data-theme="firefly"][data-card-back="theme"] .card.back { background:radia
 .card:not(.back):not(.empty) { background:#fff !important; color:#111 !important; }
 .card.suit-hearts:not(.back), .card.suit-diamonds:not(.back), .card.red:not(.back) { color:#c62828 !important; }
 .card.suit-spades:not(.back), .card.suit-clubs:not(.back) { color:#111 !important; }
-body.theme-card-colors .card.red:not(.back) { color:var(--accent) !important; }
+body[data-card-front="gradient"] .card:not(.back):not(.empty){background:linear-gradient(160deg,#fff 0%,#fff 52%,color-mix(in srgb,var(--accent) 42%,#fff) 100%);border:2px solid var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent)}
+body[data-card-front="edge"] .card:not(.back):not(.empty){background:#fff;border:3px solid var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent)}
+body[data-card-front] .card.red:not(.back){color:#c62828} body[data-card-front] .card:not(.red):not(.back):not(.empty){color:#111}
 body[data-felt="green"] .table { background:radial-gradient(ellipse at center,#00a85a,#045c32 72%) !important; }
 body[data-felt="blue"] .table { background:radial-gradient(ellipse at center,#0077e6,#003a75 72%) !important; }
 body[data-felt="black"] .table { background:radial-gradient(ellipse at center,#2a2f36,#05070a 72%) !important; }

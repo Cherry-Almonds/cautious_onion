@@ -23,7 +23,7 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 const THEME_LIST = [['classic','Classic'],['fontainebleau','Fontainebleau'],['cyberpunk','Cyberpunk'],['volcanic','Volcanic'],['hawaiian','Hawaiian'],['celestial','Celestial'],['western','Western'],['pirate','Pirate'],['tokyo','Tokyo'],['aurora','Aurora'],['abyss','Abyss'],['firefly','Firefly'],['crimson','Crimson'],['sakura','Sakura']];
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'random-theme', 'theme-swatches', 'theme-name', 'tournament-note', 'reset-settings', 'stack-display', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'theme-card-colors', 'helper-mode', 'sound', 'card-back', 'card-back-style', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'random-theme', 'theme-swatches', 'theme-name', 'tournament-note', 'reset-settings', 'stack-display', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'card-front', 'helper-mode', 'sound', 'card-back', 'card-back-style', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'match-tournament', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -116,7 +116,7 @@ if (els.mode) els.mode.value = settings.mode;
 if (els.speed) els.speed.value = settings.speed;
 if (els['deal-animation']) els['deal-animation'].value = settings.dealAnimation || 'animated';
 els.training.checked = settings.training;
-els['theme-card-colors'].checked = settings.themeCardColors === true;
+els['card-front'].checked = settings.themeCardColors === true;
 if (els['helper-mode']) els['helper-mode'].checked = settings.helperMode === true;
 els.sound.checked = settings.sound;
 if (els['card-back']) els['card-back'].value = settings.cardBack || 'theme';
@@ -328,7 +328,7 @@ function render() {
   document.body.dataset.cardBack = settings.cardBack || 'theme';
   document.body.dataset.cardBackStyle = settings.cardBackStyle === 'icons' ? 'gradient' : settings.cardBackStyle || 'gradient';
   document.body.dataset.felt = settings.felt || 'theme';
-  document.body.classList.toggle('theme-card-colors', settings.themeCardColors === true);
+  document.body.classList.toggle('card-front', settings.themeCardColors === true);
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
   els['hero-panel'].classList.toggle('active', state.actorIndex === 0 && state.street !== 'complete');
@@ -1072,7 +1072,7 @@ els.training.addEventListener('change', () => {
   settings.training = els.training.checked;
   render();
 });
-els['theme-card-colors'].addEventListener('change', () => { settings.themeCardColors = els['theme-card-colors'].checked; render(); });
+els['card-front'].addEventListener('change', () => { settings.themeCardColors = els['card-front'].checked; render(); });
 if (els['helper-mode']) els['helper-mode'].addEventListener('change', () => { settings.helperMode = els['helper-mode'].checked; trainingCache = { key: '', html: '' }; render(); });
 if (els['card-back']) els['card-back'].addEventListener('change', () => { settings.cardBack = els['card-back'].value; render(); });
 if (els['card-back-style']) els['card-back-style'].addEventListener('change', () => { settings.cardBackStyle = els['card-back-style'].value; render(); });

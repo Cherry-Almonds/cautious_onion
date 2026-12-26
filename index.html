@@ -9,7 +9,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.1.4">
+  <link rel="stylesheet" href="styles.css?v=1.1.5">
 </head>
 <body>
   <main class="app">
@@ -17,7 +17,7 @@
       <div>
         <h1>Heads-Up Hold'em</h1>
       </div>
-      <span class="version" id="version">v1.1.4</span>
+      <span class="version" id="version">v1.1.5</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -145,7 +145,7 @@
           <label class="check-label"><input type="checkbox" id="high-contrast"> High contrast</label>
           <label>Deal animation <select id="deal-animation"><option value="animated" selected>Animated</option><option value="instant">Instant</option></select></label>
           <label class="check-label"><input type="checkbox" id="training"> Training odds</label>
-          <label class="check-label"><input type="checkbox" id="theme-card-colors"> Theme card colors</label>
+          <label>Card front <select id="card-front"><option value="plain">Plain</option><option value="gradient">Theme gradient</option><option value="edge">Theme edge only</option></select></label>
           <label>Stack display <select id="stack-display"><option value="chips">Chips</option><option value="bb">Big blinds</option></select></label>
         </fieldset>
         <fieldset data-settings-group="sound"><legend>Sound &amp; Feel</legend>
@@ -193,6 +193,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=1.1.4"></script>
+  <script type="module" src="js/main.js?v=1.1.5"></script>
 </body>
 </html>
