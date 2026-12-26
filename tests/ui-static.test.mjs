@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.9/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.9/);
+  assert.match(html, /styles\.css\?v=1\.0\.0/);
+  assert.match(html, /js\/main\.js\?v=1\.0\.0/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -396,5 +396,15 @@ test("v0.9.9 subtle tables sakura blossom", () => {
   assert.match(css, /v0\.9\.9 subtle tables smooth gradients sakura blossom/);
   assert.match(css, /#fff7fb 0%, #ffe4f1/);
   assert.match(css, /body\[data-theme="classic"\]\[data-felt\] \.table \{ background: radial-gradient/);
-  assert.match(html, /v0\.9\.9/);
+  assert.match(css, /v0\.9\.9 subtle/);
+});
+
+test("v1.0.0 theme polish all", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(css, /v1\.0\.0 theme polish all/);
+  assert.match(html, /theme-swatches/); assert.match(html, /theme-favorites/);
+  assert.match(js, /renderThemeControls/); assert.match(js, /randomThemes/);
+  assert.match(html, /v1\.0\.0/);
 });

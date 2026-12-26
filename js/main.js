@@ -20,9 +20,10 @@ const PROFILE_KEY = 'heads-up-holdem-profile-v1';
 const SETTINGS_KEY = 'heads-up-holdem-settings-v1';
 const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs'];
 
+const THEME_LIST = [['classic','Classic'],['fontainebleau','Fontainebleau'],['cyberpunk','Cyberpunk'],['volcanic','Volcanic'],['hawaiian','Hawaiian'],['celestial','Celestial'],['western','Western'],['velvet','Velvet'],['tokyo','Tokyo'],['aurora','Aurora'],['abyss','Abyss'],['firefly','Firefly'],['crimson','Crimson'],['sakura','Sakura']];
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'random-theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'random-theme', 'theme-swatches', 'theme-favorites', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -103,7 +104,9 @@ let advancingTournament = false;
 settings.aiCount = Math.min(5, Math.max(1, state.players.length - 1));
 settings.mode = state.mode || settings.mode;
 els.difficulty.value = settings.difficulty;
+if (!Array.isArray(settings.randomThemes) || !settings.randomThemes.length) settings.randomThemes = ['classic','fontainebleau','cyberpunk','volcanic','hawaiian','celestial','western','velvet','tokyo','aurora','abyss','firefly','crimson','sakura'];
 if (els.theme) els.theme.value = settings.theme;
+renderThemeControls();
 if (els['random-theme']) els['random-theme'].checked = settings.randomTheme === true;
 if (els['ai-count']) els['ai-count'].value = String(settings.aiCount);
 if (els.mode) els.mode.value = settings.mode;
@@ -289,6 +292,11 @@ function effectiveDifficulty() {
   return ['easy', 'normal', 'hard'][state.tournamentStage - 1] || 'hard';
 }
 
+function renderThemeControls() {
+  const sw = els['theme-swatches']; const fav = els['theme-favorites'];
+  if (sw) { sw.replaceChildren(); for (const [id,label] of THEME_LIST) { const b=document.createElement('button'); b.type='button'; b.className='theme-swatch'+(settings.theme===id?' selected':''); b.dataset.themeChoice=id; b.title=label; b.setAttribute('aria-label',label); b.addEventListener('click',()=>{settings.theme=id; if(els.theme)els.theme.value=id; renderThemeControls(); render();}); sw.append(b); } }
+  if (fav) { fav.replaceChildren(); const title=document.createElement('span'); title.textContent='Random pool:'; fav.append(title); for (const [id,label] of THEME_LIST) { const l=document.createElement('label'); const c=document.createElement('input'); c.type='checkbox'; c.checked=settings.randomThemes.includes(id); c.addEventListener('change',()=>{ settings.randomThemes=c.checked?[...new Set([...settings.randomThemes,id])]:settings.randomThemes.filter(t=>t!==id); if(!settings.randomThemes.length)settings.randomThemes=[id]; renderThemeControls(); render(); }); l.append(c,document.createTextNode(label)); fav.append(l); } }
+}
 function render() {
   const hero = state.players[0];
   const revealAll =
@@ -919,9 +927,11 @@ function restartConfiguredGame(tournamentStage = 1, seed = randomSeed(), confirm
   aiTimerKey = ''; autoDealTimerKey = ''; runoutTimerKey = '';
   profile.countedHand = state.handNumber;
   if (settings.randomTheme) {
-    const themes = ['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'velvet', 'tokyo', 'aurora', 'abyss', 'firefly', 'crimson', 'sakura'].filter((t) => t !== settings.theme);
+    const themes = (settings.randomThemes?.length ? settings.randomThemes : THEME_LIST.map(([id])=>id)).filter((t) => t !== settings.theme); if (themes.length) {
     settings.theme = themes[Math.floor(Math.random() * themes.length)];
     if (els.theme) els.theme.value = settings.theme;
+    renderThemeControls();
+    }
   }
   state = createConfiguredGame(seed, tournamentStage);
   handStartHeroStack = state.players[0].stack;
@@ -972,6 +982,7 @@ els.difficulty.addEventListener('change', () => {
 });
 if (els.theme) els.theme.addEventListener('change', () => {
   settings.theme = els.theme.value;
+  renderThemeControls();
   render();
 });
 if (els['random-theme']) els['random-theme'].addEventListener('change', () => {
