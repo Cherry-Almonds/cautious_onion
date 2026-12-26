@@ -623,7 +623,7 @@ function settle(state, foldWinners, type, evaluations = null) {
   const awardText = Object.entries(awards)
     .map(([id, amount]) => `${state.players[id].name} +${amount}`)
     .join(', ');
-  if (awardText) description += ` Awards: ${awardText}.`;
+  if (awardText && Object.keys(awards).length > 1) description += ` Awards: ${awardText}.`;
   if (returned > 0) description += ` ${returned} uncalled returned.`;
 
   state.result = {
