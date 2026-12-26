@@ -290,9 +290,11 @@ function speedDelays() {
   return SPEED_DELAYS[settings.speed] || SPEED_DELAYS.normal;
 }
 
-function effectiveDifficulty() {
-  if (state.mode !== 'tournament') return settings.difficulty;
-  return ['easy', 'normal', 'hard'][state.tournamentStage - 1] || 'hard';
+function effectiveDifficulty(playerIndex = 1) {
+  if (state.mode !== 'tournament') return settings.difficulty || 'normal';
+  if (state.tournamentStage === 1) return 'easy';
+  if (state.tournamentStage === 2) return playerIndex === 1 ? 'hard' : 'normal';
+  return playerIndex === 1 ? 'normal' : 'hard';
 }
 
 function renderThemeControls() { if (els['theme-name']) els['theme-name'].textContent = THEME_LIST.find(([id])=>id===settings.theme)?.[1] || settings.theme;
@@ -647,7 +649,7 @@ function scheduleAutoDeal() {
 }
 
 function turnStatusText() {
-  const stage = state.mode === 'tournament' ? `Tournament table ${state.tournamentStage}/3 · ${effectiveDifficulty()} AI · blinds ${state.smallBlind}/${state.bigBlind} · ` : '';
+  const stage = state.mode === 'tournament' ? `Tournament table ${state.tournamentStage}/3 · mixed AI · blinds ${state.smallBlind}/${state.bigBlind} · ` : '';
   if (state.tournamentAdvance) return `${stage}Stage won — advance when ready`;
   if (state.matchWinner === 0) return state.mode === 'tournament' ? 'Tournament champion' : 'You win — AI busted';
   if (state.matchWinner !== null && state.matchWinner !== undefined) return state.mode === 'tournament' ? 'Game over — knocked out' : 'AI wins — you busted';
@@ -888,7 +890,7 @@ function scheduleAi() {
     const view = viewForPlayer(state, actor); // no other hole cards, no deck
     const rng = createRng(state.aiRngState || 1);
     const decision = chooseAiAction(view, {
-      difficulty: effectiveDifficulty(),
+      difficulty: effectiveDifficulty(actor),
       profile: opponentProfileForAi(),
       rng,
     });

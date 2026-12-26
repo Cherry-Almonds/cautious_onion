@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.0\.4/);
-  assert.match(html, /js\/main\.js\?v=1\.0\.4/);
+  assert.match(html, /styles\.css\?v=1\.0\.5/);
+  assert.match(html, /js\/main\.js\?v=1\.0\.5/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -447,5 +447,17 @@ test("v1.0.4 card felt suits helper defaults", () => {
   assert.match(js, /aiCount: 5/); assert.match(js, /helperAction/);
   assert.match(js, /card-back.*addEventListener/);
   assert.match(css, /suit-hearts/);
-  assert.match(html, /v1\.0\.4/);
+  assert.match(css, /v1\.0\.4 card/);
+});
+
+test("v1.0.5 helper tournament mix showdown", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(css, /\.center \.training \{ font-size:\.78rem;/);
+  assert.match(js, /tournamentStage === 2.*hard.*normal/s);
+  assert.match(js, /tournamentStage === 1.*easy/s);
+  assert.match(engine, /wins \$\{pot\} with \$\{handNames/);
+  assert.match(html, /v1\.0\.5/);
 });

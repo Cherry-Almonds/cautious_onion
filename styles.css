@@ -2423,3 +2423,7 @@ body[data-felt="black"] .table { background:radial-gradient(ellipse at center,#2
 body[data-card-back="classic"] .card.back { background:repeating-linear-gradient(45deg,#c4001d 0 8px,#7d0012 8px 16px) !important; }
 body[data-card-back="neon"] .card.back { background:repeating-linear-gradient(45deg,#ff00aa 0 8px,#00e5ff 8px 16px) !important; }
 body[data-card-back="gold"] .card.back { background:repeating-linear-gradient(45deg,#ffd700 0 8px,#b8860b 8px 16px) !important; }
+
+/* v1.0.5 helper small tournament mix showdown */
+.center .training { font-size:.78rem; line-height:1.35; padding:6px 10px; margin-top:6px; max-width:min(520px,92%); }
+.center .message { font-size:.92rem; font-weight:700; }
