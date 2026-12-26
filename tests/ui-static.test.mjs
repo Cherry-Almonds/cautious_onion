@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.1\.7/);
-  assert.match(html, /js\/main\.js\?v=1\.1\.7/);
+  assert.match(html, /styles\.css\?v=1\.1\.8/);
+  assert.match(html, /js\/main\.js\?v=1\.1\.8/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -466,7 +466,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.1\.7/);
+  assert.match(html, /v1\.1\.8/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -477,7 +477,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.1\.7/);
+  assert.match(html, /v1\.1\.8/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -545,4 +545,10 @@ test("v1.1.6 card front applies table settings", () => {
 test("v1.1.7 holographic glass pip fix", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   assert.match(css, /hole-cards \.card \.pip/); assert.doesNotMatch(css, /repeating-linear-gradient\(90deg, rgba\(0,229,255/);
+});
+
+test("v1.1.8 no ambient card back glow", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /data-card-back-style="gradient"\] \.card\.back\{[^}]*box-shadow:0 0 22px/);
+  assert.match(css, /volcanic.*#450a0a/s);
 });
