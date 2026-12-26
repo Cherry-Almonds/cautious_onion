@@ -8,7 +8,9 @@ Play money only.
 
 ## Current version
 
-**v0.8.4 — theme cycle, eliminator taunts**
+**v0.8.5 — avatar left, actions right**
+
+Landscape/desktop: hero avatar left of hole cards with no overlap, bankroll beside avatar, Fold / dynamic Check-Call / Raise bottom right. Card rank and suit separated.
 
 - Two hole cards, five community cards, preflop/flop/turn/river betting
 - Blinds 5/10, 1,000-chip bust-out match: bust the AI to win; no mid-match rebuy

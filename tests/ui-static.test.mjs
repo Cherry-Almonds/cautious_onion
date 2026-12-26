@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.8\.4/);
-  assert.match(html, /js\/main\.js\?v=0\.8\.4/);
+  assert.match(html, /styles\.css\?v=0\.8\.5/);
+  assert.match(html, /js\/main\.js\?v=0\.8\.5/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -249,4 +249,13 @@ test('ai emotes and ios offline', () => {
 test('theme cycle eliminator taunts', () => {
   assert.match(main, /ELIMINATOR_TAUNTS/);
   assert.match(main, /themes\.indexOf\(settings\.theme\)/);
+});
+
+test("v0.8.5 avatar left actions right card gap dynamic call", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(css, /v0\.8\.5 avatar left/);
+  assert.match(css, /min-aspect-ratio: 4\/3/);
+  assert.match(css, /\.card \.corner \{ line-height: 1\.18; \}/);
+  assert.match(main, /summary\.canCheck \? 'Check' : `Call \$\{summary\.callAmount\}`/);
 });
