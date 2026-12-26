@@ -2132,3 +2132,14 @@ body[data-theme="volcanic"] .table {
 }
 .hole-cards.folding .card { animation: fold-grey .35s ease-out forwards; }
 @keyframes fold-grey { to { opacity: .38; filter: grayscale(1); transform: translateY(4px) scale(.96); } }
+
+/* v0.9.5 action pill fits text */
+.action-pill {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: max-content !important; min-width: 52px; max-width: 170px;
+  padding: 3px 12px !important; box-sizing: border-box; overflow: visible;
+  white-space: nowrap; line-height: 1.25; text-align: center;
+}
+.player-info, .avatar-column { overflow: visible !important; }
+.hole-cards .card.empty { visibility: hidden; border-color: transparent; background: transparent; }
+button:disabled { opacity: .55; }
