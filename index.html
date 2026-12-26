@@ -9,7 +9,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=0.9.0">
+  <link rel="stylesheet" href="styles.css?v=0.9.1">
 </head>
 <body>
   <main class="app">
@@ -18,7 +18,7 @@
         <h1>Heads-Up Hold'em</h1>
         <p class="subtitle">Heads-up, multi-AI, or tournament · play money · offline</p>
       </div>
-      <span class="version" id="version">v0.9.0</span>
+      <span class="version" id="version">v0.9.1</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -131,6 +131,7 @@
             <option value="velvet">Royal Velvet</option>
           </select>
         </label>
+        <label class="check-label"><input type="checkbox" id="random-theme"> Randomize theme on new game</label>
         <label>
           Game speed
           <select id="speed">
@@ -212,6 +213,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=0.9.0"></script>
+  <script type="module" src="js/main.js?v=0.9.1"></script>
 </body>
 </html>

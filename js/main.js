@@ -22,7 +22,7 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'random-theme', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'four-color', 'sound', 'card-back', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -45,6 +45,7 @@ let profile = loadJson(PROFILE_KEY, {
 let settings = loadJson(SETTINGS_KEY, {
   difficulty: 'normal',
   theme: 'classic',
+  randomTheme: false,
   aiCount: 1,
   speed: 'normal',
   dealAnimation: 'animated',
@@ -103,6 +104,7 @@ settings.aiCount = Math.min(5, Math.max(1, state.players.length - 1));
 settings.mode = state.mode || settings.mode;
 els.difficulty.value = settings.difficulty;
 if (els.theme) els.theme.value = settings.theme;
+if (els['random-theme']) els['random-theme'].checked = settings.randomTheme === true;
 if (els['ai-count']) els['ai-count'].value = String(settings.aiCount);
 if (els.mode) els.mode.value = settings.mode;
 if (els.speed) els.speed.value = settings.speed;
@@ -915,9 +917,11 @@ function restartConfiguredGame(tournamentStage = 1, seed = randomSeed(), confirm
   if (runoutTimer) clearTimeout(runoutTimer);
   aiTimerKey = ''; autoDealTimerKey = ''; runoutTimerKey = '';
   profile.countedHand = state.handNumber;
-  const themes = ['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet'];
-  settings.theme = themes[(themes.indexOf(settings.theme) + 1) % themes.length];
-  if (els.theme) els.theme.value = settings.theme;
+  if (settings.randomTheme) {
+    const themes = ['classic', 'fontainebleau', 'cyberpunk', 'volcanic', 'hawaiian', 'celestial', 'western', 'emerald', 'velvet'].filter((t) => t !== settings.theme);
+    settings.theme = themes[Math.floor(Math.random() * themes.length)];
+    if (els.theme) els.theme.value = settings.theme;
+  }
   state = createConfiguredGame(seed, tournamentStage);
   handStartHeroStack = state.players[0].stack;
   currentHandFlags = { vpip: false, pfr: false };
@@ -967,6 +971,10 @@ els.difficulty.addEventListener('change', () => {
 });
 if (els.theme) els.theme.addEventListener('change', () => {
   settings.theme = els.theme.value;
+  render();
+});
+if (els['random-theme']) els['random-theme'].addEventListener('change', () => {
+  settings.randomTheme = els['random-theme'].checked;
   render();
 });
 if (els.speed) els.speed.addEventListener('change', () => {

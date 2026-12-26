@@ -2090,3 +2090,17 @@ body[data-theme="volcanic"] .table {
   .preset-row button { min-height: 36px; padding: 4px 6px; }
   .raise-confirm-row input { height: 34px; }
 }
+
+/* v0.9.1 desktop seats actions theme toggle */
+.ai-seat, .player.hero, .player-row, .ai-seat.last-actor, .ai-seat.folded-seat {
+  border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important;
+}
+.action-pill { white-space: nowrap; }
+#ai-seats[data-count="5"] .ai-seat:nth-child(1) { top: auto; bottom: 16%; left: 4%; right: auto; transform: none; }
+#ai-seats[data-count="5"] .ai-seat:nth-child(2) { top: 14%; bottom: auto; left: 7%; right: auto; transform: none; }
+#ai-seats[data-count="5"] .ai-seat:nth-child(3) { top: 4%; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); }
+#ai-seats[data-count="5"] .ai-seat:nth-child(4) { top: 14%; bottom: auto; left: auto; right: 7%; transform: none; }
+#ai-seats[data-count="5"] .ai-seat:nth-child(5) { top: auto; bottom: 16%; left: auto; right: 4%; transform: none; }
+@media (min-width: 700px) {
+  .actions { width: min(540px, 52vw) !important; margin-left: auto !important; margin-right: 0 !important; }
+}

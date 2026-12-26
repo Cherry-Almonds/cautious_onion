@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=0\.9\.0/);
-  assert.match(html, /js\/main\.js\?v=0\.9\.0/);
+  assert.match(html, /styles\.css\?v=0\.9\.1/);
+  assert.match(html, /js\/main\.js\?v=0\.9\.1/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -248,7 +248,7 @@ test('ai emotes and ios offline', () => {
 
 test('theme cycle eliminator taunts', () => {
   assert.match(main, /ELIMINATOR_TAUNTS/);
-  assert.match(main, /themes\.indexOf\(settings\.theme\)/);
+  assert.match(main, /settings\.randomTheme/);
 });
 
 test("v0.8.5 avatar left actions right card gap dynamic call", () => {
@@ -307,5 +307,16 @@ test("v0.9.0 mobile landscape compact", () => {
   assert.match(css, /v0\.9\.0 mobile landscape compact/);
   assert.match(css, /orientation: landscape[^}]*max-height: 500px/s);
   assert.match(css, /height: calc\(100dvh - 92px\)/);
-  assert.match(html, /v0\.9\.0/);
+  assert.match(css, /v0\.9\.0 mobile/);
+});
+
+test("v0.9.1 desktop seats random theme toggle", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(html, /Randomize theme on new game/);
+  assert.match(js, /randomTheme: false/);
+  assert.match(js, /if \(settings\.randomTheme\)/);
+  assert.match(css, /data-count="5"[^}]*nth-child\(3\)[^}]*left: 50%/s);
+  assert.match(html, /v0\.9\.1/);
 });
