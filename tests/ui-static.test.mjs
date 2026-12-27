@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.2\.3/);
-  assert.match(html, /js\/main\.js\?v=1\.2\.3/);
+  assert.match(html, /styles\.css\?v=1\.2.4/);
+  assert.match(html, /js\/main\.js\?v=1\.2.4/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -465,7 +465,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.2\.3/);
+  assert.match(html, /v1\.2.4/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -476,7 +476,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.2\.3/);
+  assert.match(html, /v1\.2.4/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -590,4 +590,11 @@ test("v1.2.3 wild suit colors pirate ghost green", () => {
   assert.match(css, /data-suit-colors="wild"\]\[data-theme="tokyo"\].*#0099c6/);
   assert.match(css, /data-suit-colors="wild"\]\[data-theme="cyberpunk"\].*#e6007e/);
   assert.doesNotMatch(css, /--accent: #e879f9/);
+});
+
+test("v1.2.4 glass cyberpunk tokyo volcanic", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /cyberpunk.*linear-gradient\(115deg, rgba\(255,255,255,\.18\)/s);
+  assert.match(css, /tokyo.*linear-gradient\(115deg, rgba\(255,255,255,\.20\)/s);
+  assert.match(css, /volcanic.*linear-gradient\(115deg, rgba\(255,255,255,\.16\)/s);
 });
