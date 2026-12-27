@@ -146,3 +146,13 @@ test('multiway equity samples multiple opponents and AI completes a 4-player han
   assert.equal(state.players.reduce((sum, p) => sum + p.stack, 0), 4000);
   assert.equal(state.result.handNames.length, 4);
 });
+
+test('v1.2.1 ai diagnostics include spr icm position', () => {
+  const state = createGame({ seed: 7, playerCount: 6, mode: 'tournament', startingStack: 100, smallBlind: 5, bigBlind: 10 });
+  startHand(state);
+  const view = viewForPlayer(state, state.actorIndex);
+  const decision = chooseAiAction(view, { difficulty: 'hard', simulations: 50, rng: createRng(9) });
+  assert.equal(typeof decision.diagnostics.spr, 'number');
+  assert.ok(decision.diagnostics.icmPressure > 0);
+  assert.equal(typeof decision.diagnostics.positionAdjustment, 'number');
+});

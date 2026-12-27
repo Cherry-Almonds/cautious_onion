@@ -3,8 +3,8 @@ import { categoryFromScore, evaluateHand, evaluateScore } from './evaluator.js';
 
 export const DIFFICULTIES = {
   easy: { simulations: 400, noise: 0.2, bluffFrequency: 0.04, callMargin: -0.06 },
-  normal: { simulations: 1500, noise: 0.09, bluffFrequency: 0.09, callMargin: 0 },
-  hard: { simulations: 7000, noise: 0.025, bluffFrequency: 0.12, callMargin: 0.01 },
+  normal: { simulations: 1500, noise: 0.06, bluffFrequency: 0.09, callMargin: 0 },
+  hard: { simulations: 7000, noise: 0.015, bluffFrequency: 0.12, callMargin: 0.01 },
 };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -252,12 +252,19 @@ export function chooseAiAction(view, options = {}) {
   const flushyBoard = boardSuits.some((suit) => boardSuits.filter((item) => item === suit).length >= 3);
   const pairedBoard = new Set(boardRanks).size < boardRanks.length;
   const activeOpponents = Math.min(5, Math.max(1, Math.floor(view.activeOpponents ?? 1)));
+  const positionAdjustment = view.board.length === 0
+    ? (view.inPosition ? 0.025 : view.positionFromDealer === 1 || view.positionFromDealer === 2 ? -0.025 : -0.008)
+    : 0;
+  const spr = Math.min(view.stack + view.bet, view.opponentStack + view.opponentBet) / Math.max(view.pot, view.bigBlind);
+  const icmPressure = view.mode === 'tournament'
+    ? clamp(((view.aliveCount ?? 6) <= 3 ? 0.035 : 0.015) + ((view.stack + view.bet) / Math.max(view.bigBlind,1) <= 15 ? 0.03 : 0), 0, 0.07)
+    : 0;
   const contextAdjustment =
-    (view.inPosition ? 0.012 : -0.012) -
+    positionAdjustment + (view.inPosition ? 0.012 : -0.012) -
     (flushyBoard ? 0.012 : 0) -
     (pairedBoard ? 0.008 : 0) -
     Math.max(0, activeOpponents - 1) * 0.01;
-  const equity = clamp(equityInfo.equity + difficulty.callMargin + contextAdjustment, 0.001, 0.999);
+  const equity = clamp(equityInfo.equity + difficulty.callMargin + contextAdjustment - icmPressure * (view.toCall > 0 ? 1 : 0.35), 0.001, 0.999);
   const pot = Math.max(view.pot, 0);
   const toCall = view.toCall;
   const potOdds = toCall > 0 ? toCall / (pot + toCall) : 0;
@@ -320,6 +327,10 @@ export function chooseAiAction(view, options = {}) {
       // Semi-bluff / bluff allowance: low-equity hands with fold equity get a
       // small bonus so the AI is not value-only and predictable.
       if (equity < 0.42) ev += difficulty.bluffFrequency * pot * foldProbability;
+      if (view.board.length === 0) ev += (preflopStrength(view.hole) - 0.45 + positionAdjustment) * pot * 0.35;
+      if (spr <= 2 && equity > 0.55) ev += pot * 0.12;
+      if (spr >= 8 && equity < 0.55) ev -= pot * 0.08;
+      ev -= icmPressure * additional * 0.7;
       candidates.push({
         type: 'raise',
         amount: target,
@@ -345,8 +356,8 @@ export function chooseAiAction(view, options = {}) {
 
   // Guardrails against softmax producing silly folds/calls.
   let pool = candidates;
-  if (equity > 0.78) pool = pool.filter((c) => c.type !== 'fold');
-  if (toCall > 0 && equity < potOdds - 0.28) {
+  if (equity > 0.72) pool = pool.filter((c) => c.type !== 'fold');
+  if (toCall > 0 && equity < potOdds - 0.18) {
     const nonCall = pool.filter((c) => c.type !== 'call');
     if (nonCall.length) pool = nonCall;
   }
@@ -377,6 +388,9 @@ export function chooseAiAction(view, options = {}) {
       chosen: chosen.label,
       simulations: equityInfo.simulations,
       exact: equityInfo.exact,
+      spr: Math.round(spr * 100) / 100,
+      icmPressure,
+      positionAdjustment,
     },
   };
 }

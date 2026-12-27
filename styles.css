@@ -2039,6 +2039,7 @@ body[data-theme="volcanic"] .table {
 .ai-seat .avatar { width: 46px; height: 46px; flex-basis: 46px; }
 .player.hero .hole-cards .card { width: 44px; height: 62px; }
 .ai-seat .hole-cards .card { width: 34px; height: 48px; }
+.badge.dealer-pill[hidden] { display:none !important; }
 .badge.dealer-pill { position:absolute; top:-8px; right:-8px; z-index:5; display:grid; place-items:center; width:24px; height:24px; border-radius:999px; background:#ffd700; color:#111; font-weight:900; border:2px solid #fff; }
 @media (max-width: 680px) {
   .ai-seat { width: 96px; }

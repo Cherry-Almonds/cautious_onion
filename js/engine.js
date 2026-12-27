@@ -711,6 +711,8 @@ export function viewForPlayer(state, playerIndex) {
     blindLevel: state.blindLevel,
     dealerIndex: state.dealerIndex,
     inPosition,
+    positionFromDealer,
+    aliveCount: alive.length,
     street: state.street,
     board: [...state.board],
     hole: [...player.hole],
