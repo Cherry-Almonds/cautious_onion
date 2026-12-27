@@ -321,3 +321,19 @@ test('random start can move dealer away from hero', () => {
   }
   assert.ok(dealers.size > 1);
 });
+
+test('v1.2.0 odd chip goes left of dealer and side pot wording', () => {
+  const state = createGame({ seed: 41, playerCount: 3, startingStack: 100 });
+  startHand(state);
+  state.dealerIndex = 0;
+  state.street = 'river';
+  state.board = parseCards('Qs Js Ts 3c 2d');
+  state.players[0].hole = parseCards('As Ah');
+  state.players[1].hole = parseCards('Ad Ac');
+  state.players[2].hole = parseCards('7c 2h');
+  const totals = [50, 50, 49];
+  state.players.forEach((player, index) => { player.totalBet = totals[index]; player.bet = 0; player.stack = 100 - totals[index]; player.folded = false; player.allIn = false; });
+  state.currentBet = 0; state.acted = [true,true,true]; state.actedSinceFullRaise = [true,true,true]; state.actorIndex = 2;
+  applyAction(state, 2, { type: 'check' });
+  assert.equal(state.result.awards[1], state.result.awards[0] + 1);
+});

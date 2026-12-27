@@ -9,7 +9,7 @@
   <title>Heads-Up Hold'em</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.1.9">
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
   <main class="app">
@@ -17,7 +17,7 @@
       <div>
         <h1>Heads-Up Hold'em</h1>
       </div>
-      <span class="version" id="version">v1.1.9</span>
+      <span class="version" id="version">v1.2.0</span>
     </header>
 
     <div class="turn-status" id="turn-status" aria-live="polite">Dealing…</div>
@@ -39,7 +39,7 @@
         <div class="player-row">
           <div class="avatar-column">
             <div class="avatar-wrap">
-              <div class="avatar hero-avatar" aria-hidden="true">You</div>
+              <div class="avatar hero-avatar" aria-hidden="true">You</div><span class="badge dealer-pill" id="hero-dealer" hidden>D</span>
               <div class="confetti" id="hero-confetti" aria-hidden="true"></div>
             </div>
             <div class="action-pill" id="hero-action-pill" hidden></div>
@@ -47,7 +47,6 @@
           <div class="player-info">
             <div class="player-head">
               <span>You</span>
-              <span class="badge" id="hero-dealer" hidden>Dealer / SB</span>
               <span class="to-act" id="hero-to-act" hidden>To act</span>
             </div>
             <div class="stack" id="hero-stack"></div>
@@ -193,6 +192,6 @@
       }
     }, 4500);
   </script>
-  <script type="module" src="js/main.js?v=1.1.9"></script>
+  <script type="module" src="js/main.js?v=1.2.0"></script>
 </body>
 </html>

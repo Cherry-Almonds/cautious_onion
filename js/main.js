@@ -359,6 +359,8 @@ function render() {
     ? `Last pot ${state.result.pot}${state.result.returned ? ` (+${state.result.returned} returned)` : ''}`
     : `Pot ${potSize(state)}`);
   els.message.textContent = state.message;
+  els.message.hidden = pendingStart || state.matchWinner !== null;
+  els['turn-status'].hidden = pendingStart || state.matchWinner !== null;
   renderPotAward();
   renderConfetti();
   renderMatchBanner();
@@ -409,7 +411,7 @@ function renderAiSeats(revealAll, folders, winningCards) {
       <div class="player-row">
         <div class="avatar-column">
           <div class="avatar-wrap">
-            <div class="avatar ai-avatar" aria-hidden="true">${player.name}</div>
+            <div class="avatar ai-avatar" aria-hidden="true">${player.name}</div>${state.dealerIndex === player.id && state.handNumber > 0 ? '<span class="badge dealer-pill">D</span>' : ''}
             <div class="confetti" data-confetti="${player.id}" aria-hidden="true"></div>
           </div>
           <div class="action-pill" data-action-pill="${player.id}" hidden></div><div class="emote-bubble" data-emote="${player.id}" hidden></div>
@@ -417,7 +419,6 @@ function renderAiSeats(revealAll, folders, winningCards) {
         <div class="player-info">
           <div class="player-head">
             <span>${player.name}</span>
-            ${state.dealerIndex === player.id && state.handNumber > 0 ? `<span class="badge">${'D'}</span>` : ''}
             ${state.actorIndex === player.id && state.street !== 'complete' ? '<span class="to-act acting">ACTING</span>' : ''}
           </div>
           <div class="stack">${formatStack(player.stack)}</div>
@@ -819,29 +820,6 @@ function renderHistory() {
   );
 }
 
-function confirmLargeAction(action) {
-  const hero = state.players[0];
-  if (action.type === 'call') {
-    const summary = legalActionSummary(state, 0);
-    if (summary.callAmount >= hero.stack) {
-      return confirm(`Call all-in for ${summary.callAmount} chips?`);
-    }
-    if (summary.callAmount >= Math.max(250, hero.stack * 0.5)) {
-      return confirm(`Call ${summary.callAmount} chips?`);
-    }
-  }
-  if (action.type === 'raise') {
-    const additional = action.amount - hero.bet;
-    if (action.amount >= hero.bet + hero.stack) {
-      return confirm(`Go ALL-IN to ${action.amount} chips?`);
-    }
-    if (additional >= Math.max(250, hero.stack * 0.5)) {
-      return confirm(`Bet/raise to ${action.amount} chips (${additional} more)?`);
-    }
-  }
-  return true;
-}
-
 let emoteState = { id: null, text: '', until: 0 };
 let lastEmoteHand = 0;
 const ELIMINATOR_TAUNTS = [
@@ -875,7 +853,6 @@ function maybeEliminationEmote() {
 
 function heroAction(action) {
   if (state.actorIndex !== 0 || isInputLocked()) return;
-  if (!confirmLargeAction(action)) return;
   const view = viewForPlayer(state, 0);
   if (view.toCall > 0) {
     profile.facedBetDecisions += 1;
@@ -1013,10 +990,7 @@ els['new-match'].addEventListener('click', () => {
   advancingTournament = true;
   els['new-match'].disabled = true;
   const advancing = state.mode === 'tournament' && state.tournamentAdvance;
-  const label = advancing
-    ? `Move to tournament table ${state.tournamentStage + 1}?`
-    : 'Start a new game?';
-  const started = restartConfiguredGame(advancing ? state.tournamentStage + 1 : 1, randomSeed(), label);
+  const started = restartConfiguredGame(advancing ? state.tournamentStage + 1 : 1, randomSeed(), null);
   if (!started) {
     advancingTournament = false;
     els['new-match'].disabled = false;

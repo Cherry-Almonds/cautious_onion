@@ -551,6 +551,7 @@ function settle(state, foldWinners, type, evaluations = null) {
   const winnersSet = new Set();
   const awards = {};
   const returnedAwards = {};
+  let awardedLevels = 0;
 
   for (const level of levels) {
     const contributors = state.players.filter((p) => p.totalBet >= level);
@@ -592,11 +593,12 @@ function settle(state, foldWinners, type, evaluations = null) {
     if (potWinners.length === 0) potWinners = eligible;
 
     pot += amount;
+    awardedLevels += 1;
     const share = Math.floor(amount / potWinners.length);
     let remainder = amount - share * potWinners.length;
     // Odd chips go to the first winner(s) after the dealer.
     const orderedWinners = [...potWinners].sort((a, b) => {
-      const distance = (p) => (p.id - state.dealerIndex + state.players.length) % state.players.length;
+      const distance = (p) => (p.id - state.dealerIndex - 1 + state.players.length) % state.players.length;
       return distance(a) - distance(b);
     });
     for (const winner of orderedWinners) {
@@ -614,6 +616,8 @@ function settle(state, foldWinners, type, evaluations = null) {
   let description;
   if (type === 'fold') {
     description = `${state.players[winners[0]].name} wins ${pot} by fold.`;
+  } else if (winners.length > 1 && awardedLevels > 1) {
+    description = `Pot ${pot}.`;
   } else if (winners.length > 1) {
     const names = winners.map((index) => state.players[index].name).join(' and ');
     description = `Split pot ${pot}. ${names} win with ${handNames[winners[0]]}.`;
