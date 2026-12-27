@@ -1495,7 +1495,7 @@ body[data-theme="pirate"] {
   --bg: #16051f; --felt: #581c87; --felt-dark: #2e1065; --panel: #2a0a3d;
   --text: #faf5ff; --muted: #d8b4fe; --gold: #f59e0b; --primary: #be123c;
   --button: #4a044e; --card-bg: #fff7ed; --card-back: #881337;
-  --rail: rgba(245,158,11,0.68); --accent: #e879f9;
+  --rail: rgba(245,158,11,0.68); --accent: #00c896;
 }
 body[data-theme="pirate"] .table {
   background:
@@ -2432,21 +2432,21 @@ body[data-theme="firefly"][data-card-back="theme"] .card.back { background:radia
 .card.suit-spades:not(.back), .card.suit-clubs:not(.back) { color:#111 !important; }
 body[data-card-front="gradient"] .card:not(.back):not(.empty){background:linear-gradient(160deg,#fff 0%,#fff 45%,color-mix(in srgb,var(--accent) 55%,#fff) 100%) !important;border:2px solid var(--accent) !important;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 75%,transparent)}
 body[data-card-front="edge"] .card:not(.back):not(.empty){background:#fff !important;border:3px solid var(--accent) !important;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 75%,transparent)}
-body .card.suit-hearts:not(.back),body .card.suit-diamonds:not(.back){color:#c62828 !important}
-body .card.suit-spades:not(.back),body .card.suit-clubs:not(.back){color:#111 !important}
-body[data-theme-suit-colors="on"][data-theme="volcanic"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="volcanic"] .card.suit-diamonds:not(.back){color:#e63b12 !important}
-body[data-theme-suit-colors="on"][data-theme="volcanic"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="volcanic"] .card.suit-clubs:not(.back){color:#1a0f0f !important}
-body[data-theme-suit-colors="on"][data-theme="cyberpunk"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="cyberpunk"] .card.suit-diamonds:not(.back),body[data-theme-suit-colors="on"][data-theme="tokyo"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="tokyo"] .card.suit-diamonds:not(.back){color:#ff2e88 !important}
-body[data-theme-suit-colors="on"][data-theme="cyberpunk"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="cyberpunk"] .card.suit-clubs:not(.back),body[data-theme-suit-colors="on"][data-theme="tokyo"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="tokyo"] .card.suit-clubs:not(.back){color:#171233 !important}
-body[data-theme-suit-colors="on"][data-theme="pirate"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="pirate"] .card.suit-diamonds:not(.back){color:#c2410c !important}
-body[data-theme-suit-colors="on"][data-theme="pirate"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="pirate"] .card.suit-clubs:not(.back){color:#0b2a4a !important}
-body[data-theme-suit-colors="on"][data-theme="celestial"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="celestial"] .card.suit-diamonds:not(.back),body[data-theme-suit-colors="on"][data-theme="crimson"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="crimson"] .card.suit-diamonds:not(.back){color:#be185d !important}
-body[data-theme-suit-colors="on"][data-theme="celestial"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="celestial"] .card.suit-clubs:not(.back),body[data-theme-suit-colors="on"][data-theme="crimson"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="crimson"] .card.suit-clubs:not(.back){color:#160b2e !important}
-body[data-theme-suit-colors="on"][data-theme="firefly"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="firefly"] .card.suit-diamonds:not(.back),body[data-theme-suit-colors="on"][data-theme="hawaiian"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="hawaiian"] .card.suit-diamonds:not(.back){color:#dc2626 !important}
-body[data-theme-suit-colors="on"][data-theme="firefly"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="firefly"] .card.suit-clubs:not(.back),body[data-theme-suit-colors="on"][data-theme="hawaiian"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="hawaiian"] .card.suit-clubs:not(.back){color:#10251a !important}
-body[data-theme-suit-colors="on"][data-theme="sakura"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="sakura"] .card.suit-diamonds:not(.back){color:#db2777 !important}
-body[data-theme-suit-colors="on"][data-theme="aurora"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="aurora"] .card.suit-diamonds:not(.back),body[data-theme-suit-colors="on"][data-theme="abyss"] .card.suit-hearts:not(.back),body[data-theme-suit-colors="on"][data-theme="abyss"] .card.suit-diamonds:not(.back){color:#e11d48 !important}
-body[data-theme-suit-colors="on"][data-theme="aurora"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="aurora"] .card.suit-clubs:not(.back),body[data-theme-suit-colors="on"][data-theme="abyss"] .card.suit-spades:not(.back),body[data-theme-suit-colors="on"][data-theme="abyss"] .card.suit-clubs:not(.back){color:#082f3a !important}
+body .card.suit-hearts:not(.back),body .card.suit-diamonds:not(.back){color:#b91c1c !important;text-shadow:0 0 6px rgba(185,28,28,.45)}
+body .card.suit-spades:not(.back),body .card.suit-clubs:not(.back){color:#2b2b2e !important}
+body[data-suit-colors="theme"][data-theme="volcanic"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="volcanic"] .card.suit-diamonds:not(.back){color:#e63b12 !important}
+body[data-suit-colors="theme"][data-theme="volcanic"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="volcanic"] .card.suit-clubs:not(.back){color:#1a0f0f !important}
+body[data-suit-colors="theme"][data-theme="cyberpunk"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="cyberpunk"] .card.suit-diamonds:not(.back),body[data-suit-colors="theme"][data-theme="tokyo"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="tokyo"] .card.suit-diamonds:not(.back){color:#ff2e88 !important}
+body[data-suit-colors="theme"][data-theme="cyberpunk"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="cyberpunk"] .card.suit-clubs:not(.back),body[data-suit-colors="theme"][data-theme="tokyo"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="tokyo"] .card.suit-clubs:not(.back){color:#171233 !important}
+body[data-suit-colors="theme"][data-theme="pirate"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="pirate"] .card.suit-diamonds:not(.back){color:#c2410c !important}
+body[data-suit-colors="theme"][data-theme="pirate"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="pirate"] .card.suit-clubs:not(.back){color:#0b2a4a !important}
+body[data-suit-colors="theme"][data-theme="celestial"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="celestial"] .card.suit-diamonds:not(.back),body[data-suit-colors="theme"][data-theme="crimson"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="crimson"] .card.suit-diamonds:not(.back){color:#be185d !important}
+body[data-suit-colors="theme"][data-theme="celestial"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="celestial"] .card.suit-clubs:not(.back),body[data-suit-colors="theme"][data-theme="crimson"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="crimson"] .card.suit-clubs:not(.back){color:#160b2e !important}
+body[data-suit-colors="theme"][data-theme="firefly"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="firefly"] .card.suit-diamonds:not(.back),body[data-suit-colors="theme"][data-theme="hawaiian"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="hawaiian"] .card.suit-diamonds:not(.back){color:#dc2626 !important}
+body[data-suit-colors="theme"][data-theme="firefly"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="firefly"] .card.suit-clubs:not(.back),body[data-suit-colors="theme"][data-theme="hawaiian"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="hawaiian"] .card.suit-clubs:not(.back){color:#10251a !important}
+body[data-suit-colors="theme"][data-theme="sakura"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="sakura"] .card.suit-diamonds:not(.back){color:#db2777 !important}
+body[data-suit-colors="theme"][data-theme="aurora"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="aurora"] .card.suit-diamonds:not(.back),body[data-suit-colors="theme"][data-theme="abyss"] .card.suit-hearts:not(.back),body[data-suit-colors="theme"][data-theme="abyss"] .card.suit-diamonds:not(.back){color:#e11d48 !important}
+body[data-suit-colors="theme"][data-theme="aurora"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="aurora"] .card.suit-clubs:not(.back),body[data-suit-colors="theme"][data-theme="abyss"] .card.suit-spades:not(.back),body[data-suit-colors="theme"][data-theme="abyss"] .card.suit-clubs:not(.back){color:#082f3a !important}
 body[data-felt="green"] .table { background:radial-gradient(ellipse at center,#00a85a,#045c32 72%) !important; }
 body[data-felt="blue"] .table { background:radial-gradient(ellipse at center,#0077e6,#003a75 72%) !important; }
 body[data-felt="black"] .table { background:radial-gradient(ellipse at center,#2a2f36,#05070a 72%) !important; }
@@ -2464,3 +2464,18 @@ body[data-card-back="gold"] .card.back { background:repeating-linear-gradient(45
 .pre-actions button.selected{outline:3px solid var(--accent); font-weight:900;}
 .difficulty-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;opacity:.85;text-align:center;}
 .update-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:999;background:#111;color:#fff;border:2px solid var(--accent);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}
+body[data-suit-colors="wild"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"] .card.suit-diamonds:not(.back){text-shadow:0 0 7px currentColor}
+body[data-suit-colors="wild"][data-theme="classic"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="classic"] .card.suit-diamonds:not(.back){color:#b91c1c !important}
+body[data-suit-colors="wild"][data-theme="fontainebleau"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="fontainebleau"] .card.suit-diamonds:not(.back){color:#2563eb !important}
+body[data-suit-colors="wild"][data-theme="cyberpunk"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="cyberpunk"] .card.suit-diamonds:not(.back){color:#e6007e !important}
+body[data-suit-colors="wild"][data-theme="tokyo"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="tokyo"] .card.suit-diamonds:not(.back){color:#0099c6 !important}
+body[data-suit-colors="wild"][data-theme="volcanic"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="volcanic"] .card.suit-diamonds:not(.back){color:#ea580c !important}
+body[data-suit-colors="wild"][data-theme="hawaiian"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="hawaiian"] .card.suit-diamonds:not(.back){color:#0891b2 !important}
+body[data-suit-colors="wild"][data-theme="celestial"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="celestial"] .card.suit-diamonds:not(.back){color:#7c3aed !important}
+body[data-suit-colors="wild"][data-theme="western"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="western"] .card.suit-diamonds:not(.back){color:#b45309 !important}
+body[data-suit-colors="wild"][data-theme="pirate"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="pirate"] .card.suit-diamonds:not(.back){color:#00a676 !important}
+body[data-suit-colors="wild"][data-theme="aurora"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="aurora"] .card.suit-diamonds:not(.back){color:#059669 !important}
+body[data-suit-colors="wild"][data-theme="abyss"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="abyss"] .card.suit-diamonds:not(.back){color:#0891b2 !important}
+body[data-suit-colors="wild"][data-theme="firefly"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="firefly"] .card.suit-diamonds:not(.back){color:#65a30d !important}
+body[data-suit-colors="wild"][data-theme="crimson"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="crimson"] .card.suit-diamonds:not(.back){color:#e11d48 !important}
+body[data-suit-colors="wild"][data-theme="sakura"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="sakura"] .card.suit-diamonds:not(.back){color:#ec4899 !important}
