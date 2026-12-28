@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.2.9/);
-  assert.match(html, /js\/main\.js\?v=1\.2.9/);
+  assert.match(html, /styles\.css\?v=1\.3.0/);
+  assert.match(html, /js\/main\.js\?v=1\.3.0/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -465,7 +465,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.2.9/);
+  assert.match(html, /v1\.3.0/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -476,7 +476,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.2.9/);
+  assert.match(html, /v1\.3.0/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -620,14 +620,14 @@ test("v1.2.7 wild persist western silver pirate gold", () => {
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(css, /western.*#5b6b7a/);
   assert.match(css, /pirate.*#d9a400/);
-  assert.match(js, /settings\.theme, settings\.suitColors, settings\.cardFront/);
+  assert.match(js, /settings\.theme, settings\.suitColors, settings\.gradientSuit, settings\.cardFront/);
   for (const t of ["classic","fontainebleau","cyberpunk","volcanic","hawaiian","celestial","western","pirate","tokyo","aurora","abyss","firefly","crimson","sakura"]) assert.match(css, new RegExp(`data-suit-colors="wild"\\]\\[data-theme="${t}"`));
 });
 
 test("v1.2.8 sharp wild pirate gold nebula geometric", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /text-shadow:0 0 7px currentColor/);
-  assert.match(css, /pirate.*linear-gradient\(160deg,#fff7cc,#facc15/);
+  assert.match(css, /pirate.*linear-gradient\(180deg,#92600a/);
   assert.match(css, /crimson.*gaseous|crimson.*rgba\(124,58,237,\.48\)/);
   assert.match(css, /repeating-linear-gradient\(128deg, rgba\(255,180,90/);
   assert.match(css, /repeating-linear-gradient\(96deg/);
@@ -640,4 +640,13 @@ test("v1.2.9 tokyo rain uniform cards crimson nebula", () => {
   assert.equal((css.match(/data-theme="crimson"\]\[data-felt\] \.table/g)||[]).length, 1);
   assert.match(css, /\.card \{[\s\S]*border: 2px solid #fff/);
   assert.doesNotMatch(css, /box-shadow:inset 0 0 0 2px rgba\(255,255,255,\.75\)/);
+});
+
+test("v1.3.0 gradient suit ink toggle dark top light bottom", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /id="gradient-suit"/);
+  assert.match(js, /gradientSuit/);
+  assert.match(css, /data-gradient-suit="true".*linear-gradient\(180deg,color-mix/);
 });

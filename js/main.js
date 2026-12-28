@@ -23,7 +23,7 @@ const SUIT_CLASSES = ['suit-spades', 'suit-hearts', 'suit-diamonds', 'suit-clubs
 const THEME_LIST = [['classic','Classic'],['fontainebleau','Fontainebleau'],['cyberpunk','Cyberpunk'],['volcanic','Volcanic'],['hawaiian','Hawaiian'],['celestial','Celestial'],['western','Western'],['pirate','Pirate'],['tokyo','Tokyo'],['aurora','Aurora'],['abyss','Abyss'],['firefly','Firefly'],['crimson','Crimson'],['sakura','Sakura']];
 const els = Object.fromEntries(
   [
-    'difficulty', 'theme', 'random-theme', 'theme-swatches', 'theme-name', 'tournament-note', 'reset-settings', 'stack-display', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'card-front', 'suit-colors', 'helper-mode', 'sound', 'card-back', 'card-back-style', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
+    'difficulty', 'theme', 'random-theme', 'theme-swatches', 'theme-name', 'tournament-note', 'reset-settings', 'stack-display', 'speed', 'deal-animation', 'ai-count', 'mode', 'training', 'card-front', 'suit-colors', 'gradient-suit', 'helper-mode', 'sound', 'card-back', 'card-back-style', 'felt', 'volume', 'haptics', 'emotes', 'shortcuts', 'auto-deal', 'large-text', 'high-contrast', 'seed', 'new-session',
     'new-hand', 'rebuy', 'reset-stacks', 'turn-status',
     'ai-seats',
     'pot', 'pot-chip', 'chip-stacks', 'board', 'message', 'training-panel', 'match-banner', 'match-banner-title', 'match-banner-text', 'new-match', 'start-game', 'match-tournament', 'hero-panel', 'hero-bet', 'hero-chip-bet', 'hero-cards', 'hero-dealer', 'hero-to-act', 'hero-stack', 'hero-hand-label', 'hero-action-pill', 'hero-confetti', 'settings-panel', 'hero-fold-badge',
@@ -55,6 +55,7 @@ let settings = loadJson(SETTINGS_KEY, {
   themeCardColors: false,
   themeSuitColors: false,
   suitColors: 'classic',
+  gradientSuit: true,
   helperMode: false,
   sound: false,
   cardBack: 'theme',
@@ -122,6 +123,7 @@ if (els['deal-animation']) els['deal-animation'].value = settings.dealAnimation 
 els.training.checked = settings.training;
 if (els['card-front']) els['card-front'].value = settings.cardFront || (settings.themeCardColors ? 'gradient' : 'plain');
 if (els['suit-colors']) els['suit-colors'].value = settings.suitColors || (settings.themeSuitColors ? 'theme' : 'classic');
+if (els['gradient-suit']) els['gradient-suit'].checked = settings.gradientSuit !== false;
 if (els['helper-mode']) els['helper-mode'].checked = settings.helperMode === true;
 els.sound.checked = settings.sound;
 if (els['card-back']) els['card-back'].value = settings.cardBack || 'theme';
@@ -243,7 +245,7 @@ function cardElement(card, faceDown = false) {
 
 function renderCards(container, cards, faceDown = false, slots = 2, animate = false, highlightSet = null) {
   const signature = JSON.stringify([
-    cards, faceDown, slots, settings.theme, settings.suitColors, settings.cardFront,
+    cards, faceDown, slots, settings.theme, settings.suitColors, settings.gradientSuit, settings.cardFront,
     highlightSet ? [...highlightSet].sort((a, b) => a - b) : [],
   ]);
   if (cardRenderCache.get(container) === signature) return;
@@ -335,6 +337,7 @@ function render() {
   document.body.dataset.felt = settings.felt || 'theme';
   document.body.dataset.cardFront = settings.cardFront || (settings.themeCardColors ? 'gradient' : 'plain');
   document.body.dataset.suitColors = settings.suitColors || (settings.themeSuitColors ? 'theme' : 'classic');
+  document.body.dataset.gradientSuit = settings.gradientSuit !== false ? 'true' : 'false';
   document.body.classList.toggle('large-text', settings.largeText);
   document.body.classList.toggle('high-contrast', settings.highContrast);
   els['hero-panel'].classList.toggle('active', state.actorIndex === 0 && state.street !== 'complete');
@@ -1061,6 +1064,7 @@ els.training.addEventListener('change', () => {
 if (els['card-front']) els['card-front'].addEventListener('change', () => { settings.cardFront = els['card-front'].value; settings.themeCardColors = settings.cardFront !== 'plain'; render(); });
 if (els['suit-colors']) els['suit-colors'].addEventListener('change', () => { settings.suitColors = els['suit-colors'].value; settings.themeSuitColors = settings.suitColors === 'theme'; save(); render(); });
 if (els['suit-colors']) els['suit-colors'].value = settings.suitColors || (settings.themeSuitColors ? 'theme' : 'classic');
+if (els['gradient-suit']) els['gradient-suit'].addEventListener('change', () => { settings.gradientSuit = els['gradient-suit'].checked; save(); render(); });
 if (els['helper-mode']) els['helper-mode'].addEventListener('change', () => { settings.helperMode = els['helper-mode'].checked; trainingCache = { key: '', html: '' }; render(); });
 if (els['card-back']) els['card-back'].addEventListener('change', () => { settings.cardBack = els['card-back'].value; render(); });
 if (els['card-back-style']) els['card-back-style'].addEventListener('change', () => { settings.cardBackStyle = els['card-back-style'].value; render(); });
