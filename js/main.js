@@ -102,6 +102,8 @@ let statsRenderKey = '';
 let aiTimerKey = '';
 let runoutTimerKey = '';
 let autoDealTimerKey = '';
+let lastStartedHand = -1;
+let autoDealToken = 0;
 let pendingStart = state.handNumber === 0;
 let advancingTournament = false;
 
@@ -657,7 +659,8 @@ function scheduleAutoDeal() {
   const delay = state.handNumber === 0
     ? 350
     : state.result?.type === 'showdown' ? speedDelays().showdown : speedDelays().fold;
-  autoDealTimer = setTimeout(startNewHand, delay);
+  const token = ++autoDealToken;
+  autoDealTimer = setTimeout(() => { if (token === autoDealToken) startNewHand(); }, delay);
 }
 
 function turnStatusText() {
@@ -920,12 +923,16 @@ function dealDelayFor(playerId) {
   if (settings.dealAnimation === 'instant' || state.handNumber === 0) return 0;
   const count = state.players.length;
   const order = (playerId - state.dealerIndex - 1 + count) % count;
-  return order * 140;
+  return order * 70;
 }
 
 function startNewHand() {
+  if (state.handNumber > 0 && state.street !== 'complete') return;
+  if (lastStartedHand === state.handNumber && state.handNumber > 0) return;
   if (!pendingStart && (state.street !== 'complete' || state.matchWinner !== null || state.gameOver || state.tournamentAdvance)) return;
   pendingStart = false;
+  autoDealToken++;
+  lastStartedHand = state.handNumber;
   if (autoDealTimer) clearTimeout(autoDealTimer);
   currentHandFlags = { vpip: false, pfr: false };
   trainingCache = { key: '', html: '' };
