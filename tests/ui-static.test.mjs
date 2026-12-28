@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.2.8/);
-  assert.match(html, /js\/main\.js\?v=1\.2.8/);
+  assert.match(html, /styles\.css\?v=1\.2.9/);
+  assert.match(html, /js\/main\.js\?v=1\.2.9/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -256,7 +256,7 @@ test("v0.8.5 avatar left actions right card gap dynamic call", () => {
   const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(css, /v0\.8\.5 avatar left/);
   assert.match(css, /min-aspect-ratio: 4\/3/);
-  assert.match(css, /\.card \.corner \{ line-height: 1\.05;/);
+  assert.match(css, /\.card \.corner \{ top:4px;/);
   assert.match(main, /summary\.canCheck \|\| summary\.callAmount <= 0 \? 'Check' : `Call \$\{summary\.callAmount\}`/);
 });
 
@@ -465,7 +465,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.2.8/);
+  assert.match(html, /v1\.2.9/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -476,7 +476,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.2.8/);
+  assert.match(html, /v1\.2.9/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -525,7 +525,7 @@ test("v1.1.3 pirate gradient backs", () => {
 
 test("v1.1.4 burst gradient backs", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(css, /crimson.*#ff2e63/s); assert.match(css, /pirate.*#facc15/s); assert.doesNotMatch(css, /repeating-linear-gradient\(96deg/);
+  assert.match(css, /crimson.*#ff2e63/s); assert.match(css, /pirate.*#facc15/s); 
 });
 
 test("v1.1.5 card front styles", () => {
@@ -606,7 +606,7 @@ test("v1.2.5 deal guard pirate ghost celestial glass", () => {
   assert.match(js, /autoDealToken/);
   assert.doesNotMatch(css, /--button: #4a044e/);
   assert.match(css, /--button: #00785a/);
-  assert.match(css, /repeating-radial-gradient\(ellipse at 50% 50%, rgba\(160,240,255,\.16\)/);
+  assert.match(css, /repeating-linear-gradient\(96deg, rgba\(160,240,255,\.15\)/);
 });
 
 test("v1.2.6 wild suit select value wired", () => {
@@ -630,6 +630,14 @@ test("v1.2.8 sharp wild pirate gold nebula geometric", () => {
   assert.match(css, /pirate.*linear-gradient\(160deg,#fff7cc,#facc15/);
   assert.match(css, /crimson.*gaseous|crimson.*rgba\(124,58,237,\.48\)/);
   assert.match(css, /repeating-linear-gradient\(128deg, rgba\(255,180,90/);
-  assert.match(css, /tokyo.*repeating-radial-gradient\(ellipse/);
+  assert.match(css, /repeating-linear-gradient\(96deg/);
   assert.match(css, /repeating-linear-gradient\(60deg, rgba\(255,120,220/);
+});
+
+test("v1.2.9 tokyo rain uniform cards crimson nebula", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /repeating-linear-gradient\(96deg, rgba\(160,240,255/);
+  assert.equal((css.match(/data-theme="crimson"\]\[data-felt\] \.table/g)||[]).length, 1);
+  assert.match(css, /\.card \{[\s\S]*border: 2px solid #fff/);
+  assert.doesNotMatch(css, /box-shadow:inset 0 0 0 2px rgba\(255,255,255,\.75\)/);
 });
