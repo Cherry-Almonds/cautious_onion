@@ -2476,8 +2476,8 @@ body[data-suit-colors="wild"][data-theme="tokyo"] .card.suit-hearts:not(.back),b
 body[data-suit-colors="wild"][data-theme="volcanic"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="volcanic"] .card.suit-diamonds:not(.back){color:#ea580c !important}
 body[data-suit-colors="wild"][data-theme="hawaiian"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="hawaiian"] .card.suit-diamonds:not(.back){color:#0891b2 !important}
 body[data-suit-colors="wild"][data-theme="celestial"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="celestial"] .card.suit-diamonds:not(.back){color:#7c3aed !important}
-body[data-suit-colors="wild"][data-theme="western"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="western"] .card.suit-diamonds:not(.back){color:#b45309 !important}
-body[data-suit-colors="wild"][data-theme="pirate"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="pirate"] .card.suit-diamonds:not(.back){color:#00a676 !important}
+body[data-suit-colors="wild"][data-theme="western"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="western"] .card.suit-diamonds:not(.back){color:#5b6b7a !important;text-shadow:0 1px 0 #e5edf5,0 0 7px rgba(148,163,184,.85)}
+body[data-suit-colors="wild"][data-theme="pirate"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="pirate"] .card.suit-diamonds:not(.back){color:#92600a !important;text-shadow:0 1px 0 #fde68a,0 0 8px rgba(245,158,11,.9)}
 body[data-suit-colors="wild"][data-theme="aurora"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="aurora"] .card.suit-diamonds:not(.back){color:#059669 !important}
 body[data-suit-colors="wild"][data-theme="abyss"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="abyss"] .card.suit-diamonds:not(.back){color:#0891b2 !important}
 body[data-suit-colors="wild"][data-theme="firefly"] .card.suit-hearts:not(.back),body[data-suit-colors="wild"][data-theme="firefly"] .card.suit-diamonds:not(.back){color:#65a30d !important}

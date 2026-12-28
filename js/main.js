@@ -243,7 +243,7 @@ function cardElement(card, faceDown = false) {
 
 function renderCards(container, cards, faceDown = false, slots = 2, animate = false, highlightSet = null) {
   const signature = JSON.stringify([
-    cards, faceDown, slots,
+    cards, faceDown, slots, settings.theme, settings.suitColors, settings.cardFront,
     highlightSet ? [...highlightSet].sort((a, b) => a - b) : [],
   ]);
   if (cardRenderCache.get(container) === signature) return;
@@ -310,7 +310,7 @@ function effectiveDifficulty(playerIndex = 1) {
 
 function renderThemeControls() { if (els['theme-name']) els['theme-name'].textContent = THEME_LIST.find(([id])=>id===settings.theme)?.[1] || settings.theme;
   const sw = els['theme-swatches'];
-  if (sw) { sw.replaceChildren(); for (const [id,label] of THEME_LIST) { const b=document.createElement('button'); b.type='button'; b.className='theme-swatch'+(settings.theme===id?' selected':''); b.dataset.themeChoice=id; b.title=label; b.setAttribute('aria-label',label); b.addEventListener('click',()=>{settings.theme=id; if(els.theme)els.theme.value=id; renderThemeControls(); render();}); sw.append(b); } }
+  if (sw) { sw.replaceChildren(); for (const [id,label] of THEME_LIST) { const b=document.createElement('button'); b.type='button'; b.className='theme-swatch'+(settings.theme===id?' selected':''); b.dataset.themeChoice=id; b.title=label; b.setAttribute('aria-label',label); b.addEventListener('click',()=>{settings.theme=id; if(els.theme)els.theme.value=id; save(); renderThemeControls(); render();}); sw.append(b); } }
 }
 function formatStack(stack) { return settings.stackDisplay === 'bb' && state.bigBlind ? `${(stack / state.bigBlind).toFixed(1)} BB` : `${stack}`; }
 function render() {
@@ -1024,6 +1024,7 @@ els.difficulty.addEventListener('change', () => {
 });
 if (els.theme) els.theme.addEventListener('change', () => {
   settings.theme = els.theme.value;
+  save();
   renderThemeControls();
   render();
 });

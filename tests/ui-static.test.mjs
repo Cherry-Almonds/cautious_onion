@@ -106,8 +106,8 @@ test('minimal icon, no Hidden label, longer showdown, Pages cache busting', () =
   assert.match(css, /\.avatar\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;/s);
   assert.doesNotMatch(html, />Hidden</);
   assert.match(main, /speedDelays\(\)\.showdown/);
-  assert.match(html, /styles\.css\?v=1\.2.6/);
-  assert.match(html, /js\/main\.js\?v=1\.2.6/);
+  assert.match(html, /styles\.css\?v=1\.2.7/);
+  assert.match(html, /js\/main\.js\?v=1\.2.7/);
   assert.match(html, /__pokerBooted/);
 });
 
@@ -465,7 +465,7 @@ test("v1.0.6 awards only split side pots", () => {
   const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(engine, /Object\.keys\(awards\)\.length > 1/);
-  assert.match(html, /v1\.2.6/);
+  assert.match(html, /v1\.2.7/);
 });
 
 test("v1.0.7 picks preaction presets labels helper update", () => {
@@ -476,7 +476,7 @@ test("v1.0.7 picks preaction presets labels helper update", () => {
   assert.doesNotMatch(js, /difficulty-label/);
   assert.match(js, /helperDrawText/);
   assert.match(js, /Update available/);
-  assert.match(html, /v1\.2.6/);
+  assert.match(html, /v1\.2.7/);
 });
 
 test("v1.0.8 ui matrix harness", () => {
@@ -585,8 +585,8 @@ test("v1.2.2 suit colors default classic theme toggle", () => {
 
 test("v1.2.3 wild suit colors pirate ghost green", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(css, /data-suit-colors="wild"\]\[data-theme="western"\].*#b45309/);
-  assert.match(css, /data-suit-colors="wild"\]\[data-theme="pirate"\].*#00a676/);
+  assert.match(css, /data-suit-colors="wild"\]\[data-theme="western"\].*#5b6b7a/);
+  assert.match(css, /data-suit-colors="wild"\]\[data-theme="pirate"\].*#92600a/);
   assert.match(css, /data-suit-colors="wild"\]\[data-theme="tokyo"\].*#0099c6/);
   assert.match(css, /data-suit-colors="wild"\]\[data-theme="cyberpunk"\].*#e6007e/);
   assert.doesNotMatch(css, /--accent: #e879f9/);
@@ -613,4 +613,13 @@ test("v1.2.6 wild suit select value wired", () => {
   const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
   assert.match(js, /settings\.suitColors = els\['suit-colors'\]\.value/);
   assert.doesNotMatch(js, /suit-colors.*\.checked/);
+});
+
+test("v1.2.7 wild persist western silver pirate gold", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(css, /western.*#5b6b7a/);
+  assert.match(css, /pirate.*#92600a/);
+  assert.match(js, /settings\.theme, settings\.suitColors, settings\.cardFront/);
+  for (const t of ["classic","fontainebleau","cyberpunk","volcanic","hawaiian","celestial","western","pirate","tokyo","aurora","abyss","firefly","crimson","sakura"]) assert.match(css, new RegExp(`data-suit-colors="wild"\\]\\[data-theme="${t}"`));
 });
